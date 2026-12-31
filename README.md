@@ -16,8 +16,9 @@ Website institucional premium desenvolvido para o mercado financeiro de alto pad
 3. **Nossas Soluções (`#solucoes`)** — 6 cards interativos (*Gestão Patrimonial*, *Planejamento Financeiro Estratégico*, *Consultoria Empresarial*, *Estratégias de Investimento*, *Estruturação de Negócios* e *Inteligência de Mercado*) com dossiês executivos em modal.
 4. **Nossa Filosofia (`#filosofia`)** — Os cinco pilares inegociáveis (*Visão de longo prazo*, *Excelência estratégica*, *Confidencialidade*, *Relacionamentos de alto nível* e *Crescimento sustentável*).
 5. **Diferenciais (`#diferenciais`)** — Seção visual destacando atendimento personalizado, visão integrada, arquitetura independente e excelência no relacionamento.
-6. **Insights & Mercado Financeiro (`#insights`)** — Área editorial com filtro por categoria e leitor completo de análises de mercado em modal.
-7. **Contato Exclusivo (`#contato`)** — Formulário funcional com validação, máscara de telefone brasileiro, protocolo de confirmação e integração direta com WhatsApp.
+6. **Sistema Financeiro & Formas de Recebimento (`#sistema`)** — Protótipo interativo completo (*Valmont Treasury OS*) com 6 modalidades institucionais de recebimento (**PIX Institucional D+0**, **Cartão Corporate & Link Privado**, **Boleto Registrado**, **Wire / SWIFT Internacional**, **Recorrência & Débito** e **Conta Escrow & M&A**), painel financeiro multimoeda (`BRL` / `USD` / `EUR`), KPIs em tempo real, gráfico SVG de fluxo de caixa, mix por canal, livro de recebimentos com busca e filtros, emissão de novas cobranças com simulador de taxas, central de checkout privado (QR Code PIX, código de barras de boleto, link de cartão com parcelamento e dados SWIFT/IBAN), simulação de liquidação, recibo imprimível/PDF e exportação CSV.
+7. **Insights & Mercado Financeiro (`#insights`)** — Área editorial com filtro por categoria e leitor completo de análises de mercado em modal.
+8. **Contato Exclusivo (`#contato`)** — Formulário funcional com validação, máscara de telefone brasileiro, protocolo de confirmação e integração direta com WhatsApp.
 
 ## Publicação no GitHub Pages
 

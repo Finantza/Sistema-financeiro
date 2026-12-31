@@ -220,6 +220,8 @@
           // Ignore storage write errors
         }
       }
+
+      document.dispatchEvent(new CustomEvent('valmont:langchange', { detail: { lang } }));
     };
 
     if (animate) {
