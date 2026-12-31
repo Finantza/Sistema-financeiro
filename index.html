@@ -16,6 +16,8 @@
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:site_name" content="Valmont Private">
   <meta property="og:title" content="Valmont Private | Estratégia financeira para quem constrói grandes legados.">
   <meta property="og:description" content="Inteligência, visão estratégica e soluções financeiras exclusivas para empresários e investidores que pensam no longo prazo.">
@@ -47,6 +49,7 @@
     "alternateName": "Valmont Private Partners",
     "description": "Gestão patrimonial, planejamento financeiro estratégico, consultoria empresarial e inteligência de mercado para investidores de alto patrimônio e empresários.",
     "areaServed": ["BR", "CH", "US", "GB"],
+    "availableLanguage": ["Portuguese", "English", "Spanish"],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Av. Brigadeiro Faria Lima, 3477 — 18º Andar",
@@ -80,12 +83,12 @@
   </div>
 
   <!-- Skip to content for accessibility -->
-  <a href="#inicio" class="skip-link">Ir para o conteúdo principal</a>
+  <a href="#inicio" class="skip-link" data-i18n="common.skipLink">Ir para o conteúdo principal</a>
 
   <!-- Fixed Transparent Navigation Header -->
   <header class="site-header" id="site-header" role="banner">
     <div class="container header__inner">
-      <a href="#inicio" class="brand" aria-label="Valmont Private — Página Inicial">
+      <a href="#inicio" class="brand" aria-label="Valmont Private">
         <span class="brand__emblem" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 44 44" fill="none">
             <rect x="1" y="1" width="42" height="42" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.65"/>
@@ -99,24 +102,34 @@
         </span>
       </a>
 
-      <nav class="nav-desktop" aria-label="Navegação principal">
+      <nav class="nav-desktop" aria-label="Main navigation">
         <ul class="nav-list">
-          <li><a href="#sobre" class="nav-link" data-section="sobre">Sobre</a></li>
-          <li><a href="#solucoes" class="nav-link" data-section="solucoes">Soluções</a></li>
-          <li><a href="#filosofia" class="nav-link" data-section="filosofia">Filosofia</a></li>
-          <li><a href="#diferenciais" class="nav-link" data-section="diferenciais">Diferenciais</a></li>
-          <li><a href="#insights" class="nav-link" data-section="insights">Insights</a></li>
+          <li><a href="#sobre" class="nav-link" data-section="sobre" data-i18n="nav.about">Sobre</a></li>
+          <li><a href="#solucoes" class="nav-link" data-section="solucoes" data-i18n="nav.solutions">Soluções</a></li>
+          <li><a href="#filosofia" class="nav-link" data-section="filosofia" data-i18n="nav.philosophy">Filosofia</a></li>
+          <li><a href="#diferenciais" class="nav-link" data-section="diferenciais" data-i18n="nav.differentials">Diferenciais</a></li>
+          <li><a href="#insights" class="nav-link" data-section="insights" data-i18n="nav.insights">Insights</a></li>
         </ul>
       </nav>
 
       <div class="header__actions">
+        <!-- Swiss-Style Minimalist Language Switcher -->
+        <div class="lang-switcher" role="group" data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
+          <button type="button" class="lang-switcher__btn is-active" data-lang="pt" aria-pressed="true">PT</button>
+          <span class="lang-switcher__sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-switcher__btn" data-lang="en" aria-pressed="false">EN</button>
+          <span class="lang-switcher__sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-switcher__btn" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+
         <a href="#contato" class="btn btn--header">
-          <span>Contato Exclusivo</span>
+          <span data-i18n="nav.contact">Contato Exclusivo</span>
         </a>
         <button
           class="menu-toggle"
           id="menu-toggle"
           type="button"
+          data-i18n-aria="common.openMenu"
           aria-label="Abrir menu de navegação"
           aria-expanded="false"
           aria-controls="mobile-drawer"
@@ -131,28 +144,34 @@
   <!-- Full-Screen Mobile / Tablet Luxury Navigation Drawer -->
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
     <div class="mobile-drawer__backdrop" data-close-drawer></div>
-    <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu principal">
+    <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="mobile-drawer__header">
-        <span class="eyebrow eyebrow--gold">Valmont Private</span>
-        <button type="button" class="icon-close" data-close-drawer aria-label="Fechar menu">
+        <div class="lang-switcher lang-switcher--drawer" role="group" data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
+          <button type="button" class="lang-switcher__btn is-active" data-lang="pt" aria-pressed="true">PT</button>
+          <span class="lang-switcher__sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-switcher__btn" data-lang="en" aria-pressed="false">EN</button>
+          <span class="lang-switcher__sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-switcher__btn" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+        <button type="button" class="icon-close" data-close-drawer data-i18n-aria="common.closeMenu" aria-label="Fechar menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
             <line x1="4" y1="4" x2="20" y2="20"/>
             <line x1="20" y1="4" x2="4" y2="20"/>
           </svg>
         </button>
       </div>
-      <nav class="mobile-drawer__nav" aria-label="Menu móvel">
-        <a href="#inicio" class="mobile-drawer__link" data-close-drawer><span>00</span>Início</a>
-        <a href="#sobre" class="mobile-drawer__link" data-close-drawer><span>01</span>Sobre Nós</a>
-        <a href="#solucoes" class="mobile-drawer__link" data-close-drawer><span>02</span>Nossas Soluções</a>
-        <a href="#filosofia" class="mobile-drawer__link" data-close-drawer><span>03</span>Nossa Filosofia</a>
-        <a href="#diferenciais" class="mobile-drawer__link" data-close-drawer><span>04</span>Diferenciais</a>
-        <a href="#insights" class="mobile-drawer__link" data-close-drawer><span>05</span>Insights &amp; Mercado</a>
-        <a href="#contato" class="mobile-drawer__link" data-close-drawer><span>06</span>Contato Exclusivo</a>
+      <nav class="mobile-drawer__nav" aria-label="Mobile menu">
+        <a href="#inicio" class="mobile-drawer__link" data-close-drawer><span>00</span><em data-i18n="nav.home">Início</em></a>
+        <a href="#sobre" class="mobile-drawer__link" data-close-drawer><span>01</span><em data-i18n="nav.aboutFull">Sobre Nós</em></a>
+        <a href="#solucoes" class="mobile-drawer__link" data-close-drawer><span>02</span><em data-i18n="nav.solutionsFull">Nossas Soluções</em></a>
+        <a href="#filosofia" class="mobile-drawer__link" data-close-drawer><span>03</span><em data-i18n="nav.philosophyFull">Nossa Filosofia</em></a>
+        <a href="#diferenciais" class="mobile-drawer__link" data-close-drawer><span>04</span><em data-i18n="nav.differentials">Diferenciais</em></a>
+        <a href="#insights" class="mobile-drawer__link" data-close-drawer><span>05</span><em data-i18n="nav.insightsFull">Insights &amp; Mercado</em></a>
+        <a href="#contato" class="mobile-drawer__link" data-close-drawer><span>06</span><em data-i18n="nav.contact">Contato Exclusivo</em></a>
       </nav>
       <div class="mobile-drawer__footer">
-        <p class="mobile-drawer__offices">São Paulo · Zurique · Nova York · Londres</p>
-        <a href="#contato" class="btn btn--primary btn--full" data-close-drawer>Agende uma conversa exclusiva</a>
+        <p class="mobile-drawer__offices" data-i18n="nav.officesLine">São Paulo · Zurique · Nova York · Londres</p>
+        <a href="#contato" class="btn btn--primary btn--full" data-close-drawer data-i18n="nav.drawerCta">Agende uma conversa exclusiva</a>
       </div>
     </div>
   </div>
@@ -162,7 +181,7 @@
     <!-- ================================================================
          01. HERO SECTION — CINEMATIC OPENING
     ================================================================= -->
-    <section class="hero" id="inicio" aria-label="Abertura institucional">
+    <section class="hero" id="inicio" aria-label="Hero">
       <div class="hero__media" aria-hidden="true">
         <img
           src="assets/images/hero-architecture.jpg"
@@ -179,26 +198,26 @@
       <div class="container hero__content">
         <div class="hero__top-meta reveal-hero">
           <span class="hairline-accent" aria-hidden="true"></span>
-          <span class="eyebrow eyebrow--gold">Wealth Management · Multi-Family Office · Advisory</span>
+          <span class="eyebrow eyebrow--gold" data-i18n="hero.eyebrow">Wealth Management · Multi-Family Office · Advisory</span>
         </div>
 
-        <h1 class="hero__title reveal-hero">
+        <h1 class="hero__title reveal-hero" data-i18n-html="hero.titleHtml">
           Estratégia financeira para quem constrói <em>grandes legados</em>.
         </h1>
 
-        <p class="hero__subtitle reveal-hero">
+        <p class="hero__subtitle reveal-hero" data-i18n="hero.subtitle">
           Inteligência, visão estratégica e soluções financeiras para empresários e investidores que pensam no longo prazo.
         </p>
 
         <div class="hero__cta-group reveal-hero">
           <a href="#solucoes" class="btn btn--primary">
-            <span>Conheça nossas soluções</span>
+            <span data-i18n="hero.ctaPrimary">Conheça nossas soluções</span>
             <svg class="btn__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M2.5 8H13.5M13.5 8L9 3.5M13.5 8L9 12.5" stroke="currentColor" stroke-width="1.2"/>
             </svg>
           </a>
           <a href="#contato" class="btn btn--outline-light">
-            <span>Agende uma conversa exclusiva</span>
+            <span data-i18n="hero.ctaSecondary">Agende uma conversa exclusiva</span>
           </a>
         </div>
       </div>
@@ -207,8 +226,8 @@
       <div class="hero__footer">
         <div class="container hero__footer-inner">
           <div class="hero__presence">
-            <span class="hero__presence-label">Presença Internacional</span>
-            <ul class="hero__cities" aria-label="Centros financeiros de atuação">
+            <span class="hero__presence-label" data-i18n="hero.presenceLabel">Presença Internacional</span>
+            <ul class="hero__cities" id="hero-cities">
               <li>São Paulo</li>
               <li>Zurique</li>
               <li>Nova York</li>
@@ -216,8 +235,8 @@
             </ul>
           </div>
 
-          <a href="#sobre" class="scroll-cue" aria-label="Explorar seção Sobre Nós">
-            <span class="scroll-cue__text">Explorar</span>
+          <a href="#sobre" class="scroll-cue">
+            <span class="scroll-cue__text" data-i18n="hero.scrollCue">Explorar</span>
             <span class="scroll-cue__line" aria-hidden="true"></span>
           </a>
         </div>
@@ -244,8 +263,8 @@
                 >
               </div>
               <figcaption class="editorial-frame__caption">
-                <span class="caption-index">EST. 2004</span>
-                <span class="caption-text">Sede Privativa · Faria Lima, São Paulo</span>
+                <span class="caption-index" data-i18n="about.captionIndex">EST. 2004</span>
+                <span class="caption-text" data-i18n="about.captionText">Sede Privativa · Faria Lima, São Paulo</span>
               </figcaption>
             </figure>
           </div>
@@ -253,45 +272,45 @@
           <!-- Editorial Copy Column -->
           <div class="about__copy-col">
             <div class="section-header reveal">
-              <span class="eyebrow eyebrow--gold-dark">01 · Sobre Nós</span>
-              <h2 id="sobre-heading" class="section-title section-title--dark">
+              <span class="eyebrow eyebrow--gold-dark" data-i18n="about.eyebrow">01 · Sobre Nós</span>
+              <h2 id="sobre-heading" class="section-title section-title--dark" data-i18n="about.title">
                 Referência em inteligência financeira e arquitetura de patrimônio.
               </h2>
             </div>
 
             <div class="about__body reveal">
-              <p class="lead-paragraph">
+              <p class="lead-paragraph" data-i18n-html="about.leadHtml">
                 A <strong>Valmont Private</strong> nasceu da convergência entre a precisão dos grandes bancos privados europeus e a visão pragmática de empresários que constroem negócios de relevância multigeracional.
               </p>
-              <p>
+              <p data-i18n="about.p2">
                 Atuamos de forma estritamente independente e livre de conflitos de interesse, assessorando famílias empresárias, fundadores, executivos C-level e grupos econômicos na preservação, sofisticação e expansão de seu capital no Brasil e no exterior.
               </p>
-              <p>
+              <p data-i18n="about.p3">
                 Mais do que estruturar carteiras ou operações societárias, oferecemos discernimento em momentos decisivos — unindo rigor analítico, acesso a mercados globais e uma governança construída para atravessar ciclos econômicos com solidez.
               </p>
             </div>
 
             <!-- Brand Manifesto Statement -->
             <blockquote class="manifesto-quote reveal">
-              <p>
+              <p data-i18n="about.quote">
                 “Não somos apenas mais uma empresa financeira. Somos parceiros estratégicos de quem pensa grande, constrói patrimônio e deseja deixar um legado.”
               </p>
-              <footer>— Comitê Executivo, Valmont Private Partners</footer>
+              <footer data-i18n="about.quoteAuthor">— Comitê Executivo, Valmont Private Partners</footer>
             </blockquote>
 
             <!-- Refined Institutional Figures -->
-            <div class="metrics-strip reveal" aria-label="Indicadores institucionais">
+            <div class="metrics-strip reveal">
               <div class="metric-item">
-                <span class="metric-item__value" data-counter="18.4" data-prefix="R$ " data-suffix=" Bi" data-decimals="1">R$ 18,4 Bi</span>
-                <span class="metric-item__label">Patrimônio sob assessoria estratégica</span>
+                <span class="metric-item__value" data-metric-index="0" data-counter="18.4" data-prefix="R$ " data-suffix=" Bi" data-decimals="1">R$ 18,4 Bi</span>
+                <span class="metric-item__label" data-i18n="about.metrics.0.label">Patrimônio sob assessoria estratégica</span>
               </div>
               <div class="metric-item">
-                <span class="metric-item__value" data-counter="22" data-suffix="+">22+</span>
-                <span class="metric-item__label">Anos de atuação em ciclos globais</span>
+                <span class="metric-item__value" data-metric-index="1" data-counter="22" data-suffix="+">22+</span>
+                <span class="metric-item__label" data-i18n="about.metrics.1.label">Anos de atuação em ciclos globais</span>
               </div>
               <div class="metric-item">
-                <span class="metric-item__value" data-counter="98" data-suffix="%">98%</span>
-                <span class="metric-item__label">Índice de retenção de famílias clientes</span>
+                <span class="metric-item__value" data-metric-index="2" data-counter="98" data-suffix="%">98%</span>
+                <span class="metric-item__label" data-i18n="about.metrics.2.label">Índice de retenção de famílias clientes</span>
               </div>
             </div>
           </div>
@@ -306,13 +325,13 @@
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div>
-            <span class="eyebrow eyebrow--gold">02 · Nossas Soluções</span>
-            <h2 id="solucoes-heading" class="section-title">
+            <span class="eyebrow eyebrow--gold" data-i18n="solutions.eyebrow">02 · Nossas Soluções</span>
+            <h2 id="solucoes-heading" class="section-title" data-i18n="solutions.title">
               Arquitetura financeira sob medida para patrimônio e empresas.
             </h2>
           </div>
-          <p class="section-intro">
-            Cada mandado é desenhado a partir de um diagnóstico proprietário, integrando gestão de liquidez, eficiência tributária, governança corporativa e oportunidades globais de capital.
+          <p class="section-intro" data-i18n="solutions.intro">
+            Cada mandato é desenhado a partir de um diagnóstico proprietário, integrando gestão de liquidez, eficiência tributária, governança corporativa e oportunidades globais de capital.
           </p>
         </div>
 
@@ -328,14 +347,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Gestão Patrimonial</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.gestao-patrimonial.title">Gestão Patrimonial</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.gestao-patrimonial.shortDesc">
               Preservação e crescimento consolidado do patrimônio familiar no Brasil e em jurisdições internacionais, com arquitetura aberta, controle rigoroso de risco e visão multigeracional.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">Wealth &amp; Multi-Family Office</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.gestao-patrimonial.tag">Wealth &amp; Multi-Family Office</span>
               <button type="button" class="text-action" data-open-solution="gestao-patrimonial">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -353,14 +372,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Planejamento Financeiro Estratégico</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.planejamento-estrategico.title">Planejamento Financeiro Estratégico</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.planejamento-estrategico.shortDesc">
               Modelagem patrimonial de longo prazo, engenharia sucessória, eficiência fiscal e estruturas de proteção jurídica desenhadas para garantir continuidade e liquidez em qualquer cenário.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">Sucessão &amp; Governança</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.planejamento-estrategico.tag">Sucessão &amp; Governança</span>
               <button type="button" class="text-action" data-open-solution="planejamento-estrategico">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -379,14 +398,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Consultoria Empresarial</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.consultoria-empresarial.title">Consultoria Empresarial</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.consultoria-empresarial.shortDesc">
               Assessoria direta a conselhos e fundadores em estrutura de capital, valuation, otimização de caixa corporativo, governança e preparação estratégica para ciclos de expansão.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">Corporate Advisory</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.consultoria-empresarial.tag">Corporate Advisory</span>
               <button type="button" class="text-action" data-open-solution="consultoria-empresarial">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -403,14 +422,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Estratégias de Investimento</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.estrategias-investimento.title">Estratégias de Investimento</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.estrategias-investimento.shortDesc">
               Alocação sofisticada em renda fixa global, private equity, crédito estruturado, ativos reais e fundos exclusivos — com curadoria independente das principais casas mundiais.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">Global Asset Allocation</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.estrategias-investimento.tag">Global Asset Allocation</span>
               <button type="button" class="text-action" data-open-solution="estrategias-investimento">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -427,14 +446,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Estruturação de Negócios</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.estruturacao-negocios.title">Estruturação de Negócios</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.estruturacao-negocios.shortDesc">
               Condução sigilosa de fusões e aquisições (M&amp;A), captação de dívida estruturada, reorganizações societárias, holdings internacionais e veículos de coinvestimento privado.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">M&amp;A &amp; Capital Markets</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.estruturacao-negocios.tag">M&amp;A &amp; Capital Markets</span>
               <button type="button" class="text-action" data-open-solution="estruturacao-negocios">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -452,14 +471,14 @@
                 </svg>
               </span>
             </div>
-            <h3 class="solution-card__title">Inteligência de Mercado</h3>
-            <p class="solution-card__desc">
+            <h3 class="solution-card__title" data-i18n="solutions.items.inteligencia-mercado.title">Inteligência de Mercado</h3>
+            <p class="solution-card__desc" data-i18n="solutions.items.inteligencia-mercado.shortDesc">
               Pesquisa macroeconômica proprietária, monitoramento geopolítico, mapeamento setorial e briefings executivos sob demanda para embasar decisões patrimoniais de alta complexidade.
             </p>
             <div class="solution-card__footer">
-              <span class="solution-card__tag">Proprietary Research</span>
+              <span class="solution-card__tag" data-i18n="solutions.items.inteligencia-mercado.tag">Proprietary Research</span>
               <button type="button" class="text-action" data-open-solution="inteligencia-mercado">
-                <span>Explorar dossiê</span>
+                <span data-i18n="common.exploreDossier">Explorar dossiê</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -475,25 +494,25 @@
       <div class="container">
         <div class="philosophy__layout">
           <div class="philosophy__sticky reveal">
-            <span class="eyebrow eyebrow--gold">03 · Nossa Filosofia</span>
-            <h2 id="filosofia-heading" class="section-title">
+            <span class="eyebrow eyebrow--gold" data-i18n="philosophy.eyebrow">03 · Nossa Filosofia</span>
+            <h2 id="filosofia-heading" class="section-title" data-i18n="philosophy.title">
               Cinco pilares inegociáveis que sustentam cada decisão.
             </h2>
-            <p class="philosophy__lead">
+            <p class="philosophy__lead" data-i18n="philosophy.lead">
               Em mercados ruidosos e orientados ao curto prazo, nossa vantagem competitiva reside na disciplina silenciosa, na discrição absoluta e na clareza estratégica de quem pensa em décadas — não em trimestres.
             </p>
             <div class="philosophy__signature">
               <span class="hairline-accent" aria-hidden="true"></span>
-              <span>Princípios de Governança Valmont</span>
+              <span data-i18n="philosophy.signature">Princípios de Governança Valmont</span>
             </div>
           </div>
 
-          <ol class="pillars-list" aria-label="Pilares da filosofia Valmont Private">
+          <ol class="pillars-list">
             <li class="pillar-item reveal">
               <span class="pillar-item__num">I</span>
               <div class="pillar-item__content">
-                <h3 class="pillar-item__title">Visão de longo prazo</h3>
-                <p class="pillar-item__desc">
+                <h3 class="pillar-item__title" data-i18n="philosophy.pillars.0.title">Visão de longo prazo</h3>
+                <p class="pillar-item__desc" data-i18n="philosophy.pillars.0.desc">
                   Construímos estratégias resistentes à volatilidade conjuntural. Cada alocação e estrutura societária é calibrada para proteger o poder de compra e multiplicar valor real através de gerações.
                 </p>
               </div>
@@ -502,8 +521,8 @@
             <li class="pillar-item reveal">
               <span class="pillar-item__num">II</span>
               <div class="pillar-item__content">
-                <h3 class="pillar-item__title">Excelência estratégica</h3>
-                <p class="pillar-item__desc">
+                <h3 class="pillar-item__title" data-i18n="philosophy.pillars.1.title">Excelência estratégica</h3>
+                <p class="pillar-item__desc" data-i18n="philosophy.pillars.1.desc">
                   Rigor técnico de padrão institucional aliado à agilidade de uma boutique independente. Nossas teses passam por comitês multidisciplinares que integram finanças, direito tributário e macroeconomia.
                 </p>
               </div>
@@ -512,8 +531,8 @@
             <li class="pillar-item reveal">
               <span class="pillar-item__num">III</span>
               <div class="pillar-item__content">
-                <h3 class="pillar-item__title">Confidencialidade</h3>
-                <p class="pillar-item__desc">
+                <h3 class="pillar-item__title" data-i18n="philosophy.pillars.2.title">Confidencialidade</h3>
+                <p class="pillar-item__desc" data-i18n="philosophy.pillars.2.desc">
                   O sigilo é o alicerce da confiança no private banking. Operamos sob protocolos suíços de privacidade, governança informacional restrita e discrição absoluta em todas as interações e mandatos.
                 </p>
               </div>
@@ -522,8 +541,8 @@
             <li class="pillar-item reveal">
               <span class="pillar-item__num">IV</span>
               <div class="pillar-item__content">
-                <h3 class="pillar-item__title">Relacionamentos de alto nível</h3>
-                <p class="pillar-item__desc">
+                <h3 class="pillar-item__title" data-i18n="philosophy.pillars.3.title">Relacionamentos de alto nível</h3>
+                <p class="pillar-item__desc" data-i18n="philosophy.pillars.3.desc">
                   Mantemos deliberadamente um número seleto de famílias e grupos empresariais por sócio. Isso garante acesso direto aos tomadores de decisão e uma conexão genuína com nossa rede global de bancos e gestores.
                 </p>
               </div>
@@ -532,8 +551,8 @@
             <li class="pillar-item reveal">
               <span class="pillar-item__num">V</span>
               <div class="pillar-item__content">
-                <h3 class="pillar-item__title">Crescimento sustentável</h3>
-                <p class="pillar-item__desc">
+                <h3 class="pillar-item__title" data-i18n="philosophy.pillars.4.title">Crescimento sustentável</h3>
+                <p class="pillar-item__desc" data-i18n="philosophy.pillars.4.desc">
                   O verdadeiro crescimento patrimonial equilibra retorno assimétrico com preservação de capital, solidez de liquidez e impacto duradouro sobre as empresas e o legado de cada família.
                 </p>
               </div>
@@ -550,12 +569,12 @@
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div>
-            <span class="eyebrow eyebrow--gold-dark">04 · Diferenciais</span>
-            <h2 id="diferenciais-heading" class="section-title section-title--dark">
+            <span class="eyebrow eyebrow--gold-dark" data-i18n="differentials.eyebrow">04 · Diferenciais</span>
+            <h2 id="diferenciais-heading" class="section-title section-title--dark" data-i18n="differentials.title">
               O padrão de atendimento que distingue um verdadeiro parceiro estratégico.
             </h2>
           </div>
-          <p class="section-intro section-intro--dark">
+          <p class="section-intro section-intro--dark" data-i18n="differentials.intro">
             Combinamos independência total, arquitetura financeira global e dedicação exclusiva de sócios seniores em cada etapa da jornada patrimonial.
           </p>
         </div>
@@ -571,40 +590,40 @@
               height="900"
             >
             <div class="differentials__photo-badge">
-              <span class="eyebrow eyebrow--gold">Private Advisory Desk</span>
-              <p>Atendimento direto pelos sócios-diretores, com comitês dedicados por família e grupo econômico.</p>
+              <span class="eyebrow eyebrow--gold" data-i18n="differentials.badgeEyebrow">Private Advisory Desk</span>
+              <p data-i18n="differentials.badgeText">Atendimento direto pelos sócios-diretores, com comitês dedicados por família e grupo econômico.</p>
             </div>
           </div>
 
           <div class="differentials__grid">
             <article class="diff-card">
               <span class="diff-card__index">01</span>
-              <h3 class="diff-card__title">Atendimento Personalizado</h3>
-              <p class="diff-card__text">
+              <h3 class="diff-card__title" data-i18n="differentials.cards.0.title">Atendimento Personalizado</h3>
+              <p class="diff-card__text" data-i18n="differentials.cards.0.text">
                 Nenhuma família ou empresa possui necessidades idênticas. Estruturamos cada mandato do zero, com relatórios consolidados sob medida e acesso direto à mesa de sócios.
               </p>
             </article>
 
             <article class="diff-card">
               <span class="diff-card__index">02</span>
-              <h3 class="diff-card__title">Visão Estratégica Integrada</h3>
-              <p class="diff-card__text">
+              <h3 class="diff-card__title" data-i18n="differentials.cards.1.title">Visão Estratégica Integrada</h3>
+              <p class="diff-card__text" data-i18n="differentials.cards.1.text">
                 Conectamos o patrimônio líquido, os ativos imobiliários, as participações empresariais e a sucessão em um único mapa estratégico — eliminando decisões fragmentadas.
               </p>
             </article>
 
             <article class="diff-card">
               <span class="diff-card__index">03</span>
-              <h3 class="diff-card__title">Abordagem Exclusiva &amp; Independente</h3>
-              <p class="diff-card__text">
+              <h3 class="diff-card__title" data-i18n="differentials.cards.2.title">Abordagem Exclusiva &amp; Independente</h3>
+              <p class="diff-card__text" data-i18n="differentials.cards.2.text">
                 Atuamos em arquitetura verdadeiramente aberta junto aos principais bancos custodiantes na Suíça, EUA, Europa e Brasil, sempre alinhados exclusivamente ao interesse do cliente.
               </p>
             </article>
 
             <article class="diff-card">
               <span class="diff-card__index">04</span>
-              <h3 class="diff-card__title">Excelência no Relacionamento</h3>
-              <p class="diff-card__text">
+              <h3 class="diff-card__title" data-i18n="differentials.cards.3.title">Excelência no Relacionamento</h3>
+              <p class="diff-card__text" data-i18n="differentials.cards.3.text">
                 Construímos parcerias desenhadas para durar décadas, com governança transparente, encontros presenciais periódicos e acompanhamento próximo das próximas gerações.
               </p>
             </article>
@@ -620,17 +639,17 @@
       <div class="container">
         <div class="insights__header reveal">
           <div>
-            <span class="eyebrow eyebrow--gold">05 · Insights &amp; Mercado Financeiro</span>
-            <h2 id="insights-heading" class="section-title">
+            <span class="eyebrow eyebrow--gold" data-i18n="insights.eyebrow">05 · Insights &amp; Mercado Financeiro</span>
+            <h2 id="insights-heading" class="section-title" data-i18n="insights.title">
               Perspectivas exclusivas sobre economia, capital e legado.
             </h2>
           </div>
 
-          <div class="insights__filters" role="tablist" aria-label="Filtrar publicações por tema">
-            <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">Todas</button>
-            <button type="button" class="filter-pill" data-filter="macroeconomia" role="tab" aria-selected="false">Macroeconomia</button>
-            <button type="button" class="filter-pill" data-filter="patrimonio" role="tab" aria-selected="false">Patrimônio &amp; Legado</button>
-            <button type="button" class="filter-pill" data-filter="estruturacao" role="tab" aria-selected="false">Negócios &amp; M&amp;A</button>
+          <div class="insights__filters" role="tablist">
+            <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true" data-i18n="insights.filters.all">Todas</button>
+            <button type="button" class="filter-pill" data-filter="macroeconomia" role="tab" aria-selected="false" data-i18n="insights.filters.macroeconomia">Macroeconomia</button>
+            <button type="button" class="filter-pill" data-filter="patrimonio" role="tab" aria-selected="false" data-i18n="insights.filters.patrimonio">Patrimônio &amp; Legado</button>
+            <button type="button" class="filter-pill" data-filter="estruturacao" role="tab" aria-selected="false" data-i18n="insights.filters.estruturacao">Negócios &amp; M&amp;A</button>
           </div>
         </div>
 
@@ -645,24 +664,24 @@
                 width="1200"
                 height="750"
               >
-              <span class="insight-card__badge">Relatório Trimestral</span>
+              <span class="insight-card__badge" data-i18n="insights.featuredBadge">Relatório Trimestral</span>
             </div>
             <div class="insight-card__body">
               <div class="insight-card__meta">
-                <span>Macroeconomia</span>
+                <span data-i18n="insights.articles.juros-globais-alocacao.categoryLabel">Macroeconomia</span>
                 <span aria-hidden="true">·</span>
-                <time datetime="2026-12-18">Dezembro 2026</time>
+                <time datetime="2026-12-18" data-i18n="insights.articles.juros-globais-alocacao.date">Dezembro 2026</time>
                 <span aria-hidden="true">·</span>
-                <span>7 min de leitura</span>
+                <span data-i18n="insights.articles.juros-globais-alocacao.readTime">7 min de leitura</span>
               </div>
-              <h3 class="insight-card__title">
+              <h3 class="insight-card__title" data-i18n="insights.articles.juros-globais-alocacao.title">
                 A Nova Ordem das Taxas Globais: Como Reposicionar Grandes Patrimônios em 2027
               </h3>
-              <p class="insight-card__excerpt">
+              <p class="insight-card__excerpt" data-i18n="insights.articles.juros-globais-alocacao.excerpt">
                 Uma leitura aprofundada sobre a divergência monetária entre EUA, Europa e Brasil, o papel do crédito privado global e a proteção real em moedas fortes.
               </p>
               <button type="button" class="text-action" data-open-article="juros-globais-alocacao">
-                <span>Ler análise completa</span>
+                <span data-i18n="common.readAnalysis">Ler análise completa</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -681,20 +700,20 @@
             </div>
             <div class="insight-card__body">
               <div class="insight-card__meta">
-                <span>Patrimônio &amp; Legado</span>
+                <span data-i18n="insights.articles.governanca-sucessoria.categoryLabel">Patrimônio &amp; Legado</span>
                 <span aria-hidden="true">·</span>
-                <time datetime="2026-12-04">Dezembro 2026</time>
+                <time datetime="2026-12-04" data-i18n="insights.articles.governanca-sucessoria.date">Dezembro 2026</time>
                 <span aria-hidden="true">·</span>
-                <span>6 min de leitura</span>
+                <span data-i18n="insights.articles.governanca-sucessoria.readTime">6 min de leitura</span>
               </div>
-              <h3 class="insight-card__title">
+              <h3 class="insight-card__title" data-i18n="insights.articles.governanca-sucessoria.title">
                 Arquitetura Sucessória e Estruturas Offshore sob o Novo Cenário Tributário
               </h3>
-              <p class="insight-card__excerpt">
+              <p class="insight-card__excerpt" data-i18n="insights.articles.governanca-sucessoria.excerpt">
                 Como famílias empresárias preservam controle, eficiência fiscal e harmonia societária ao transicionar capital para a segunda e terceira gerações.
               </p>
               <button type="button" class="text-action" data-open-article="governanca-sucessoria">
-                <span>Ler análise completa</span>
+                <span data-i18n="common.readAnalysis">Ler análise completa</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -713,20 +732,20 @@
             </div>
             <div class="insight-card__body">
               <div class="insight-card__meta">
-                <span>Negócios &amp; M&amp;A</span>
+                <span data-i18n="insights.articles.fusoes-aquisicoes-liquidez.categoryLabel">Negócios &amp; M&amp;A</span>
                 <span aria-hidden="true">·</span>
-                <time datetime="2026-11-21">Novembro 2026</time>
+                <time datetime="2026-11-21" data-i18n="insights.articles.fusoes-aquisicoes-liquidez.date">Novembro 2026</time>
                 <span aria-hidden="true">·</span>
-                <span>5 min de leitura</span>
+                <span data-i18n="insights.articles.fusoes-aquisicoes-liquidez.readTime">5 min de leitura</span>
               </div>
-              <h3 class="insight-card__title">
+              <h3 class="insight-card__title" data-i18n="insights.articles.fusoes-aquisicoes-liquidez.title">
                 Eventos de Liquidez: Preparando Empresas Familiares para M&amp;A com Múltiplos Premium
               </h3>
-              <p class="insight-card__excerpt">
+              <p class="insight-card__excerpt" data-i18n="insights.articles.fusoes-aquisicoes-liquidez.excerpt">
                 Os pilares financeiros e de governança que separam negociações oportunistas de transações estruturadas no topo de valorização do setor.
               </p>
               <button type="button" class="text-action" data-open-article="fusoes-aquisicoes-liquidez">
-                <span>Ler análise completa</span>
+                <span data-i18n="common.readAnalysis">Ler análise completa</span>
                 <span class="text-action__arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -743,37 +762,37 @@
         <div class="contact__grid">
           <!-- Left Column: Private Concierge Info -->
           <div class="contact__info reveal">
-            <span class="eyebrow eyebrow--gold">06 · Contato Exclusivo</span>
-            <h2 id="contato-heading" class="section-title">
+            <span class="eyebrow eyebrow--gold" data-i18n="contact.eyebrow">06 · Contato Exclusivo</span>
+            <h2 id="contato-heading" class="section-title" data-i18n="contact.title">
               Inicie uma conversa confidencial com nossos sócios.
             </h2>
-            <p class="contact__lead">
+            <p class="contact__lead" data-i18n="contact.lead">
               Cada relacionamento começa com um diálogo reservado e sem compromisso. Compartilhe seu momento patrimonial ou empresarial para agendarmos uma reunião privada em nossos escritórios ou por videoconferência criptografada.
             </p>
 
             <div class="contact__channels">
               <div class="channel-block">
-                <span class="channel-block__label">Escritório Principal · São Paulo</span>
-                <p class="channel-block__value">Av. Brigadeiro Faria Lima, 3477 — 18º Andar<br>Itaim Bibi, São Paulo · SP</p>
+                <span class="channel-block__label" data-i18n="contact.officeLabel">Escritório Principal · São Paulo</span>
+                <p class="channel-block__value" data-i18n-html="contact.officeAddressHtml">Av. Brigadeiro Faria Lima, 3477 — 18º Andar<br>Itaim Bibi, São Paulo · SP</p>
               </div>
               <div class="channel-block">
-                <span class="channel-block__label">Mesa de Relacionamento Privado</span>
+                <span class="channel-block__label" data-i18n="contact.deskLabel">Mesa de Relacionamento Privado</span>
                 <p class="channel-block__value">
                   <a href="mailto:private@valmontcapital.com.br">private@valmontcapital.com.br</a><br>
                   <a href="tel:+551130008400">+55 (11) 3000-8400</a>
                 </p>
               </div>
               <div class="channel-block">
-                <span class="channel-block__label">Escritórios Internacionais</span>
-                <p class="channel-block__value">Zurique · Bahnhofstrasse &nbsp;|&nbsp; Nova York · Park Avenue &nbsp;|&nbsp; Londres · Mayfair</p>
+                <span class="channel-block__label" data-i18n="contact.intlLabel">Escritórios Internacionais</span>
+                <p class="channel-block__value" data-i18n="contact.intlValue">Zurique · Bahnhofstrasse &nbsp;|&nbsp; Nova York · Park Avenue &nbsp;|&nbsp; Londres · Mayfair</p>
               </div>
             </div>
 
             <!-- Direct WhatsApp Private Desk CTA -->
             <div class="whatsapp-desk">
               <div class="whatsapp-desk__text">
-                <span class="eyebrow eyebrow--gold">Atendimento Imediato</span>
-                <p>Prefere um contato direto e reservado com nossa equipe executiva?</p>
+                <span class="eyebrow eyebrow--gold" data-i18n="contact.whatsappEyebrow">Atendimento Imediato</span>
+                <p data-i18n="contact.whatsappText">Prefere um contato direto e reservado com nossa equipe executiva?</p>
               </div>
               <a
                 href="https://wa.me/5511999998400?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20conversa%20exclusiva%20com%20a%20mesa%20de%20s%C3%B3cios%20da%20Valmont%20Private."
@@ -786,7 +805,7 @@
                   <path d="M20.5 11.8C20.5 16.5 16.7 20.3 12 20.3C10.5 20.3 9.1 19.9 7.9 19.2L3.5 20.5L4.8 16.2C4 14.9 3.5 13.4 3.5 11.8C3.5 7.1 7.3 3.3 12 3.3C16.7 3.3 20.5 7.1 20.5 11.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                   <path d="M9.4 8.9C9.2 8.5 9 8.5 8.8 8.5H8.3C8.1 8.5 7.8 8.6 7.6 8.9C7.3 9.2 6.7 9.8 6.7 11C6.7 12.2 7.6 13.4 7.7 13.6C7.9 13.8 9.5 16.3 12 17.3C14.1 18.1 14.5 18 15 17.9C15.5 17.8 16.5 17.3 16.7 16.7C16.9 16.1 16.9 15.6 16.8 15.5C16.7 15.4 16.5 15.3 16.2 15.2C15.9 15 14.7 14.4 14.4 14.3C14.2 14.2 14 14.2 13.8 14.5C13.6 14.8 13.1 15.4 12.9 15.6C12.7 15.8 12.6 15.8 12.3 15.7C12 15.5 11.1 15.2 10.1 14.3C9.3 13.6 8.8 12.7 8.6 12.4C8.5 12.1 8.6 12 8.7 11.8C8.9 11.7 9 11.5 9.2 11.3C9.3 11.1 9.4 11 9.5 10.8C9.6 10.6 9.5 10.4 9.5 10.3C9.4 10.1 9.1 9.3 9.4 8.9Z" fill="currentColor" fill-opacity="0.85"/>
                 </svg>
-                <span>Iniciar conversa pelo WhatsApp</span>
+                <span data-i18n="contact.whatsappBtn">Iniciar conversa pelo WhatsApp</span>
               </a>
             </div>
           </div>
@@ -794,19 +813,20 @@
           <!-- Right Column: Exclusive Form -->
           <div class="contact__form-card reveal">
             <div class="form-card__header">
-              <span class="eyebrow eyebrow--gold">Solicitação de Reunião Privada</span>
-              <p class="form-card__note">Todas as informações são tratadas sob estrito sigilo profissional.</p>
+              <span class="eyebrow eyebrow--gold" data-i18n="contact.formEyebrow">Solicitação de Reunião Privada</span>
+              <p class="form-card__note" data-i18n="contact.formNote">Todas as informações são tratadas sob estrito sigilo profissional.</p>
             </div>
 
             <form id="exclusive-contact-form" class="contact-form" novalidate>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="nome" class="form-label">Nome completo *</label>
+                  <label for="nome" class="form-label" data-i18n="contact.labels.nome">Nome completo *</label>
                   <input
                     type="text"
                     id="nome"
                     name="nome"
                     class="form-input"
+                    data-i18n-placeholder="contact.placeholders.nome"
                     placeholder="Ex.: Henrique Vasconcelos"
                     autocomplete="name"
                     required
@@ -815,12 +835,13 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="email" class="form-label">E-mail corporativo ou privado *</label>
+                  <label for="email" class="form-label" data-i18n="contact.labels.email">E-mail corporativo ou privado *</label>
                   <input
                     type="email"
                     id="email"
                     name="email"
                     class="form-input"
+                    data-i18n-placeholder="contact.placeholders.email"
                     placeholder="nome@empresa.com.br"
                     autocomplete="email"
                     required
@@ -831,12 +852,13 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="telefone" class="form-label">Telefone / WhatsApp *</label>
+                  <label for="telefone" class="form-label" data-i18n="contact.labels.telefone">Telefone / WhatsApp *</label>
                   <input
                     type="tel"
                     id="telefone"
                     name="telefone"
                     class="form-input"
+                    data-i18n-placeholder="contact.placeholders.telefone"
                     placeholder="(11) 99999-9999"
                     autocomplete="tel"
                     required
@@ -845,12 +867,13 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="empresa" class="form-label">Empresa ou Grupo Familiar *</label>
+                  <label for="empresa" class="form-label" data-i18n="contact.labels.empresa">Empresa ou Grupo Familiar *</label>
                   <input
                     type="text"
                     id="empresa"
                     name="empresa"
                     class="form-input"
+                    data-i18n-placeholder="contact.placeholders.empresa"
                     placeholder="Nome da organização ou family office"
                     autocomplete="organization"
                     required
@@ -860,35 +883,36 @@
               </div>
 
               <div class="form-group">
-                <label for="objetivo" class="form-label">Objetivo da consulta *</label>
+                <label for="objetivo" class="form-label" data-i18n="contact.labels.objetivo">Objetivo da consulta *</label>
                 <div class="select-wrapper">
                   <select id="objetivo" name="objetivo" class="form-input form-select" required>
-                    <option value="" disabled selected>Selecione a frente de interesse</option>
-                    <option value="Gestão Patrimonial">Gestão Patrimonial &amp; Multi-Family Office</option>
-                    <option value="Planejamento Financeiro Estratégico">Planejamento Financeiro Estratégico &amp; Sucessão</option>
-                    <option value="Consultoria Empresarial">Consultoria Empresarial &amp; Estrutura de Capital</option>
-                    <option value="Estratégias de Investimento">Estratégias de Investimento Global</option>
-                    <option value="Estruturação de Negócios">Estruturação de Negócios &amp; M&amp;A</option>
-                    <option value="Inteligência de Mercado">Inteligência de Mercado &amp; Advisory Executivo</option>
+                    <option value="" disabled selected data-i18n="contact.placeholders.objetivoDefault">Selecione a frente de interesse</option>
+                    <option value="Gestão Patrimonial" data-i18n="contact.objectives.Gestão Patrimonial">Gestão Patrimonial &amp; Multi-Family Office</option>
+                    <option value="Planejamento Financeiro Estratégico" data-i18n="contact.objectives.Planejamento Financeiro Estratégico">Planejamento Financeiro Estratégico &amp; Sucessão</option>
+                    <option value="Consultoria Empresarial" data-i18n="contact.objectives.Consultoria Empresarial">Consultoria Empresarial &amp; Estrutura de Capital</option>
+                    <option value="Estratégias de Investimento" data-i18n="contact.objectives.Estratégias de Investimento">Estratégias de Investimento Global</option>
+                    <option value="Estruturação de Negócios" data-i18n="contact.objectives.Estruturação de Negócios">Estruturação de Negócios &amp; M&amp;A</option>
+                    <option value="Inteligência de Mercado" data-i18n="contact.objectives.Inteligência de Mercado">Inteligência de Mercado &amp; Advisory Executivo</option>
                   </select>
                 </div>
                 <span class="form-error" id="error-objetivo" role="alert"></span>
               </div>
 
               <div class="form-group">
-                <label for="mensagem" class="form-label">Contexto adicional <span class="form-optional">(opcional)</span></label>
+                <label for="mensagem" class="form-label" data-i18n-html="contact.labels.mensagemHtml">Contexto adicional <span class="form-optional">(opcional)</span></label>
                 <textarea
                   id="mensagem"
                   name="mensagem"
                   class="form-input form-textarea"
                   rows="3"
+                  data-i18n-placeholder="contact.placeholders.mensagem"
                   placeholder="Compartilhe brevemente o escopo ou melhor horário para contato."
                 ></textarea>
               </div>
 
               <div class="form-actions">
                 <button type="submit" class="btn btn--primary btn--full" id="submit-btn">
-                  <span class="btn__label">Solicitar Agendamento Privado</span>
+                  <span class="btn__label" data-i18n="contact.submitBtn">Solicitar Agendamento Privado</span>
                   <svg class="btn__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M2.5 8H13.5M13.5 8L9 3.5M13.5 8L9 12.5" stroke="currentColor" stroke-width="1.2"/>
                   </svg>
@@ -898,7 +922,7 @@
                     <rect x="4" y="11" width="16" height="10" rx="1"/>
                     <path d="M8 11V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V11"/>
                   </svg>
-                  <span>Protegido sob protocolo de confidencialidade e LGPD.</span>
+                  <span data-i18n="contact.privacyNote">Protegido sob protocolo de confidencialidade e LGPD.</span>
                 </p>
               </div>
             </form>
@@ -911,18 +935,18 @@
                   <path d="M11 18.5L15.8 23.2L25.5 13.5" stroke="#C5A467" stroke-width="1.5"/>
                 </svg>
               </div>
-              <span class="eyebrow eyebrow--gold">Protocolo Registrado</span>
-              <h3 class="form-success__title">Solicitação recebida com discrição.</h3>
+              <span class="eyebrow eyebrow--gold" data-i18n="contact.success.eyebrow">Protocolo Registrado</span>
+              <h3 class="form-success__title" data-i18n="contact.success.title">Solicitação recebida com discrição.</h3>
               <p class="form-success__text" id="form-success-text">
                 Um de nossos sócios-diretores entrará em contato em até 4 horas úteis.
               </p>
               <div class="form-success__meta" id="form-protocol"></div>
               <div class="form-success__actions">
                 <a href="#" id="whatsapp-summary-link" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">
-                  <span>Continuar agora pelo WhatsApp</span>
+                  <span data-i18n="contact.success.whatsappBtn">Continuar agora pelo WhatsApp</span>
                 </a>
                 <button type="button" class="btn btn--outline-light" id="form-reset-btn">
-                  <span>Enviar nova solicitação</span>
+                  <span data-i18n="contact.success.resetBtn">Enviar nova solicitação</span>
                 </button>
               </div>
             </div>
@@ -953,36 +977,36 @@
               <span class="brand__sub">PRIVATE PARTNERS</span>
             </span>
           </a>
-          <p class="footer__statement">
+          <p class="footer__statement" data-i18n="footer.statement">
             Parceiros estratégicos de empresários, famílias investidoras e executivos na arquitetura, preservação e expansão de legados duradouros.
           </p>
         </div>
 
         <div class="footer__links-col">
-          <h4 class="footer__heading">Institucional</h4>
+          <h4 class="footer__heading" data-i18n="footer.colInstitutional">Institucional</h4>
           <ul class="footer__list">
-            <li><a href="#sobre">Sobre Nós</a></li>
-            <li><a href="#solucoes">Nossas Soluções</a></li>
-            <li><a href="#filosofia">Nossa Filosofia</a></li>
-            <li><a href="#diferenciais">Diferenciais</a></li>
-            <li><a href="#insights">Insights &amp; Mercado</a></li>
+            <li><a href="#sobre" data-i18n="nav.aboutFull">Sobre Nós</a></li>
+            <li><a href="#solucoes" data-i18n="nav.solutionsFull">Nossas Soluções</a></li>
+            <li><a href="#filosofia" data-i18n="nav.philosophyFull">Nossa Filosofia</a></li>
+            <li><a href="#diferenciais" data-i18n="nav.differentials">Diferenciais</a></li>
+            <li><a href="#insights" data-i18n="nav.insightsFull">Insights &amp; Mercado</a></li>
           </ul>
         </div>
 
         <div class="footer__links-col">
-          <h4 class="footer__heading">Áreas de Prática</h4>
+          <h4 class="footer__heading" data-i18n="footer.colPractices">Áreas de Prática</h4>
           <ul class="footer__list">
-            <li><a href="#solucoes" data-open-solution="gestao-patrimonial">Gestão Patrimonial</a></li>
-            <li><a href="#solucoes" data-open-solution="planejamento-estrategico">Planejamento Estratégico</a></li>
-            <li><a href="#solucoes" data-open-solution="consultoria-empresarial">Consultoria Empresarial</a></li>
-            <li><a href="#solucoes" data-open-solution="estrategias-investimento">Estratégias de Investimento</a></li>
-            <li><a href="#solucoes" data-open-solution="estruturacao-negocios">Estruturação de Negócios</a></li>
+            <li><a href="#solucoes" data-open-solution="gestao-patrimonial" data-i18n="solutions.items.gestao-patrimonial.title">Gestão Patrimonial</a></li>
+            <li><a href="#solucoes" data-open-solution="planejamento-estrategico" data-i18n="solutions.items.planejamento-estrategico.title">Planejamento Financeiro Estratégico</a></li>
+            <li><a href="#solucoes" data-open-solution="consultoria-empresarial" data-i18n="solutions.items.consultoria-empresarial.title">Consultoria Empresarial</a></li>
+            <li><a href="#solucoes" data-open-solution="estrategias-investimento" data-i18n="solutions.items.estrategias-investimento.title">Estratégias de Investimento</a></li>
+            <li><a href="#solucoes" data-open-solution="estruturacao-negocios" data-i18n="solutions.items.estruturacao-negocios.title">Estruturação de Negócios</a></li>
           </ul>
         </div>
 
         <div class="footer__links-col">
-          <h4 class="footer__heading">Escritórios</h4>
-          <ul class="footer__list footer__list--plain">
+          <h4 class="footer__heading" data-i18n="footer.colOffices">Escritórios</h4>
+          <ul class="footer__list footer__list--plain" id="footer-offices">
             <li>São Paulo · Av. Brig. Faria Lima, 3477</li>
             <li>Zurique · Bahnhofstrasse 42</li>
             <li>Nova York · 280 Park Avenue</li>
@@ -993,9 +1017,9 @@
 
       <div class="footer__bottom">
         <p class="footer__copyright">
-          &copy; <span id="current-year">2026</span> Valmont Private Partners. Todos os direitos reservados.
+          &copy; <span id="current-year">2026</span> <span data-i18n="footer.rights">Valmont Private Partners. Todos os direitos reservados.</span>
         </p>
-        <p class="footer__disclaimer">
+        <p class="footer__disclaimer" data-i18n="footer.disclaimer">
           Conteúdo de caráter exclusivamente informativo e institucional. Não constitui oferta pública ou recomendação individualizada de valores mobiliários.
         </p>
       </div>
@@ -1009,13 +1033,14 @@
     rel="noopener noreferrer"
     class="floating-whatsapp"
     id="floating-whatsapp"
+    data-i18n-aria="common.whatsappAria"
     aria-label="Iniciar conversa confidencial pelo WhatsApp"
   >
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M20.5 11.8C20.5 16.5 16.7 20.3 12 20.3C10.5 20.3 9.1 19.9 7.9 19.2L3.5 20.5L4.8 16.2C4 14.9 3.5 13.4 3.5 11.8C3.5 7.1 7.3 3.3 12 3.3C16.7 3.3 20.5 7.1 20.5 11.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
       <path d="M9.4 8.9C9.2 8.5 9 8.5 8.8 8.5H8.3C8.1 8.5 7.8 8.6 7.6 8.9C7.3 9.2 6.7 9.8 6.7 11C6.7 12.2 7.6 13.4 7.7 13.6C7.9 13.8 9.5 16.3 12 17.3C14.1 18.1 14.5 18 15 17.9C15.5 17.8 16.5 17.3 16.7 16.7C16.9 16.1 16.9 15.6 16.8 15.5C16.7 15.4 16.5 15.3 16.2 15.2C15.9 15 14.7 14.4 14.4 14.3C14.2 14.2 14 14.2 13.8 14.5C13.6 14.8 13.1 15.4 12.9 15.6C12.7 15.8 12.6 15.8 12.3 15.7C12 15.5 11.1 15.2 10.1 14.3C9.3 13.6 8.8 12.7 8.6 12.4C8.5 12.1 8.6 12 8.7 11.8C8.9 11.7 9 11.5 9.2 11.3C9.3 11.1 9.4 11 9.5 10.8C9.6 10.6 9.5 10.4 9.5 10.3C9.4 10.1 9.1 9.3 9.4 8.9Z" fill="currentColor"/>
     </svg>
-    <span class="floating-whatsapp__label">Private Desk</span>
+    <span class="floating-whatsapp__label" data-i18n="common.privateDesk">Private Desk</span>
   </a>
 
   <!-- ================================================================
@@ -1026,7 +1051,7 @@
     <div class="modal__dialog">
       <div class="modal__header">
         <span class="eyebrow eyebrow--gold" id="modal-eyebrow">Dossiê Executivo</span>
-        <button type="button" class="icon-close" data-close-modal aria-label="Fechar janela">
+        <button type="button" class="icon-close" data-close-modal data-i18n-aria="common.closeModal" aria-label="Fechar janela">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
             <line x1="4" y1="4" x2="20" y2="20"/>
             <line x1="20" y1="4" x2="4" y2="20"/>
@@ -1039,7 +1064,8 @@
     </div>
   </div>
 
-  <!-- Scripts -->
+  <!-- Scripts: Dictionary first, then Controller -->
+  <script src="js/i18n.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

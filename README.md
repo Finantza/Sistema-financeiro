@@ -6,6 +6,7 @@ Website institucional premium desenvolvido para o mercado financeiro de alto pad
 
 - **Paleta de Cores:** Preto profundo (`#05070B`), azul-marinho arquitetônico (`#09101E`), grafite (`#141923`), dourado champagne discreto (`#C5A467`), marfim editorial (`#F6F4EF`) e branco puro (`#FFFFFF`).
 - **Tipografia:** `Cormorant Garamond` (títulos editoriais serifados) combinada com `Plus Jakarta Sans` (interface de precisão suíça).
+- **Sistema Multilíngue (PT / EN / ES):** Troca instantânea de idioma no cabeçalho e menu mobile via `js/i18n.js`, com persistência em `localStorage`, suporte a parâmetro de URL (`?lang=pt`, `?lang=en`, `?lang=es`), tradução integral de textos, modais executivos, artigos, validação de formulário e mensagens pré-preenchidas de WhatsApp.
 - **Fotografia Autoral:** Imagens arquitetônicas e executivas coesas armazenadas localmente em `assets/images/`.
 
 ## Estrutura das Seções
