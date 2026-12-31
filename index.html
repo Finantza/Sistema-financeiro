@@ -787,9 +787,27 @@
           </div>
         </div>
 
-        <!-- Interactive Treasury Dashboard -->
+        <!-- Interactive Unified Financial Suite (Valmont Treasury OS) -->
         <div class="treasury-shell reveal" id="treasury-app" aria-label="Valmont Treasury OS">
-          <div class="treasury-topbar">
+          <!-- Executive Suite Module Tabs -->
+          <div class="suite-tabs" role="tablist" aria-label="Valmont Financial Modules">
+            <button type="button" class="suite-tab is-active" data-suite-tab="treasury" role="tab" aria-selected="true" aria-controls="panel-treasury">
+              <span class="suite-tab__num">01</span>
+              <span data-i18n="modules.tabs.treasury">Tesouraria &amp; Recebimentos</span>
+            </button>
+            <button type="button" class="suite-tab" data-suite-tab="consignado" role="tab" aria-selected="false" aria-controls="panel-consignado">
+              <span class="suite-tab__num">02</span>
+              <span data-i18n="modules.tabs.consignado">Crédito &amp; Consignação</span>
+            </button>
+            <button type="button" class="suite-tab" data-suite-tab="equities" role="tab" aria-selected="false" aria-controls="panel-equities">
+              <span class="suite-tab__num">03</span>
+              <span data-i18n="modules.tabs.equities">Ações &amp; Investimentos</span>
+            </button>
+          </div>
+
+          <!-- TAB 01: TREASURY & RECEIVABLES -->
+          <div class="suite-panel is-active" id="panel-treasury" role="tabpanel">
+            <div class="treasury-topbar">
             <div class="treasury-topbar__info">
               <span class="eyebrow eyebrow--gold" data-i18n="platform.dashboard.eyebrow">Protótipo Interativo · Valmont Treasury OS</span>
               <h3 class="treasury-topbar__title" data-i18n="platform.dashboard.title">Painel Financeiro &amp; Central de Recebimentos</h3>
@@ -915,6 +933,286 @@
             </div>
             <ul class="audit-list" id="audit-log-list"></ul>
           </div>
+          </div><!-- /#panel-treasury -->
+
+          <!-- TAB 02: CREDIT & PAYROLL LENDING (CONSIGNAÇÃO) -->
+          <div class="suite-panel" id="panel-consignado" role="tabpanel" hidden>
+            <div class="treasury-topbar">
+              <div class="treasury-topbar__info">
+                <span class="eyebrow eyebrow--gold" data-i18n="modules.consignado.eyebrow">Averbação Digital · INSS · SIAPE · eConsignado CLT · Lombard</span>
+                <h3 class="treasury-topbar__title" data-i18n="modules.consignado.title">Simulador de Margem, Consignação &amp; Portabilidade</h3>
+                <p class="treasury-topbar__sub" data-i18n="modules.consignado.subtitle">Cálculo em tempo real de margem consignável, IOF, CET (Custo Efetivo Total — BACEN) e economia de portabilidade sob a Resolução CMN nº 5.057 / Open Finance.</p>
+              </div>
+            </div>
+
+            <!-- Consignado KPIs -->
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-card--highlight">
+                <span class="kpi-card__label" data-i18n="modules.consignado.kpis.marginTotal">Margem Consignável Livre</span>
+                <strong class="kpi-card__value kpi-card__value--gold" id="consig-kpi-margin">R$ 0,00</strong>
+                <span class="kpi-card__hint">Dataprev · SIAPE · eSocial</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.consignado.kpis.activeVolume">Carteira Averbada Ativa</span>
+                <strong class="kpi-card__value" id="consig-kpi-volume">R$ 0,00</strong>
+                <span class="kpi-card__hint">INSS · SIAPE · CLT · Lombard</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.consignado.kpis.avgRate">Taxa Média Mensal</span>
+                <strong class="kpi-card__value kpi-card__value--positive" id="consig-kpi-rate">1,49% a.m.</strong>
+                <span class="kpi-card__hint">Teto CNPS / BACEN</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.consignado.kpis.portabilitySavings">Economia em Portabilidade</span>
+                <strong class="kpi-card__value kpi-card__value--positive" id="consig-kpi-savings">R$ 0,00</strong>
+                <span class="kpi-card__hint">Res. CMN 5.057 · Open Finance</span>
+              </div>
+            </div>
+
+            <!-- Interactive Margin & Portability Simulator -->
+            <div class="module-split">
+              <form id="consig-form" class="module-card" novalidate>
+                <h4 class="module-card__title" data-i18n="modules.consignado.formTitle">Simular Operação / Nova Averbação</h4>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="consig-client" class="form-label" data-i18n="modules.consignado.clientLabel">Titular / Beneficiário *</label>
+                    <input type="text" id="consig-client" class="form-input" data-i18n-placeholder="modules.consignado.clientPlaceholder" placeholder="Ex.: Roberto Almeida Nogueira" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="consig-convenio" class="form-label" data-i18n="modules.consignado.convLabel">Convênio / Modalidade *</label>
+                    <div class="select-wrapper">
+                      <select id="consig-convenio" class="form-input form-select">
+                        <option value="inss" data-i18n="modules.consignado.convenios.inss">INSS (Dataprev · Teto CNPS · Margem 35%+10%)</option>
+                        <option value="siape" data-i18n="modules.consignado.convenios.siape">Servidor Público Federal (SIAPE / SOUGOV)</option>
+                        <option value="econsignado" data-i18n="modules.consignado.convenios.econsignado">eConsignado Privado CLT (eSocial / FGTS Digital)</option>
+                        <option value="lombard" data-i18n="modules.consignado.convenios.lombard">Crédito Lombard (Garantia de Ativos / Private)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row form-row--three">
+                  <div class="form-group">
+                    <label for="consig-income" class="form-label" data-i18n="modules.consignado.incomeLabel">Renda / Benefício Líquido Mensal (R$) *</label>
+                    <input type="number" id="consig-income" class="form-input" value="14000" min="1500" step="100" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="consig-committed" class="form-label" data-i18n="modules.consignado.committedLabel">Parcelas Consignadas Atuais (R$)</label>
+                    <input type="number" id="consig-committed" class="form-input" value="1200" min="0" step="50">
+                  </div>
+                  <div class="form-group">
+                    <label for="consig-amount" class="form-label" data-i18n="modules.consignado.amountLabel">Valor Desejado (R$) *</label>
+                    <input type="number" id="consig-amount" class="form-input" value="65000" min="1000" step="500" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="consig-term" class="form-label" data-i18n="modules.consignado.termLabel">Prazo (Meses) *</label>
+                    <div class="select-wrapper">
+                      <select id="consig-term" class="form-input form-select">
+                        <option value="24">24x</option>
+                        <option value="36">36x</option>
+                        <option value="48" selected>48x</option>
+                        <option value="60">60x</option>
+                        <option value="72">72x</option>
+                        <option value="84">84x</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="consig-current-rate" class="form-label" data-i18n="modules.consignado.currentRateLabel">Taxa Atual p/ Portabilidade (% a.m.)</label>
+                    <input type="number" id="consig-current-rate" class="form-input" value="2.15" min="0.5" max="10" step="0.05">
+                  </div>
+                </div>
+
+                <span class="form-error" id="consig-error" role="alert"></span>
+
+                <div class="module-actions">
+                  <button type="submit" class="btn btn--primary btn--compact" data-i18n="modules.consignado.btnRegister">Averbar Contrato no Sistema</button>
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-consig-portability" data-i18n="modules.consignado.btnPortability">Simular Portabilidade (CMN 5.057)</button>
+                </div>
+              </form>
+
+              <!-- Live CET & Margin Readout -->
+              <div class="module-card module-card--summary">
+                <div class="sim-grid">
+                  <div class="sim-cell">
+                    <span data-i18n="modules.consignado.summary.installment">Parcela Mensal Estimada</span>
+                    <strong id="sim-installment">R$ 0,00</strong>
+                  </div>
+                  <div class="sim-cell">
+                    <span data-i18n="modules.consignado.summary.rateMonth">Taxa Nominal Valmont</span>
+                    <strong id="sim-rate">1,66% a.m.</strong>
+                  </div>
+                  <div class="sim-cell">
+                    <span data-i18n="modules.consignado.summary.cetYear">CET Anual (BACEN)</span>
+                    <strong id="sim-cet">23,40% a.a.</strong>
+                  </div>
+                  <div class="sim-cell">
+                    <span data-i18n="modules.consignado.summary.iof">IOF Regulatório Est.</span>
+                    <strong id="sim-iof">R$ 0,00</strong>
+                  </div>
+                  <div class="sim-cell">
+                    <span data-i18n="modules.consignado.summary.marginStatus">Status da Margem</span>
+                    <strong id="sim-margin-status">—</strong>
+                  </div>
+                  <div class="sim-cell sim-cell--accent">
+                    <span data-i18n="modules.consignado.summary.portEconomy">Economia na Portabilidade</span>
+                    <strong id="sim-port-economy">R$ 0,00</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Payroll Lending Ledger -->
+            <div class="ledger-panel">
+              <div class="ledger-toolbar">
+                <h4 class="ledger-toolbar__title" data-i18n="modules.consignado.ledgerTitle">Contratos Averbados &amp; Esteira de Portabilidade</h4>
+              </div>
+              <div class="ledger-table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="modules.consignado.colContract">Contrato / Titular</th>
+                      <th scope="col" data-i18n="modules.consignado.colConvenio">Convênio / Canal</th>
+                      <th scope="col" data-i18n="modules.consignado.colInstallment">Parcela / Prazo</th>
+                      <th scope="col" data-i18n="modules.consignado.colCet">Taxa / CET a.a.</th>
+                      <th scope="col" class="is-num" data-i18n="modules.consignado.colBalance">Saldo Devedor</th>
+                      <th scope="col" data-i18n="modules.consignado.colStatus">Averbação</th>
+                      <th scope="col" class="is-actions" data-i18n="modules.consignado.colActions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="consig-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div><!-- /#panel-consignado -->
+
+          <!-- TAB 03: EQUITIES, HOME BROKER & DIVIDENDS (AÇÕES) -->
+          <div class="suite-panel" id="panel-equities" role="tabpanel" hidden>
+            <div class="treasury-topbar">
+              <div class="treasury-topbar__info">
+                <span class="eyebrow eyebrow--gold" data-i18n="modules.equities.eyebrow">B3 · NYSE · NASDAQ · Benchmarks &amp; Proventos</span>
+                <h3 class="treasury-topbar__title" data-i18n="modules.equities.title">Mesa de Ações, Carteira Global &amp; Dividendos</h3>
+                <p class="treasury-topbar__sub" data-i18n="modules.equities.subtitle">Acompanhe posições em tempo real, compare rentabilidade com Ibovespa, CDI e S&amp;P 500, execute ordens com cálculo automático de preço médio e gerencie dividendos.</p>
+              </div>
+            </div>
+
+            <!-- Equities KPIs -->
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-card--highlight">
+                <span class="kpi-card__label" data-i18n="modules.equities.kpis.portfolioValue">Patrimônio em Ações &amp; ETFs</span>
+                <strong class="kpi-card__value" id="eq-kpi-value">R$ 0,00</strong>
+                <span class="kpi-card__hint">B3 · NYSE · NASDAQ</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.equities.kpis.totalPnl">Resultado Acumulado (P&amp;L)</span>
+                <strong class="kpi-card__value kpi-card__value--positive" id="eq-kpi-pnl">+R$ 0,00</strong>
+                <span class="kpi-card__hint" id="eq-kpi-pnl-pct">+0,0%</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.equities.kpis.annualDividends">Dividendos Projetados (12M)</span>
+                <strong class="kpi-card__value kpi-card__value--gold" id="eq-kpi-divs">R$ 0,00</strong>
+                <span class="kpi-card__hint">Dividendos + JCP</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="modules.equities.kpis.avgYield">Dividend Yield Médio</span>
+                <strong class="kpi-card__value" id="eq-kpi-dy">0,00%</strong>
+                <span class="kpi-card__hint">Yield on Cost ponderado</span>
+              </div>
+            </div>
+
+            <!-- Benchmark Chart + Executive Order Ticket -->
+            <div class="analytics-grid">
+              <div class="analytics-panel">
+                <div class="analytics-panel__head">
+                  <h4 class="analytics-panel__title" data-i18n="modules.equities.chartTitle">Rentabilidade Comparativa (12 Meses)</h4>
+                  <span class="analytics-panel__sub" data-i18n="modules.equities.chartSub">Carteira Valmont vs. Ibovespa, CDI e S&amp;P 500</span>
+                </div>
+                <div class="benchmark-legend" id="benchmark-legend">
+                  <span><i style="background:#DFC48E"></i>Valmont Equities (+21,8%)</span>
+                  <span><i style="background:#7FA6E8"></i>S&amp;P 500 (+16,4%)</span>
+                  <span><i style="background:#9DD6B2"></i>CDI (+11,6%)</span>
+                  <span><i style="background:#7F899B"></i>Ibovespa (+9,2%)</span>
+                </div>
+                <div class="cashflow-chart" id="benchmark-chart" aria-label="Benchmark performance chart"></div>
+              </div>
+
+              <!-- Executive Order Ticket -->
+              <form id="equity-order-form" class="analytics-panel order-ticket" novalidate>
+                <div class="analytics-panel__head">
+                  <h4 class="analytics-panel__title" data-i18n="modules.equities.orderTitle">Boleta Executiva (Compra / Venda)</h4>
+                  <span class="analytics-panel__sub" data-i18n="modules.equities.orderSub">Ordem com checagem de Suitability (CVM / MiFID II) e recálculo de preço médio</span>
+                </div>
+
+                <div class="order-side-switch" role="group">
+                  <button type="button" class="order-side-btn is-buy is-active" data-order-side="buy" data-i18n="modules.equities.sideBuy">Compra</button>
+                  <button type="button" class="order-side-btn is-sell" data-order-side="sell" data-i18n="modules.equities.sideSell">Venda</button>
+                </div>
+
+                <div class="form-group">
+                  <label for="order-ticker" class="form-label" data-i18n="modules.equities.tickerLabel">Ativo (B3 / Global) *</label>
+                  <div class="select-wrapper">
+                    <select id="order-ticker" class="form-input form-select"></select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="order-qty" class="form-label" data-i18n="modules.equities.qtyLabel">Quantidade *</label>
+                    <input type="number" id="order-qty" class="form-input" value="100" min="1" step="1" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="order-price-display" class="form-label" data-i18n="modules.equities.priceLabel">Preço Unitário</label>
+                    <input type="text" id="order-price-display" class="form-input" readonly>
+                  </div>
+                </div>
+
+                <div class="order-total-bar">
+                  <span data-i18n="modules.equities.totalLabel">Volume Total + Emolumentos</span>
+                  <strong id="order-total-display">R$ 0,00</strong>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full btn--compact" data-i18n="modules.equities.btnExecute">Executar Ordem na Carteira</button>
+              </form>
+            </div>
+
+            <!-- Holdings Table (Responsive Mobile Cards) -->
+            <div class="ledger-panel">
+              <div class="ledger-toolbar">
+                <h4 class="ledger-toolbar__title" data-i18n="modules.equities.holdingsTitle">Posições em Carteira (B3 &amp; Global)</h4>
+              </div>
+              <div class="ledger-table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="modules.equities.colAsset">Ativo / Mercado</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colQty">Qtd.</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colAvgPrice">Preço Médio</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colLastPrice">Cotação Atual</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colPosition">Posição Total</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colPnl">Retorno (P&amp;L)</th>
+                      <th scope="col" class="is-num" data-i18n="modules.equities.colDy">DY 12M</th>
+                    </tr>
+                  </thead>
+                  <tbody id="equities-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Declared Dividends Schedule -->
+            <div class="audit-panel dividends-panel">
+              <div class="audit-panel__head">
+                <div>
+                  <h4 class="audit-panel__title" data-i18n="modules.equities.dividendsTitle">Agenda de Dividendos &amp; JCP Provisionados</h4>
+                  <span class="audit-panel__sub" data-i18n="modules.equities.dividendsSub">Proventos anunciados prontos para crédito em conta tesouraria</span>
+                </div>
+                <button type="button" class="btn btn--outline-light btn--compact" id="btn-credit-dividends" data-i18n="modules.equities.btnCreditDividends">Creditar Proventos na Tesouraria</button>
+              </div>
+              <div class="dividends-strip" id="dividends-strip"></div>
+            </div>
+          </div><!-- /#panel-equities -->
         </div>
       </div>
     </section>
@@ -1555,7 +1853,9 @@
   <script src="js/i18n.js" defer></script>
   <script src="js/i18n-platform.js" defer></script>
   <script src="js/i18n-compliance.js" defer></script>
+  <script src="js/i18n-modules.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/finance.js" defer></script>
+  <script src="js/markets.js" defer></script>
 </body>
 </html>

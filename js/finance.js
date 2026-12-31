@@ -1141,6 +1141,36 @@
     renderAll();
   });
 
+  // Cross-module integration: Audit events & Dividend credits from Equities/Consignado
+  document.addEventListener('valmont:audit', (event) => {
+    const d = event.detail || {};
+    if (d.msg) pushAudit(d.msg, d.norm || 'DORA Audit');
+  });
+
+  document.addEventListener('valmont:treasurycredit', (event) => {
+    const d = event.detail || {};
+    if (!d.amount || d.amount <= 0) return;
+    const seq = Math.floor(9000 + Math.random() * 900);
+    const today = new Date().toISOString().slice(0, 10);
+    const id = `VLM-${new Date().getFullYear()}-${seq}`;
+    records.unshift({
+      id,
+      isoId: `E2E-${d.jurisdiction || 'BR'}-DIV${today.replace(/-/g, '')}-${seq}`,
+      client: d.client || 'B3 Clearing',
+      taxId: d.taxId || '09.346.601/0001-25',
+      jurisdiction: d.jurisdiction || 'BR',
+      desc: d.desc || 'Dividendos & JCP',
+      method: d.method || 'pix',
+      currency: d.currency || 'BRL',
+      amount: d.amount,
+      dueDate: today,
+      status: 'paid'
+    });
+    saveState();
+    pushAudit(`${id} · ${d.client} · Settled (+${formatMoney(d.amount, d.currency || 'BRL')})`, 'CVM · B3 Dividends');
+    renderAll();
+  });
+
   // Boot Treasury OS & Compliance Grid
   records = loadRecords();
   auditLog = loadAudit();
