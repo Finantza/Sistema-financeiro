@@ -19,6 +19,31 @@ Website institucional premium desenvolvido para o mercado financeiro de alto pad
 6. **Insights & Mercado Financeiro (`#insights`)** — Área editorial com filtro por categoria e leitor completo de análises de mercado em modal.
 7. **Contato Exclusivo (`#contato`)** — Formulário funcional com validação, máscara de telefone brasileiro, protocolo de confirmação e integração direta com WhatsApp.
 
+## Publicação no GitHub Pages
+
+O protótipo está 100% configurado para deploy no GitHub Pages em:
+`https://finantza.github.io/Sistema-financeiro/`
+
+Arquivos de infraestrutura incluídos:
+- `.nojekyll` — serve os arquivos estáticos diretamente sem processamento Jekyll.
+- `.github/workflows/deploy-pages.yml` — workflow automático do GitHub Actions disparado a cada push na branch `main`.
+- `404.html`, `robots.txt` e `sitemap.xml` — página de erro institucional, rastreamento e mapa multilíngue (`hreflang`).
+- Todos os caminhos de CSS, JS e imagens são relativos para funcionamento perfeito no subdiretório `/Sistema-financeiro/`.
+
+### Como publicar
+
+1. Envie as alterações para a branch `main`:
+   ```bash
+   git add .
+   git commit -m "feat: website institucional multilíngue Valmont Private"
+   git push origin main
+   ```
+2. No GitHub, acesse **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions** (recomendado) ou **Deploy from a branch (`main` / `/ (root)`)**.
+3. Links diretos por idioma após a publicação:
+   - Português: `https://finantza.github.io/Sistema-financeiro/?lang=pt`
+   - English: `https://finantza.github.io/Sistema-financeiro/?lang=en`
+   - Español: `https://finantza.github.io/Sistema-financeiro/?lang=es`
+
 ## Execução Local
 
 Como o projeto utiliza HTML5, CSS3 e JavaScript ES6 puros (zero dependências externas de build), basta abrir `index.html` diretamente ou servir a pasta com qualquer servidor estático:
