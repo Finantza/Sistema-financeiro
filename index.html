@@ -117,6 +117,7 @@
           <li><a href="#filosofia" class="nav-link" data-section="filosofia" data-i18n="nav.philosophy">Filosofia</a></li>
           <li><a href="#diferenciais" class="nav-link" data-section="diferenciais" data-i18n="nav.differentials">Diferenciais</a></li>
           <li><a href="#sistema" class="nav-link" data-section="sistema" data-i18n="platform.navPlatform">Sistema</a></li>
+          <li><a href="#compliance" class="nav-link" data-section="compliance" data-i18n="compliance.navCompliance">Compliance</a></li>
           <li><a href="#insights" class="nav-link" data-section="insights" data-i18n="nav.insights">Insights</a></li>
         </ul>
       </nav>
@@ -176,8 +177,9 @@
         <a href="#filosofia" class="mobile-drawer__link" data-close-drawer><span>03</span><em data-i18n="nav.philosophyFull">Nossa Filosofia</em></a>
         <a href="#diferenciais" class="mobile-drawer__link" data-close-drawer><span>04</span><em data-i18n="nav.differentials">Diferenciais</em></a>
         <a href="#sistema" class="mobile-drawer__link" data-close-drawer><span>05</span><em data-i18n="platform.navPortalBtn">Portal Financeiro</em></a>
-        <a href="#insights" class="mobile-drawer__link" data-close-drawer><span>06</span><em data-i18n="nav.insightsFull">Insights &amp; Mercado</em></a>
-        <a href="#contato" class="mobile-drawer__link" data-close-drawer><span>07</span><em data-i18n="nav.contact">Contato Exclusivo</em></a>
+        <a href="#compliance" class="mobile-drawer__link" data-close-drawer><span>06</span><em data-i18n="compliance.navCompliance">Compliance</em></a>
+        <a href="#insights" class="mobile-drawer__link" data-close-drawer><span>07</span><em data-i18n="nav.insightsFull">Insights &amp; Mercado</em></a>
+        <a href="#contato" class="mobile-drawer__link" data-close-drawer><span>08</span><em data-i18n="nav.contact">Contato Exclusivo</em></a>
       </nav>
       <div class="mobile-drawer__footer">
         <p class="mobile-drawer__offices" data-i18n="nav.officesLine">São Paulo · Zurique · Nova York · Londres</p>
@@ -888,6 +890,7 @@
                   <tr>
                     <th scope="col" data-i18n="platform.dashboard.ledger.colRef">Referência / Cliente</th>
                     <th scope="col" data-i18n="platform.dashboard.ledger.colMethod">Forma de Recebimento</th>
+                    <th scope="col" data-i18n="compliance.treasuryExtras.colCompliance">Compliance / ISO</th>
                     <th scope="col" data-i18n="platform.dashboard.ledger.colDue">Vencimento</th>
                     <th scope="col" class="is-num" data-i18n="platform.dashboard.ledger.colAmount">Valor Líquido</th>
                     <th scope="col" data-i18n="platform.dashboard.ledger.colStatus">Status</th>
@@ -900,6 +903,49 @@
               </table>
             </div>
           </div>
+
+          <!-- Regulatory Audit Trail (DORA / Basel III / COAF) -->
+          <div class="audit-panel">
+            <div class="audit-panel__head">
+              <div>
+                <h4 class="audit-panel__title" data-i18n="compliance.treasuryExtras.auditTitle">Trilha de Auditoria &amp; Compliance (DORA · Basel III)</h4>
+                <span class="audit-panel__sub" data-i18n="compliance.treasuryExtras.auditSub">Registro cronológico imutável de emissões, triagens AML/KYC e liquidações</span>
+              </div>
+              <span class="audit-seal">ISO 20022 · PCI-DSS v4.0 · FATF</span>
+            </div>
+            <ul class="audit-list" id="audit-log-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05C. GOVERNANÇA REGULATÓRIA & LEIS FINANCEIRAS MUNDIAIS
+    ================================================================= -->
+    <section class="section section--ivory compliance-section" id="compliance" aria-labelledby="compliance-heading">
+      <div class="container">
+        <div class="compliance__header reveal">
+          <div>
+            <span class="eyebrow eyebrow--gold-dark" data-i18n="compliance.eyebrow">05B · Governança Regulatória &amp; Leis Financeiras Mundiais</span>
+            <h2 id="compliance-heading" class="section-title section-title--dark" data-i18n="compliance.title">
+              Arquitetura alinhada às leis do sistema financeiro global.
+            </h2>
+            <p class="section-intro section-intro--dark compliance__intro" data-i18n="compliance.intro">
+              Operamos sob rigorosos padrões prudenciais, cambiais, tributários e de proteção de dados exigidos pelos principais reguladores do Brasil, Europa, Suíça e Estados Unidos.
+            </p>
+          </div>
+
+          <div class="compliance__filters" role="tablist">
+            <button type="button" class="filter-pill filter-pill--light is-active" data-region-filter="all" role="tab" aria-selected="true" data-i18n="compliance.filters.all">Todos os Marcos</button>
+            <button type="button" class="filter-pill filter-pill--light" data-region-filter="global" role="tab" aria-selected="false" data-i18n="compliance.filters.global">Padrões Globais</button>
+            <button type="button" class="filter-pill filter-pill--light" data-region-filter="brazil" role="tab" aria-selected="false" data-i18n="compliance.filters.brazil">Brasil (BACEN · CVM)</button>
+            <button type="button" class="filter-pill filter-pill--light" data-region-filter="europe" role="tab" aria-selected="false" data-i18n="compliance.filters.europe">Europa &amp; Suíça</button>
+            <button type="button" class="filter-pill filter-pill--light" data-region-filter="usa" role="tab" aria-selected="false" data-i18n="compliance.filters.usa">Estados Unidos</button>
+          </div>
+        </div>
+
+        <div class="compliance-grid reveal" id="compliance-grid">
+          <!-- Populated dynamically from window.VALMONT_I18N[lang].compliance.cards -->
         </div>
       </div>
     </section>
@@ -1182,6 +1228,14 @@
                 ></textarea>
               </div>
 
+              <div class="form-group form-consent">
+                <label class="consent-label">
+                  <input type="checkbox" id="consent-lgpd" name="consent" class="consent-checkbox" required>
+                  <span data-i18n-html="compliance.contactConsentHtml">Declaro que li e concordo com a <button type="button" class="inline-legal-link" data-open-legal="privacy">Política de Privacidade (LGPD / GDPR)</button> e autorizo o contato confidencial da Valmont Private.</span>
+                </label>
+                <span class="form-error" id="error-consent" role="alert"></span>
+              </div>
+
               <div class="form-actions">
                 <button type="submit" class="btn btn--primary btn--full" id="submit-btn">
                   <span class="btn__label" data-i18n="contact.submitBtn">Solicitar Agendamento Privado</span>
@@ -1291,6 +1345,15 @@
         <p class="footer__copyright">
           &copy; <span id="current-year">2026</span> <span data-i18n="footer.rights">Valmont Private Partners. Todos os direitos reservados.</span>
         </p>
+        <div class="footer__legal-links">
+          <button type="button" class="footer-legal-btn" data-open-legal="privacy" data-i18n="compliance.footerLinks.privacy">Privacidade (LGPD/GDPR)</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="footer-legal-btn" data-open-legal="aml" data-i18n="compliance.footerLinks.aml">Política PLD/AML (FATF/COAF)</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="footer-legal-btn" data-open-legal="regulatory" data-i18n="compliance.footerLinks.regulatory">Divulgação Regulatória (CVM/MiFID II)</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="footer-legal-btn" id="reopen-privacy-banner" data-i18n="compliance.footerLinks.preferences">Preferências de Privacidade</button>
+        </div>
         <p class="footer__disclaimer" data-i18n="footer.disclaimer">
           Conteúdo de caráter exclusivamente informativo e institucional. Não constitui oferta pública ou recomendação individualizada de valores mobiliários.
         </p>
@@ -1386,6 +1449,25 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label for="charge-taxid" class="form-label" data-i18n="compliance.treasuryExtras.taxIdLabel">CPF / CNPJ / Tax ID (KYC) *</label>
+              <input type="text" id="charge-taxid" class="form-input" data-i18n-placeholder="compliance.treasuryExtras.taxIdPlaceholder" placeholder="Ex.: 12.345.678/0001-90 ou EIN/TIN" required>
+            </div>
+            <div class="form-group">
+              <label for="charge-jurisdiction" class="form-label" data-i18n="compliance.treasuryExtras.jurisdictionLabel">Jurisdição Fiscal (CRS/FATCA) *</label>
+              <div class="select-wrapper">
+                <select id="charge-jurisdiction" class="form-input form-select" required>
+                  <option value="BR" data-i18n="compliance.treasuryExtras.jurisdictions.BR">Brasil (BACEN / COAF)</option>
+                  <option value="CH" data-i18n="compliance.treasuryExtras.jurisdictions.CH">Suíça (FINMA / CRS)</option>
+                  <option value="US" data-i18n="compliance.treasuryExtras.jurisdictions.US">Estados Unidos (FATCA / FinCEN)</option>
+                  <option value="EU" data-i18n="compliance.treasuryExtras.jurisdictions.EU">União Europeia (PSD2 / MiFID II)</option>
+                  <option value="UK" data-i18n="compliance.treasuryExtras.jurisdictions.UK">Reino Unido (FCA / CRS)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="charge-method" class="form-label" data-i18n="platform.chargeModal.methodLabel">Forma de recebimento *</label>
             <div class="select-wrapper">
@@ -1400,8 +1482,8 @@
             </div>
           </div>
 
-          <!-- Live Fee & Net Proceeds Preview -->
-          <div class="fee-preview" id="charge-fee-preview">
+          <!-- Live Fee, FX Tax & Net Proceeds Preview (MiFID II / BACEN Transparency) -->
+          <div class="fee-preview fee-preview--five" id="charge-fee-preview">
             <div class="fee-preview__item">
               <span data-i18n="platform.chargeModal.summaryGross">Valor Bruto</span>
               <strong id="preview-gross">R$ 0,00</strong>
@@ -1409,6 +1491,10 @@
             <div class="fee-preview__item">
               <span data-i18n="platform.chargeModal.summaryFee">Taxa Estimada</span>
               <strong id="preview-fee">R$ 0,00</strong>
+            </div>
+            <div class="fee-preview__item">
+              <span data-i18n="compliance.treasuryExtras.summaryTax">IOF / Tributo Est.</span>
+              <strong id="preview-tax">R$ 0,00</strong>
             </div>
             <div class="fee-preview__item">
               <span data-i18n="platform.chargeModal.summarySettlement">Prazo de Liquidação</span>
@@ -1449,12 +1535,26 @@
     </div>
   </div>
 
+  <!-- Discreet LGPD / GDPR Privacy Consent Banner -->
+  <aside class="privacy-banner" id="privacy-banner" role="region" aria-label="Privacy and Data Governance" hidden>
+    <div class="privacy-banner__content">
+      <strong class="privacy-banner__title" data-i18n="compliance.cookieBanner.title">Privacidade &amp; Governança de Dados (LGPD · GDPR)</strong>
+      <p class="privacy-banner__text" data-i18n="compliance.cookieBanner.text">Utilizamos armazenamento local estritamente necessário para preservar sua preferência de idioma e simular o painel financeiro com segurança, sem rastreamento publicitário de terceiros.</p>
+    </div>
+    <div class="privacy-banner__actions">
+      <button type="button" class="footer-legal-btn" data-open-legal="privacy" data-i18n="compliance.cookieBanner.policyLink">Ler Política de Privacidade</button>
+      <button type="button" class="btn btn--outline-light btn--compact" id="privacy-essential-btn" data-i18n="compliance.cookieBanner.essentialBtn">Apenas Essenciais</button>
+      <button type="button" class="btn btn--primary btn--compact" id="privacy-accept-btn" data-i18n="compliance.cookieBanner.acceptBtn">Aceitar e Prosseguir</button>
+    </div>
+  </aside>
+
   <!-- Discreet Executive Toast -->
   <div class="toast" id="treasury-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Scripts: Dictionaries first, then Controllers -->
   <script src="js/i18n.js" defer></script>
   <script src="js/i18n-platform.js" defer></script>
+  <script src="js/i18n-compliance.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/finance.js" defer></script>
 </body>

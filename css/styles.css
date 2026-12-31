@@ -2140,6 +2140,368 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
 }
 
 /* ==========================================================================
+   05C. GLOBAL FINANCIAL COMPLIANCE, AUDIT TRAIL & LGPD/GDPR
+   ========================================================================== */
+.fee-preview--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.compliance-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.aml-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(157, 214, 178, 0.28);
+  color: #9DD6B2;
+  background: rgba(157, 214, 178, 0.08);
+}
+
+.aml-tag--edd {
+  border-color: rgba(197, 164, 103, 0.45);
+  color: var(--gold-light);
+  background: rgba(197, 164, 103, 0.12);
+}
+
+.iso-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.sca-box {
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.25rem;
+  background: rgba(197, 164, 103, 0.06);
+  border: 1px solid rgba(197, 164, 103, 0.32);
+}
+
+.sca-box__title {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* Audit Trail Panel */
+.audit-panel {
+  margin-top: 1.5rem;
+  padding: 1.4rem 1.65rem;
+  background: rgba(5, 8, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.audit-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.audit-panel__title {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 400;
+  color: var(--white);
+}
+
+.audit-panel__sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.audit-seal {
+  padding: 0.32rem 0.75rem;
+  border: 1px solid var(--gold-border);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.audit-item {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  background: rgba(11, 17, 30, 0.55);
+  border-left: 2px solid var(--gold);
+  font-size: 0.78rem;
+}
+
+.audit-item__time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.audit-item__msg {
+  color: var(--text-light);
+}
+
+.audit-item__norm {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Compliance Section (Ivory Editorial Contrast) */
+.compliance__header {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.compliance__intro {
+  margin-top: 1.25rem;
+  max-width: 68ch;
+}
+
+.compliance__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.filter-pill--light {
+  border-color: rgba(13, 19, 32, 0.18);
+  color: var(--ink-muted);
+}
+
+.filter-pill--light:hover {
+  border-color: var(--gold-deep);
+  color: var(--ink-dark);
+}
+
+.filter-pill--light.is-active {
+  background-color: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--gold-light);
+}
+
+.compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.compliance-card {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  background-color: var(--white);
+  border: 1px solid var(--border-light);
+  border-top: 2px solid var(--gold);
+  transition: transform 360ms var(--ease-cinematic), box-shadow 360ms var(--ease-cinematic);
+}
+
+.compliance-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(13, 19, 32, 0.08);
+}
+
+.compliance-card.is-hidden {
+  display: none;
+}
+
+.compliance-card__code {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.compliance-card__title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--ink-dark);
+}
+
+.compliance-card__laws {
+  margin: 0 0 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-dark);
+  opacity: 0.82;
+}
+
+.compliance-card__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.72;
+  color: var(--ink-muted);
+}
+
+/* Consent Checkbox & Legal Links */
+.form-consent {
+  margin-top: 0.25rem;
+}
+
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.consent-checkbox {
+  margin-top: 0.25rem;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.inline-legal-link,
+.footer-legal-btn {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gold-light);
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast);
+}
+
+.inline-legal-link:hover,
+.footer-legal-btn:hover {
+  color: var(--white);
+}
+
+.footer__legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.footer-legal-btn {
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+.footer-legal-btn:hover {
+  color: var(--gold-light);
+}
+
+/* Discreet LGPD / GDPR Privacy Banner */
+.privacy-banner {
+  position: fixed;
+  left: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  z-index: 1100;
+  max-width: 1180px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 1.25rem 1.75rem;
+  background: rgba(7, 11, 20, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.privacy-banner__content {
+  max-width: 64ch;
+}
+
+.privacy-banner__title {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.privacy-banner__text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.privacy-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1120px) {
+  .compliance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fee-preview--five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .compliance-grid,
+  .fee-preview--five {
+    grid-template-columns: 1fr;
+  }
+  .audit-item {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+}
+
+/* ==========================================================================
    06. INSIGHTS & MERCADO FINANCEIRO
    ========================================================================== */
 .insights__header {
