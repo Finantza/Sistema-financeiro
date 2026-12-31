@@ -210,6 +210,8 @@
           renderSolutionModal(activeModalContext.key, false);
         } else if (activeModalContext.type === 'article') {
           renderArticleModal(activeModalContext.key, false);
+        } else if (activeModalContext.type === 'legal') {
+          renderLegalModal(activeModalContext.key, false);
         }
       }
 
@@ -481,7 +483,62 @@
     openModal(article.eyebrow, html, shouldFocus);
   };
 
+  const renderLegalModal = (key, shouldFocus = true) => {
+    const t = getDict();
+    const doc = t.compliance && t.compliance.legalDocs && t.compliance.legalDocs[key];
+    if (!doc) return;
+
+    activeModalContext = { type: 'legal', key };
+    const sectionsHtml = doc.sections.map((s) => `<p class="modal__prose">${s}</p>`).join('');
+    const html = `
+      <h3 class="modal__title" id="modal-title">${doc.title}</h3>
+      <p class="modal__lead">${doc.lead}</p>
+      ${sectionsHtml}
+    `;
+    openModal(doc.eyebrow, html, shouldFocus);
+  };
+
   modalCloseTriggers.forEach((el) => el.addEventListener('click', closeModal));
+
+  // Delegated Legal Document modal triggers (footer, contact consent, privacy banner)
+  document.addEventListener('click', (event) => {
+    const legalTrigger = event.target.closest('[data-open-legal]');
+    if (!legalTrigger) return;
+    event.preventDefault();
+    renderLegalModal(legalTrigger.dataset.openLegal, true);
+  });
+
+  // Discreet LGPD / GDPR Privacy Banner Controller
+  const privacyBanner = document.getElementById('privacy-banner');
+  const privacyEssentialBtn = document.getElementById('privacy-essential-btn');
+  const privacyAcceptBtn = document.getElementById('privacy-accept-btn');
+  const reopenPrivacyBtn = document.getElementById('reopen-privacy-banner');
+  const PRIVACY_KEY = 'valmont_privacy_consent';
+
+  const hidePrivacyBanner = (choice) => {
+    if (privacyBanner) privacyBanner.hidden = true;
+    try {
+      window.localStorage.setItem(PRIVACY_KEY, choice);
+    } catch (_) {
+      // Ignore storage write errors
+    }
+  };
+
+  try {
+    if (privacyBanner && !window.localStorage.getItem(PRIVACY_KEY)) {
+      setTimeout(() => {
+        privacyBanner.hidden = false;
+      }, 900);
+    }
+  } catch (_) {
+    // Ignore storage read errors
+  }
+
+  privacyEssentialBtn?.addEventListener('click', () => hidePrivacyBanner('essential'));
+  privacyAcceptBtn?.addEventListener('click', () => hidePrivacyBanner('accepted'));
+  reopenPrivacyBtn?.addEventListener('click', () => {
+    if (privacyBanner) privacyBanner.hidden = false;
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -615,8 +672,22 @@
       setFieldError('objetivo', '');
     }
 
+    const consentCheckbox = document.getElementById('consent-lgpd');
+    const consentErr = document.getElementById('error-consent');
+    if (consentCheckbox && !consentCheckbox.checked) {
+      if (consentErr) consentErr.textContent = t.compliance?.contactConsentError || '';
+      valid = false;
+    } else if (consentErr) {
+      consentErr.textContent = '';
+    }
+
     return valid;
   };
+
+  document.getElementById('consent-lgpd')?.addEventListener('change', () => {
+    const consentErr = document.getElementById('error-consent');
+    if (consentErr) consentErr.textContent = '';
+  });
 
   ['nome', 'email', 'telefone', 'empresa', 'objetivo'].forEach((id) => {
     const el = document.getElementById(id);

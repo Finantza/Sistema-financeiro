@@ -1,30 +1,35 @@
 /**
- * VALMONT PRIVATE — Financial System & Receivables Engine (Valmont Treasury OS)
- * Interactive client-side financial platform with 6 institutional payment methods,
- * live KPIs, multi-currency conversion (BRL/USD/EUR), SVG analytics, checkout
- * modals (PIX QR, Boleto Barcode, Card Link, SWIFT Wire, Recurring, Escrow),
- * settlement simulation, printable receipts, and CSV export.
+ * VALMONT PRIVATE — Financial System, Receivables & Global Compliance Engine
+ * Compliant architecture modeling FATF/COAF AML/KYC screening, ISO 20022
+ * EndToEndId messaging, BACEN/MiFID II cost & FX tax (IOF) transparency,
+ * PSD2 Strong Customer Authentication (SCA), DORA/Basel III audit logging,
+ * CRS/FATCA tax residency tracking, printable receipts, and CSV export.
  */
 
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'valmont_treasury_v1';
+  const STORAGE_KEY = 'valmont_treasury_v2';
+  const AUDIT_KEY = 'valmont_audit_v1';
   const FX_TO_BRL = { BRL: 1, USD: 5.45, EUR: 5.95 };
+  const EDD_THRESHOLD_BRL = 50000;
 
   const METHOD_RULES = {
-    pix: { pct: 0.0025, fixedBRL: 0, settlement: 'D+0 (24/7)' },
-    card: { pct: 0.0219, fixedBRL: 0, settlement: 'D+2' },
-    boleto: { pct: 0, fixedBRL: 3.9, settlement: 'D+1' },
-    swift: { pct: 0.0065, fixedBRL: 0, settlement: 'D+1 FX' },
-    recurring: { pct: 0.008, fixedBRL: 0, settlement: 'D+1 Auto' },
-    escrow: { pct: 0.0035, fixedBRL: 0, settlement: 'Escrow' }
+    pix: { pct: 0.0025, fixedBRL: 0, settlement: 'D+0 (24/7)', fxTaxPct: 0 },
+    card: { pct: 0.0219, fixedBRL: 0, settlement: 'D+2 (PCI 4.0)', fxTaxPct: 0 },
+    boleto: { pct: 0, fixedBRL: 3.9, settlement: 'D+1 (CIP)', fxTaxPct: 0 },
+    swift: { pct: 0.0065, fixedBRL: 0, settlement: 'D+1 ISO 20022', fxTaxPct: 0.0038 },
+    recurring: { pct: 0.008, fixedBRL: 0, settlement: 'D+1 Auto', fxTaxPct: 0 },
+    escrow: { pct: 0.0035, fixedBRL: 0, settlement: 'Escrow Custody', fxTaxPct: 0 }
   };
 
   const DEFAULT_RECORDS = [
     {
       id: 'VLM-2026-8410',
+      isoId: 'E2E-BR-VLM20261212-8410',
       client: 'Holding Alvorada Participações',
+      taxId: '18.420.915/0001-32',
+      jurisdiction: 'BR',
       desc: 'Gestão Patrimonial · Fee Trimestral Q4',
       method: 'pix',
       currency: 'BRL',
@@ -34,7 +39,10 @@
     },
     {
       id: 'VLM-2026-8411',
+      isoId: 'E2E-CH-VLM20261218-8411',
       client: 'Montclair Family Trust (Geneva)',
+      taxId: 'CHE-419.820.311',
+      jurisdiction: 'CH',
       desc: 'Cross-Border Offshore Structuring Advisory',
       method: 'swift',
       currency: 'USD',
@@ -44,7 +52,10 @@
     },
     {
       id: 'VLM-2026-8412',
+      isoId: 'E2E-BR-VLM20270108-8412',
       client: 'Grupo Horizonte Industrial S.A.',
+      taxId: '09.711.304/0001-88',
+      jurisdiction: 'BR',
       desc: 'Mandato M&A · Retainer de Estruturação',
       method: 'boleto',
       currency: 'BRL',
@@ -54,7 +65,10 @@
     },
     {
       id: 'VLM-2026-8413',
+      isoId: 'E2E-BR-VLM20270115-8413',
       client: 'Vanguardia Real Estate Partners',
+      taxId: '31.908.220/0001-14',
+      jurisdiction: 'BR',
       desc: 'Conta Escrow · Fechamento Aquisição Faria Lima',
       method: 'escrow',
       currency: 'BRL',
@@ -64,17 +78,23 @@
     },
     {
       id: 'VLM-2026-8414',
+      isoId: 'E2E-BR-VLM20261222-8414',
       client: 'Família Monteiro de Barros',
+      taxId: '24.615.889/0001-05',
+      jurisdiction: 'BR',
       desc: 'Multi-Family Office · Honorário Mensal',
       method: 'recurring',
       currency: 'BRL',
-      amount: 64000,
+      amount: 44000,
       dueDate: '2026-12-22',
       status: 'paid'
     },
     {
       id: 'VLM-2026-8415',
+      isoId: 'E2E-EU-VLM20270105-8415',
       client: 'Aurelia Ventures Europe',
+      taxId: 'LU-29481022',
+      jurisdiction: 'EU',
       desc: 'Advisory Executivo · Inteligência de Mercado',
       method: 'card',
       currency: 'EUR',
@@ -84,25 +104,47 @@
     },
     {
       id: 'VLM-2026-8416',
-      client: 'Construtora Atlântico Sul',
+      isoId: 'E2E-US-VLM20261227-8416',
+      client: 'Sterling Capital Partners LLC',
+      taxId: 'EIN 98-7412055',
+      jurisdiction: 'US',
       desc: 'Consultoria de Estrutura de Capital',
-      method: 'pix',
-      currency: 'BRL',
-      amount: 112000,
+      method: 'swift',
+      currency: 'USD',
+      amount: 19500,
       dueDate: '2026-12-27',
       status: 'paid'
     }
   ];
 
-  // Historical baseline (BRL) for the prior 5 months in the 6-month cashflow view
+  const DEFAULT_AUDIT = [
+    {
+      time: '2026-12-27 14:18 UTC',
+      msg: 'VLM-2026-8416 · Sterling Capital Partners LLC · SWIFT settled (FATCA/ISO 20022)',
+      norm: 'ISO 20022 · FATCA'
+    },
+    {
+      time: '2026-12-22 10:05 UTC',
+      msg: 'VLM-2026-8413 · Vanguardia Real Estate · Flagged for EDD Escrow Compliance review',
+      norm: 'FATF · COAF'
+    },
+    {
+      time: '2026-12-18 16:42 UTC',
+      msg: 'VLM-2026-8411 · Montclair Family Trust · FX IOF & CRS residency verified',
+      norm: 'Lei 14.286 · CRS'
+    }
+  ];
+
   const HISTORICAL_BASELINE_BRL = [480000, 535000, 510000, 620000, 695000];
 
   /* ==========================================================================
      STATE & DOM REFERENCES
      ========================================================================== */
   let records = [];
+  let auditLog = [];
   let displayCurrency = 'BRL';
   let activeCheckoutId = null;
+  let activeRegionFilter = 'all';
   let toastTimer = null;
 
   const getLang = () => {
@@ -116,10 +158,13 @@
     return (dict[lang] && dict[lang].platform) || (dict.pt && dict.pt.platform);
   };
 
-  const getLocale = () => {
-    const map = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
-    return map[getLang()] || 'pt-BR';
+  const getC = () => {
+    const dict = window.VALMONT_I18N || {};
+    const lang = getLang();
+    return (dict[lang] && dict[lang].compliance) || (dict.pt && dict.pt.compliance);
   };
+
+  const getLocale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es-ES' }[getLang()] || 'pt-BR');
 
   // Dashboard elements
   const currencyBtns = document.querySelectorAll('.currency-switch__btn[data-currency]');
@@ -139,6 +184,11 @@
   const ledgerStatusFilter = document.getElementById('ledger-status-filter');
   const ledgerMethodFilter = document.getElementById('ledger-method-filter');
   const ledgerTbody = document.getElementById('ledger-tbody');
+  const auditListEl = document.getElementById('audit-log-list');
+
+  // Compliance section elements
+  const complianceGrid = document.getElementById('compliance-grid');
+  const regionFilterBtns = document.querySelectorAll('[data-region-filter]');
 
   // Charge modal elements
   const chargeModal = document.getElementById('charge-modal');
@@ -146,6 +196,8 @@
   const newChargeForm = document.getElementById('new-charge-form');
   const chargeClient = document.getElementById('charge-client');
   const chargeDesc = document.getElementById('charge-desc');
+  const chargeTaxId = document.getElementById('charge-taxid');
+  const chargeJurisdiction = document.getElementById('charge-jurisdiction');
   const chargeAmount = document.getElementById('charge-amount');
   const chargeCurrency = document.getElementById('charge-currency');
   const chargeMethod = document.getElementById('charge-method');
@@ -153,6 +205,7 @@
   const chargeFormError = document.getElementById('charge-form-error');
   const previewGross = document.getElementById('preview-gross');
   const previewFee = document.getElementById('preview-fee');
+  const previewTax = document.getElementById('preview-tax');
   const previewSettlement = document.getElementById('preview-settlement');
   const previewNet = document.getElementById('preview-net');
 
@@ -166,7 +219,7 @@
   if (!ledgerTbody) return;
 
   /* ==========================================================================
-     STORAGE & FINANCIAL CALCULATIONS
+     STORAGE, COMPLIANCE SCREENING & FINANCIAL CALCULATIONS
      ========================================================================== */
   const loadRecords = () => {
     try {
@@ -176,17 +229,40 @@
         if (Array.isArray(parsed) && parsed.length) return parsed;
       }
     } catch (_) {
-      // Ignore storage access errors
+      // Ignore storage errors
     }
     return DEFAULT_RECORDS.map((r) => ({ ...r }));
   };
 
-  const saveRecords = () => {
+  const loadAudit = () => {
+    try {
+      const saved = window.localStorage.getItem(AUDIT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return DEFAULT_AUDIT.map((a) => ({ ...a }));
+  };
+
+  const saveState = () => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      window.localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLog.slice(0, 30)));
     } catch (_) {
-      // Ignore storage write errors
+      // Ignore storage errors
     }
+  };
+
+  const pushAudit = (msg, norm) => {
+    const now = new Date();
+    const stamp = `${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+    auditLog.unshift({ time: stamp, msg, norm });
+    auditLog = auditLog.slice(0, 30);
+    saveState();
+    renderAuditLog();
   };
 
   const toBRL = (amount, currency) => amount * (FX_TO_BRL[currency] || 1);
@@ -199,7 +275,26 @@
     return Math.min(amount, pctFee + fixedInCurrency);
   };
 
-  const calcNet = (record) => Math.max(0, record.amount - calcFee(record.amount, record.currency, record.method));
+  // Cross-border FX Tax / IOF estimate (Brazilian Law 14.286/2021)
+  const calcFxTax = (amount, currency, method, jurisdiction = 'BR') => {
+    const rule = METHOD_RULES[method] || METHOD_RULES.pix;
+    const isCrossBorder = method === 'swift' || currency !== 'BRL' || jurisdiction !== 'BR';
+    if (!isCrossBorder) return 0;
+    const rate = rule.fxTaxPct > 0 ? rule.fxTaxPct : 0.0038;
+    return amount * rate;
+  };
+
+  const calcNet = (record) => {
+    const fee = calcFee(record.amount, record.currency, record.method);
+    const fxTax = calcFxTax(record.amount, record.currency, record.method, record.jurisdiction);
+    return Math.max(0, record.amount - fee - fxTax);
+  };
+
+  // FATF / COAF Risk-Based AML Classification
+  const isEddRequired = (record) => {
+    const brlValue = toBRL(record.amount, record.currency);
+    return brlValue >= EDD_THRESHOLD_BRL || record.method === 'escrow' || record.method === 'swift';
+  };
 
   const formatMoney = (amount, currency = displayCurrency) => {
     try {
@@ -240,7 +335,7 @@
   };
 
   /* ==========================================================================
-     RENDERING: KPIS, SVG CASHFLOW CHART, MIX BARS & LEDGER
+     RENDERING: KPIS, CHARTS, LEDGER, AUDIT TRAIL & COMPLIANCE GRID
      ========================================================================== */
   const renderKpis = () => {
     const settledBRL = records
@@ -251,7 +346,6 @@
       .filter((r) => r.status !== 'paid')
       .reduce((acc, r) => acc + toBRL(calcNet(r), r.currency), 0);
 
-    // Treasury base reserve + live settled net inflows
     const reserveBRL = 1250000;
     const totalConsolidatedBRL = reserveBRL + settledBRL;
     const totalBilledBRL = settledBRL + pendingBRL;
@@ -384,17 +478,20 @@
         !query ||
         r.client.toLowerCase().includes(query) ||
         r.desc.toLowerCase().includes(query) ||
-        r.id.toLowerCase().includes(query);
+        r.id.toLowerCase().includes(query) ||
+        (r.taxId || '').toLowerCase().includes(query) ||
+        (r.isoId || '').toLowerCase().includes(query);
       return matchStatus && matchMethod && matchQuery;
     });
   };
 
   const renderLedger = () => {
     const p = getP();
+    const c = getC();
     const filtered = getFilteredRecords();
 
     if (!filtered.length) {
-      ledgerTbody.innerHTML = `<tr><td colspan="6" class="ledger-empty">${escapeHtml(p.dashboard.ledger.empty)}</td></tr>`;
+      ledgerTbody.innerHTML = `<tr><td colspan="7" class="ledger-empty">${escapeHtml(p.dashboard.ledger.empty)}</td></tr>`;
       return;
     }
 
@@ -405,16 +502,24 @@
         const netOrig = calcNet(r);
         const displayNet = fromBRL(toBRL(netOrig, r.currency), displayCurrency);
         const showOrigNote = r.currency !== displayCurrency;
+        const edd = isEddRequired(r);
+        const amlLabel = edd ? c.treasuryExtras.amlEdd : c.treasuryExtras.amlLow;
 
         return `
           <tr>
             <td>
               <div class="ledger-client">
                 <span class="ledger-client__name">${escapeHtml(r.client)}</span>
-                <span class="ledger-client__ref">${escapeHtml(r.id)} · ${escapeHtml(r.desc)}</span>
+                <span class="ledger-client__ref">${escapeHtml(r.id)} · ${escapeHtml(r.taxId || 'KYC')} · ${escapeHtml(r.jurisdiction || 'BR')}</span>
               </div>
             </td>
             <td><span class="method-pill">${escapeHtml(methodName)}</span></td>
+            <td>
+              <div class="compliance-cell">
+                <span class="aml-tag ${edd ? 'aml-tag--edd' : ''}">${escapeHtml(amlLabel)}</span>
+                <span class="iso-code">${escapeHtml(r.isoId || r.id)}</span>
+              </div>
+            </td>
             <td>${escapeHtml(formatDate(r.dueDate))}</td>
             <td class="is-num">
               <div class="ledger-amount">
@@ -428,15 +533,49 @@
                 <button type="button" class="row-btn row-btn--gold" data-open-checkout="${escapeHtml(r.id)}">
                   ${escapeHtml(r.status === 'paid' ? p.dashboard.ledger.actionReceipt : p.dashboard.ledger.actionPay)}
                 </button>
-                ${
-                  r.status !== 'paid'
-                    ? `<button type="button" class="row-btn" data-settle-id="${escapeHtml(r.id)}">${escapeHtml(p.dashboard.ledger.actionSettle)}</button>`
-                    : ''
-                }
                 <button type="button" class="row-btn row-btn--danger" data-delete-id="${escapeHtml(r.id)}" aria-label="${escapeHtml(p.dashboard.ledger.actionDelete)}">×</button>
               </div>
             </td>
           </tr>`;
+      })
+      .join('');
+  };
+
+  const renderAuditLog = () => {
+    if (!auditListEl) return;
+    const c = getC();
+    if (!auditLog.length) {
+      auditListEl.innerHTML = `<li class="audit-item"><span class="audit-item__time">—</span><span class="audit-item__msg">${escapeHtml(c.treasuryExtras.auditEmpty)}</span><span class="audit-item__norm">DORA</span></li>`;
+      return;
+    }
+    auditListEl.innerHTML = auditLog
+      .slice(0, 8)
+      .map(
+        (entry) => `
+        <li class="audit-item">
+          <span class="audit-item__time">${escapeHtml(entry.time)}</span>
+          <span class="audit-item__msg">${escapeHtml(entry.msg)}</span>
+          <span class="audit-item__norm">${escapeHtml(entry.norm)}</span>
+        </li>`
+      )
+      .join('');
+  };
+
+  const renderComplianceGrid = () => {
+    if (!complianceGrid) return;
+    const c = getC();
+    if (!c || !Array.isArray(c.cards)) return;
+
+    complianceGrid.innerHTML = c.cards
+      .map((card) => {
+        const hidden = activeRegionFilter !== 'all' && card.region !== activeRegionFilter;
+        return `
+          <article class="compliance-card ${hidden ? 'is-hidden' : ''}" data-region="${escapeHtml(card.region)}">
+            <span class="compliance-card__code">${escapeHtml(card.code)}</span>
+            <h3 class="compliance-card__title">${escapeHtml(card.title)}</h3>
+            <p class="compliance-card__laws">${escapeHtml(card.laws)}</p>
+            <p class="compliance-card__desc">${escapeHtml(card.desc)}</p>
+          </article>`;
       })
       .join('');
   };
@@ -446,6 +585,8 @@
     renderCashflowChart();
     renderMixBars();
     renderLedger();
+    renderAuditLog();
+    renderComplianceGrid();
     updateFeePreview();
     if (checkoutModal?.classList.contains('is-open') && activeCheckoutId) {
       openCheckoutModal(activeCheckoutId, false);
@@ -453,7 +594,7 @@
   };
 
   /* ==========================================================================
-     MODAL HELPERS: NEW CHARGE & PRIVATE CHECKOUT
+     MODAL HELPERS: NEW CHARGE & PRIVATE CHECKOUT (WITH SCA)
      ========================================================================== */
   const lockBodyIfNeeded = () => {
     const anyOpen =
@@ -475,12 +616,15 @@
     const amount = parseFloat(chargeAmount?.value || '0') || 0;
     const currency = chargeCurrency?.value || 'BRL';
     const method = chargeMethod?.value || 'pix';
+    const jurisdiction = chargeJurisdiction?.value || 'BR';
     const fee = amount > 0 ? calcFee(amount, currency, method) : 0;
-    const net = Math.max(0, amount - fee);
+    const fxTax = amount > 0 ? calcFxTax(amount, currency, method, jurisdiction) : 0;
+    const net = Math.max(0, amount - fee - fxTax);
     const rule = METHOD_RULES[method] || METHOD_RULES.pix;
 
     if (previewGross) previewGross.textContent = formatMoney(amount, currency);
     if (previewFee) previewFee.textContent = formatMoney(fee, currency);
+    if (previewTax) previewTax.textContent = formatMoney(fxTax, currency);
     if (previewSettlement) previewSettlement.textContent = rule.settlement;
     if (previewNet) previewNet.textContent = formatMoney(net, currency);
   };
@@ -489,8 +633,9 @@
     if (!chargeModal) return;
     if (preselectedMethod && chargeMethod) {
       chargeMethod.value = preselectedMethod;
-      if (preselectedMethod === 'swift' && chargeCurrency) {
-        chargeCurrency.value = 'USD';
+      if (preselectedMethod === 'swift') {
+        if (chargeCurrency) chargeCurrency.value = 'USD';
+        if (chargeJurisdiction) chargeJurisdiction.value = 'CH';
       }
     }
     if (!chargeDue?.value) setDefaultDueDate();
@@ -509,7 +654,7 @@
     lockBodyIfNeeded();
   };
 
-  /* Deterministic Visual QR Code SVG & Barcode SVG generators (zero dependencies) */
+  /* Deterministic Visual QR Code SVG & Barcode SVG generators */
   const generateQrSvg = (seedStr) => {
     const size = 21;
     let hash = 2166136261;
@@ -592,7 +737,7 @@
     }
 
     if (r.method === 'card') {
-      const link = `https://pay.valmontcapital.com.br/private/${cleanRef.toLowerCase()}?currency=${r.currency}`;
+      const link = `https://pay.valmontcapital.com.br/private/${cleanRef.toLowerCase()}?currency=${r.currency}&sca=3ds2`;
       const x3 = formatMoney(r.amount / 3, r.currency);
       const x6 = formatMoney(r.amount / 6, r.currency);
       const x12 = formatMoney(r.amount / 12, r.currency);
@@ -607,7 +752,7 @@
     }
 
     if (r.method === 'swift') {
-      const swiftCopy = `Beneficiary: Valmont Private Partners AG | IBAN: CH93 0076 2011 6238 5295 7 | BIC/SWIFT: VLMTSZCHXXX | Ref: ${r.id} | Amount: ${r.currency} ${r.amount.toFixed(2)}`;
+      const swiftCopy = `Beneficiary: Valmont Private Partners AG | IBAN: CH93 0076 2011 6238 5295 7 | BIC/SWIFT: VLMTSZCHXXX | ISO20022 E2E: ${r.isoId} | Amount: ${r.currency} ${r.amount.toFixed(2)}`;
       return `
         <div class="checkout-rail">
           <h4 class="checkout-rail__title">${escapeHtml(c.swiftTitle)}</h4>
@@ -616,7 +761,7 @@
             <div class="swift-cell"><span>Beneficiary</span><strong>Valmont Private Partners AG</strong></div>
             <div class="swift-cell"><span>BIC / SWIFT</span><strong>VLMTSZCHXXX</strong></div>
             <div class="swift-cell"><span>IBAN (Zurich)</span><strong>CH93 0076 2011 6238 5295 7</strong></div>
-            <div class="swift-cell"><span>Remittance Ref</span><strong>${escapeHtml(r.id)}</strong></div>
+            <div class="swift-cell"><span>ISO 20022 EndToEndId</span><strong>${escapeHtml(r.isoId || r.id)}</strong></div>
           </div>
           <div class="payload-box" id="copy-target" style="display:none">${escapeHtml(swiftCopy)}</div>
           <button type="button" class="btn btn--outline-light btn--compact" data-copy-payload>${escapeHtml(c.copyBtn)}</button>
@@ -624,7 +769,7 @@
     }
 
     const isEscrow = r.method === 'escrow';
-    const mandateCode = `${isEscrow ? 'ESCROW-TRUST' : 'MANDATE-AUTO'}-${cleanRef} · VALMONT CUSTODY`;
+    const mandateCode = `${isEscrow ? 'ESCROW-TRUST' : 'MANDATE-AUTO'}-${cleanRef} · ${r.isoId || r.id}`;
     return `
       <div class="checkout-rail">
         <h4 class="checkout-rail__title">${escapeHtml(isEscrow ? c.escrowTitle : c.recurringTitle)}</h4>
@@ -638,43 +783,59 @@
     const r = records.find((item) => item.id === id);
     if (!r || !checkoutModal || !checkoutBody || !checkoutEyebrow) return;
     const p = getP();
-    const c = p.checkoutModal;
+    const cm = p.checkoutModal;
+    const comp = getC().treasuryExtras;
     activeCheckoutId = id;
 
     const fee = calcFee(r.amount, r.currency, r.method);
+    const fxTax = calcFxTax(r.amount, r.currency, r.method, r.jurisdiction);
     const net = calcNet(r);
     const methodName = (p.methods[r.method] && p.methods[r.method].name) || r.method;
+    const edd = isEddRequired(r);
 
-    checkoutEyebrow.textContent = r.status === 'paid' ? c.eyebrowPaid : c.eyebrowOpen;
+    checkoutEyebrow.textContent = r.status === 'paid' ? cm.eyebrowPaid : cm.eyebrowOpen;
     checkoutBody.innerHTML = `
       <h3 class="modal__title" id="checkout-modal-title">${escapeHtml(r.client)}</h3>
-      <p class="modal__prose" style="margin-top:-0.4rem;">${escapeHtml(r.desc)}</p>
+      <p class="modal__prose" style="margin-top:-0.4rem;">${escapeHtml(r.desc)} · <strong>${escapeHtml(r.taxId || 'KYC')}</strong> (${escapeHtml(r.jurisdiction || 'BR')})</p>
 
       ${
         r.status === 'paid'
           ? `<div class="checkout-paid-banner">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5L9.8 17.2L19.5 7.5"/></svg>
-              <span>${escapeHtml(c.paidBanner)}</span>
+              <span>${escapeHtml(cm.paidBanner)}</span>
             </div>`
           : ''
       }
 
       <div class="checkout-summary">
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.refLabel)}</span><strong>${escapeHtml(r.id)}</strong></div>
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.methodLabel)}</span><strong>${escapeHtml(methodName)}</strong></div>
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.dueLabel)}</span><strong>${escapeHtml(formatDate(r.dueDate))}</strong></div>
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.grossLabel)}</span><strong>${formatMoney(r.amount, r.currency)}</strong></div>
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.feeLabel)}</span><strong>${formatMoney(fee, r.currency)}</strong></div>
-        <div class="checkout-summary__cell"><span>${escapeHtml(c.netLabel)}</span><strong style="color:var(--gold-light)">${formatMoney(net, r.currency)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(comp.isoLabel)}</span><strong>${escapeHtml(r.isoId || r.id)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(comp.amlLabel)}</span><strong style="color:${edd ? 'var(--gold-light)' : '#9DD6B2'}">${escapeHtml(edd ? comp.amlEdd : comp.amlLow)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(cm.methodLabel)}</span><strong>${escapeHtml(methodName)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(cm.grossLabel)}</span><strong>${formatMoney(r.amount, r.currency)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(cm.feeLabel)} + ${escapeHtml(comp.summaryTax)}</span><strong>${formatMoney(fee + fxTax, r.currency)}</strong></div>
+        <div class="checkout-summary__cell"><span>${escapeHtml(cm.netLabel)}</span><strong style="color:var(--gold-light)">${formatMoney(net, r.currency)}</strong></div>
       </div>
 
       ${buildPaymentRailHtml(r, p)}
 
+      ${
+        r.status !== 'paid'
+          ? `<div class="sca-box">
+              <span class="sca-box__title">${escapeHtml(comp.scaTitle)}</span>
+              <label class="consent-label">
+                <input type="checkbox" id="sca-confirm-check" class="consent-checkbox">
+                <span>${escapeHtml(comp.scaCheck)}</span>
+              </label>
+              <span class="form-error" id="sca-error" role="alert"></span>
+            </div>`
+          : ''
+      }
+
       <div class="checkout-actions">
-        <button type="button" class="btn btn--outline-light btn--compact" data-print-receipt="${escapeHtml(r.id)}">${escapeHtml(c.printBtn)}</button>
+        <button type="button" class="btn btn--outline-light btn--compact" data-print-receipt="${escapeHtml(r.id)}">${escapeHtml(cm.printBtn)}</button>
         ${
           r.status !== 'paid'
-            ? `<button type="button" class="btn btn--primary btn--compact" data-confirm-settle="${escapeHtml(r.id)}">${escapeHtml(c.simulateBtn)}</button>`
+            ? `<button type="button" class="btn btn--primary btn--compact" data-confirm-settle="${escapeHtml(r.id)}">${escapeHtml(cm.simulateBtn)}</button>`
             : ''
         }
       </div>
@@ -702,13 +863,15 @@
     const r = records.find((item) => item.id === id);
     if (!r) return;
     const p = getP();
-    const c = p.checkoutModal;
+    const cm = p.checkoutModal;
+    const comp = getC().treasuryExtras;
     const fee = calcFee(r.amount, r.currency, r.method);
+    const fxTax = calcFxTax(r.amount, r.currency, r.method, r.jurisdiction);
     const net = calcNet(r);
     const methodName = (p.methods[r.method] && p.methods[r.method].name) || r.method;
     const statusLabel = p.dashboard.status[r.status] || r.status;
 
-    const win = window.open('', '_blank', 'width=760,height=640');
+    const win = window.open('', '_blank', 'width=760,height=680');
     if (!win) return;
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Valmont Private · ${escapeHtml(r.id)}</title>
       <style>
@@ -716,23 +879,25 @@
         .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #C5A467;padding-bottom:18px;margin-bottom:28px}
         .brand{letter-spacing:0.22em;font-size:20px;font-weight:600}
         .sub{font-family:sans-serif;font-size:11px;letter-spacing:0.2em;color:#96773E;text-transform:uppercase}
-        table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:14px;margin:24px 0}
-        td{padding:11px 0;border-bottom:1px solid #E5E2DC}
+        table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:13.5px;margin:24px 0}
+        td{padding:10px 0;border-bottom:1px solid #E5E2DC}
         td:last-child{text-align:right;font-weight:600}
-        .foot{margin-top:36px;font-family:sans-serif;font-size:11px;color:#6B7280}
+        .foot{margin-top:32px;font-family:sans-serif;font-size:11px;color:#6B7280}
       </style></head><body>
-      <div class="head"><div><div class="brand">VALMONT PRIVATE</div><div class="sub">Treasury &amp; Receivables OS</div></div><div class="sub">${escapeHtml(statusLabel)}</div></div>
+      <div class="head"><div><div class="brand">VALMONT PRIVATE</div><div class="sub">Treasury &amp; Regulatory Compliance</div></div><div class="sub">${escapeHtml(statusLabel)}</div></div>
       <h2 style="margin:0 0 6px">${escapeHtml(r.client)}</h2>
-      <p style="margin:0;color:#525B6B;font-family:sans-serif;font-size:14px">${escapeHtml(r.desc)}</p>
+      <p style="margin:0;color:#525B6B;font-family:sans-serif;font-size:13.5px">${escapeHtml(r.desc)} · Tax ID: ${escapeHtml(r.taxId || 'N/A')} (${escapeHtml(r.jurisdiction || 'BR')})</p>
       <table>
-        <tr><td>${escapeHtml(c.refLabel)}</td><td>${escapeHtml(r.id)}</td></tr>
-        <tr><td>${escapeHtml(c.methodLabel)}</td><td>${escapeHtml(methodName)}</td></tr>
-        <tr><td>${escapeHtml(c.dueLabel)}</td><td>${escapeHtml(formatDate(r.dueDate))}</td></tr>
-        <tr><td>${escapeHtml(c.grossLabel)}</td><td>${formatMoney(r.amount, r.currency)}</td></tr>
-        <tr><td>${escapeHtml(c.feeLabel)}</td><td>${formatMoney(fee, r.currency)}</td></tr>
-        <tr><td><strong>${escapeHtml(c.netLabel)}</strong></td><td><strong>${formatMoney(net, r.currency)}</strong></td></tr>
+        <tr><td>${escapeHtml(cm.refLabel)}</td><td>${escapeHtml(r.id)}</td></tr>
+        <tr><td>${escapeHtml(comp.isoLabel)}</td><td>${escapeHtml(r.isoId || r.id)}</td></tr>
+        <tr><td>${escapeHtml(cm.methodLabel)}</td><td>${escapeHtml(methodName)}</td></tr>
+        <tr><td>${escapeHtml(cm.dueLabel)}</td><td>${escapeHtml(formatDate(r.dueDate))}</td></tr>
+        <tr><td>${escapeHtml(cm.grossLabel)}</td><td>${formatMoney(r.amount, r.currency)}</td></tr>
+        <tr><td>${escapeHtml(cm.feeLabel)}</td><td>${formatMoney(fee, r.currency)}</td></tr>
+        <tr><td>${escapeHtml(comp.summaryTax)}</td><td>${formatMoney(fxTax, r.currency)}</td></tr>
+        <tr><td><strong>${escapeHtml(cm.netLabel)}</strong></td><td><strong>${formatMoney(net, r.currency)}</strong></td></tr>
       </table>
-      <p class="foot">Valmont Private Partners · Av. Brigadeiro Faria Lima, 3477 · São Paulo · Zurich · New York · London</p>
+      <p class="foot">ISO 20022 · FATF/COAF AML-KYC · PSD2 SCA · LGPD/GDPR · Valmont Private Partners</p>
       <script>window.onload=function(){window.print();};</script></body></html>`);
     win.document.close();
   };
@@ -740,18 +905,40 @@
   const exportCsv = () => {
     const p = getP();
     const filtered = getFilteredRecords();
-    const header = ['Reference', 'Client', 'Description', 'Method', 'Currency', 'Gross', 'Fee', 'Net', 'DueDate', 'Status'];
+    const header = [
+      'Reference',
+      'ISO20022_EndToEndId',
+      'Client',
+      'TaxID_KYC',
+      'Jurisdiction_CRS_FATCA',
+      'AML_Screening',
+      'Description',
+      'Method',
+      'Currency',
+      'Gross',
+      'Fee',
+      'FX_Tax_IOF',
+      'Net',
+      'DueDate',
+      'Status'
+    ];
     const rows = filtered.map((r) => {
       const fee = calcFee(r.amount, r.currency, r.method);
+      const fxTax = calcFxTax(r.amount, r.currency, r.method, r.jurisdiction);
       const net = calcNet(r);
       return [
         r.id,
+        r.isoId || r.id,
         r.client,
+        r.taxId || '',
+        r.jurisdiction || 'BR',
+        isEddRequired(r) ? 'EDD_REVIEW' : 'STANDARD_KYC',
         r.desc,
         r.method,
         r.currency,
         r.amount.toFixed(2),
         fee.toFixed(2),
+        fxTax.toFixed(2),
         net.toFixed(2),
         r.dueDate,
         r.status
@@ -764,11 +951,12 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `valmont-treasury-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `valmont-treasury-compliance-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    pushAudit(`Exported regulatory ledger CSV (${filtered.length} entries)`, 'CRS · MiFID II');
     showToast(p.toast.exported);
   };
 
@@ -776,7 +964,8 @@
     const target = records.find((r) => r.id === id);
     if (!target) return;
     target.status = 'paid';
-    saveRecords();
+    saveState();
+    pushAudit(`${target.id} · ${target.client} · Settled via SCA (${target.method.toUpperCase()})`, 'PSD2 SCA · DORA');
     renderAll();
     showToast(getP().toast.settled);
   };
@@ -796,6 +985,18 @@
     });
   });
 
+  regionFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeRegionFilter = btn.dataset.regionFilter || 'all';
+      regionFilterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      renderComplianceGrid();
+    });
+  });
+
   quickMethodCards.forEach((card) => {
     card.addEventListener('click', () => {
       openChargeModal(card.dataset.quickMethod);
@@ -806,7 +1007,8 @@
   btnExportCsv?.addEventListener('click', exportCsv);
   btnResetDemo?.addEventListener('click', () => {
     records = DEFAULT_RECORDS.map((r) => ({ ...r }));
-    saveRecords();
+    auditLog = DEFAULT_AUDIT.map((a) => ({ ...a }));
+    saveState();
     renderAll();
     showToast(getP().toast.reset);
   });
@@ -822,17 +1024,12 @@
       return;
     }
 
-    const settleBtn = event.target.closest('[data-settle-id]');
-    if (settleBtn) {
-      settleRecord(settleBtn.dataset.settleId);
-      return;
-    }
-
     const delBtn = event.target.closest('[data-delete-id]');
     if (delBtn) {
       const id = delBtn.dataset.deleteId;
       records = records.filter((r) => r.id !== id);
-      saveRecords();
+      saveState();
+      pushAudit(`${id} · Removed from active ledger`, 'DORA Audit');
       renderAll();
       showToast(getP().toast.deleted);
     }
@@ -841,7 +1038,7 @@
   chargeCloseTriggers.forEach((el) => el.addEventListener('click', closeChargeModal));
   checkoutCloseTriggers.forEach((el) => el.addEventListener('click', closeCheckoutModal));
 
-  [chargeAmount, chargeCurrency, chargeMethod].forEach((el) => {
+  [chargeAmount, chargeCurrency, chargeMethod, chargeJurisdiction].forEach((el) => {
     el?.addEventListener('input', updateFeePreview);
     el?.addEventListener('change', updateFeePreview);
   });
@@ -851,29 +1048,42 @@
     const p = getP();
     const client = (chargeClient?.value || '').trim();
     const desc = (chargeDesc?.value || '').trim();
+    const taxId = (chargeTaxId?.value || '').trim();
+    const jurisdiction = chargeJurisdiction?.value || 'BR';
     const amount = parseFloat(chargeAmount?.value || '0');
     const currency = chargeCurrency?.value || 'BRL';
     const method = chargeMethod?.value || 'pix';
     const dueDate = chargeDue?.value || new Date().toISOString().slice(0, 10);
 
-    if (client.length < 2 || desc.length < 2 || !Number.isFinite(amount) || amount <= 0) {
+    if (client.length < 2 || desc.length < 2 || taxId.length < 5 || !Number.isFinite(amount) || amount <= 0) {
       if (chargeFormError) chargeFormError.textContent = p.chargeModal.validationError;
       return;
     }
 
+    const seq = Math.floor(8500 + Math.random() * 1400);
+    const compactDate = dueDate.replace(/-/g, '');
+    const id = `VLM-${new Date().getFullYear()}-${seq}`;
     const newRecord = {
-      id: `VLM-${new Date().getFullYear()}-${Math.floor(8500 + Math.random() * 1400)}`,
+      id,
+      isoId: `E2E-${jurisdiction}-VLM${compactDate}-${seq}`,
       client,
+      taxId,
+      jurisdiction,
       desc,
       method,
       currency,
       amount,
       dueDate,
-      status: method === 'escrow' ? 'processing' : 'pending'
+      status: method === 'escrow' || toBRL(amount, currency) >= EDD_THRESHOLD_BRL ? 'processing' : 'pending'
     };
 
     records.unshift(newRecord);
-    saveRecords();
+    saveState();
+    pushAudit(
+      `${id} · ${client} (${jurisdiction}) · Issued ${method.toUpperCase()} (${isEddRequired(newRecord) ? 'EDD' : 'KYC OK'})`,
+      isEddRequired(newRecord) ? 'FATF · COAF' : 'ISO 20022 · BACEN'
+    );
+
     newChargeForm.reset();
     setDefaultDueDate();
     closeChargeModal();
@@ -901,6 +1111,12 @@
 
     const confirmBtn = event.target.closest('[data-confirm-settle]');
     if (confirmBtn) {
+      const scaCheck = checkoutBody.querySelector('#sca-confirm-check');
+      const scaErr = checkoutBody.querySelector('#sca-error');
+      if (scaCheck && !scaCheck.checked) {
+        if (scaErr) scaErr.textContent = getC().treasuryExtras.scaRequired;
+        return;
+      }
       const id = confirmBtn.dataset.confirmSettle;
       settleRecord(id);
       openCheckoutModal(id, false);
@@ -924,8 +1140,9 @@
     renderAll();
   });
 
-  // Boot Treasury OS
+  // Boot Treasury OS & Compliance Grid
   records = loadRecords();
+  auditLog = loadAudit();
   setDefaultDueDate();
   renderAll();
 })();
