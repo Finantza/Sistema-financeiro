@@ -495,6 +495,7 @@
       return;
     }
 
+    const L = p.dashboard.ledger;
     ledgerTbody.innerHTML = filtered
       .map((r) => {
         const methodName = (p.methods[r.method] && p.methods[r.method].name) || r.method;
@@ -507,33 +508,33 @@
 
         return `
           <tr>
-            <td>
+            <td data-label="${escapeHtml(L.colRef)}">
               <div class="ledger-client">
                 <span class="ledger-client__name">${escapeHtml(r.client)}</span>
                 <span class="ledger-client__ref">${escapeHtml(r.id)} · ${escapeHtml(r.taxId || 'KYC')} · ${escapeHtml(r.jurisdiction || 'BR')}</span>
               </div>
             </td>
-            <td><span class="method-pill">${escapeHtml(methodName)}</span></td>
-            <td>
+            <td data-label="${escapeHtml(L.colMethod)}"><span class="method-pill">${escapeHtml(methodName)}</span></td>
+            <td data-label="${escapeHtml(c.treasuryExtras.colCompliance)}">
               <div class="compliance-cell">
                 <span class="aml-tag ${edd ? 'aml-tag--edd' : ''}">${escapeHtml(amlLabel)}</span>
                 <span class="iso-code">${escapeHtml(r.isoId || r.id)}</span>
               </div>
             </td>
-            <td>${escapeHtml(formatDate(r.dueDate))}</td>
-            <td class="is-num">
+            <td data-label="${escapeHtml(L.colDue)}">${escapeHtml(formatDate(r.dueDate))}</td>
+            <td class="is-num" data-label="${escapeHtml(L.colAmount)}">
               <div class="ledger-amount">
                 <strong>${formatMoney(displayNet, displayCurrency)}</strong>
                 ${showOrigNote ? `<span>${formatMoney(netOrig, r.currency)}</span>` : ''}
               </div>
             </td>
-            <td><span class="status-badge status-badge--${r.status}">${escapeHtml(statusLabel)}</span></td>
-            <td class="is-actions">
+            <td data-label="${escapeHtml(L.colStatus)}"><span class="status-badge status-badge--${r.status}">${escapeHtml(statusLabel)}</span></td>
+            <td class="is-actions" data-label="${escapeHtml(L.colActions)}">
               <div class="row-actions">
                 <button type="button" class="row-btn row-btn--gold" data-open-checkout="${escapeHtml(r.id)}">
-                  ${escapeHtml(r.status === 'paid' ? p.dashboard.ledger.actionReceipt : p.dashboard.ledger.actionPay)}
+                  ${escapeHtml(r.status === 'paid' ? L.actionReceipt : L.actionPay)}
                 </button>
-                <button type="button" class="row-btn row-btn--danger" data-delete-id="${escapeHtml(r.id)}" aria-label="${escapeHtml(p.dashboard.ledger.actionDelete)}">×</button>
+                <button type="button" class="row-btn row-btn--danger" data-delete-id="${escapeHtml(r.id)}" aria-label="${escapeHtml(L.actionDelete)}">×</button>
               </div>
             </td>
           </tr>`;

@@ -3179,24 +3179,82 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
 }
 
 /* ==========================================================================
-   RESPONSIVE ARCHITECTURE
+   RESPONSIVE ARCHITECTURE (DESKTOP · LAPTOP · TABLET · MOBILE · COMPACT)
    ========================================================================== */
-@media (max-width: 1120px) {
-  .solutions__grid,
-  .insights__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+main,
+.section {
+  overflow-x: clip;
+}
+
+.treasury-shell,
+.analytics-panel,
+.ledger-panel,
+.audit-panel,
+.contact__form-card,
+.solution-card,
+.method-card,
+.compliance-card,
+.insight-card,
+.kpi-card {
+  min-width: 0;
+}
+
+.mix-row__meta {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.iso-code,
+.audit-item__msg,
+.ledger-client__ref,
+.checkout-summary__cell strong,
+.swift-cell strong {
+  overflow-wrap: anywhere;
+}
+
+.modal__dialog {
+  max-height: 92dvh;
+}
+
+.modal__body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Laptop tightening so 7 nav links + language switcher + CTA never wrap */
+@media (max-width: 1260px) {
+  .nav-list {
+    gap: 1.15rem;
   }
 
-  .differentials__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .nav-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.13em;
   }
 
-  .footer__top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .btn--header {
+    padding: 0.68rem 1.15rem;
   }
 }
 
-@media (max-width: 960px) {
+/* Tablet & Compact Desktop */
+@media (max-width: 1120px) {
+  .solutions__grid,
+  .insights__grid,
+  .differentials__grid,
+  .methods-grid,
+  .compliance-grid,
+  .kpi-grid,
+  .footer__top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1080px) {
   .nav-desktop,
   .btn--header {
     display: none;
@@ -3226,18 +3284,230 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
   }
 }
 
+/* Responsive Card-Table Transformation for Financial Ledger (Tablets & Mobile) */
+@media (max-width: 860px) {
+  .treasury-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .treasury-topbar__controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .treasury-topbar__controls .currency-switch {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .treasury-topbar__controls .currency-switch__btn {
+    flex: 1;
+    min-height: 42px;
+  }
+
+  .treasury-topbar__controls .btn--ghost-subtle {
+    grid-column: 1 / -1;
+    border-color: rgba(255, 255, 255, 0.12);
+    min-height: 42px;
+  }
+
+  .ledger-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledger-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .ledger-input {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ledger-select {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Transform 7-column financial table into refined executive mobile cards */
+  .ledger-table-wrap {
+    overflow-x: visible;
+  }
+
+  .ledger-table,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ledger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  .ledger-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ledger-table tbody tr {
+    padding: 1.1rem 1.15rem;
+    background: rgba(11, 17, 30, 0.72);
+    border: 1px solid rgba(197, 164, 103, 0.22);
+  }
+
+  .ledger-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.62rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: right;
+  }
+
+  .ledger-table td:first-child {
+    padding-top: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.3rem;
+  }
+
+  .ledger-table td:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    padding-top: 0.85rem;
+  }
+
+  .ledger-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: left;
+    padding-top: 0.18rem;
+  }
+
+  .ledger-table td.ledger-empty {
+    display: block;
+    text-align: center;
+  }
+
+  .ledger-table td.ledger-empty::before {
+    display: none;
+  }
+
+  .ledger-table .is-num,
+  .ledger-table .is-actions {
+    white-space: normal;
+  }
+
+  .compliance-cell {
+    align-items: flex-end;
+  }
+
+  .ledger-table td:last-child::before {
+    display: none;
+  }
+
+  .row-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .row-actions .row-btn--gold {
+    flex: 1;
+    min-height: 42px;
+  }
+
+  .row-actions .row-btn--danger {
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .checkout-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .audit-item {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}
+
+/* Mobile Layout */
 @media (max-width: 680px) {
   :root {
-    --header-height: 72px;
+    --header-height: 70px;
+  }
+
+  .hero__title {
+    font-size: clamp(2.35rem, 9.2vw, 3.4rem);
   }
 
   .solutions__grid,
   .insights__grid,
   .differentials__grid,
+  .methods-grid,
+  .compliance-grid,
+  .kpi-grid,
   .metrics-strip,
   .form-row,
+  .form-row--three,
+  .ledger-filters,
+  .swift-grid,
   .footer__top {
     grid-template-columns: 1fr;
+  }
+
+  /* 2-column fee preview with Net Proceeds highlighted full-width */
+  .fee-preview,
+  .fee-preview--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fee-preview__item--net {
+    grid-column: 1 / -1;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--graphite-line);
+  }
+
+  .checkout-summary {
+    grid-template-columns: 1fr;
+  }
+
+  /* Prevent iOS Safari zoom on input focus & ensure >=44px touch targets */
+  .form-input,
+  .ledger-input,
+  .ledger-select {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .btn,
+  .filter-pill,
+  .menu-toggle,
+  .icon-close {
+    min-height: 44px;
   }
 
   .hero__footer-inner {
@@ -3251,8 +3521,28 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
     gap: 0.5rem 1.25rem;
   }
 
-  .hero__cta-group .btn {
+  .hero__cta-group .btn,
+  .checkout-actions .btn,
+  .modal__cta .btn,
+  .form-success__actions .btn,
+  .whatsapp-desk .btn {
     width: 100%;
+  }
+
+  .checkout-actions,
+  .modal__cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pix-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-frame {
+    max-width: 190px;
+    width: 100%;
+    margin-inline: auto;
   }
 
   .differentials__photo-badge {
@@ -3264,8 +3554,8 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
   }
 
   .pillar-item {
-    grid-template-columns: 38px minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.9rem;
   }
 
   .floating-whatsapp__label {
@@ -3273,12 +3563,66 @@ body.is-ready .reveal-hero:nth-child(4) { transition-delay: 420ms; }
   }
 
   .floating-whatsapp {
-    padding: 0.9rem;
+    padding: 0.85rem;
+  }
+
+  .privacy-banner {
+    padding: 1.1rem 1.15rem;
+    gap: 1rem;
+  }
+
+  .privacy-banner__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .privacy-banner__actions .footer-legal-btn {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding-block: 0.25rem;
   }
 
   .modal__header,
   .modal__body {
-    padding: 1.4rem;
+    padding: 1.25rem;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Ultra-Compact Smartphones (320px - 400px) */
+@media (max-width: 400px) {
+  .brand__name {
+    font-size: 1.08rem;
+    letter-spacing: 0.16em;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .header__actions {
+    gap: 0.55rem;
+  }
+
+  .treasury-topbar__controls {
+    grid-template-columns: 1fr;
+  }
+
+  .treasury-shell,
+  .analytics-panel,
+  .ledger-panel,
+  .audit-panel,
+  .contact__form-card,
+  .method-card,
+  .solution-card,
+  .compliance-card {
+    padding: 1.15rem;
   }
 }
 
