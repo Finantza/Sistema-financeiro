@@ -418,6 +418,221 @@ ${entriesXml}
     { ticker: 'PAXG.TOK', name: 'Paxos Gold Token (NYDFS / CARF Tracked)', market: 'NYDFS / CARF', currency: 'USD', price: 2685.0, dy: 0.0, carf: true }
   ];
 
+  /* ==========================================================================
+     6. DORA / BASEL III TAMPER-EVIDENT AUDIT HASH CHAIN
+     ========================================================================== */
+  const fnv1aHex = (str) => {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= ch + ((i + 1) * 31);
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
+    const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
+    return `${p1}${p2}`.slice(0, 12).toUpperCase();
+  };
+
+  const computeAuditHash = (prevHash, time, msg, norm) =>
+    fnv1aHex(`${prevHash || 'GENESIS'}|${time || ''}|${msg || ''}|${norm || ''}`);
+
+  const buildChainedAudit = (entries) => {
+    // Entries are stored newest-first; chain chronologically oldest -> newest
+    const chrono = [...(entries || [])].reverse();
+    let prev = 'GENESIS';
+    const chainedChrono = chrono.map((e) => {
+      const hash = computeAuditHash(prev, e.time, e.msg, e.norm);
+      const out = { ...e, prevHash: prev, hash };
+      prev = hash;
+      return out;
+    });
+    return {
+      entries: chainedChrono.reverse(),
+      headHash: prev,
+      count: chainedChrono.length,
+      valid: true
+    };
+  };
+
+  const verifyAuditChain = (entries) => {
+    if (!Array.isArray(entries) || !entries.length) {
+      return { valid: true, headHash: 'GENESIS', count: 0 };
+    }
+    const chrono = [...entries].reverse();
+    let prev = 'GENESIS';
+    for (const e of chrono) {
+      const expected = computeAuditHash(prev, e.time, e.msg, e.norm);
+      if (e.hash && e.hash !== expected) {
+        return { valid: false, headHash: e.hash, count: chrono.length };
+      }
+      prev = expected;
+    }
+    return { valid: true, headHash: prev, count: chrono.length };
+  };
+
+  /* ==========================================================================
+     7. AMORTIZATION SCHEDULE ENGINE (PRICE · SAC · SHARIA MURABAHA)
+     ========================================================================== */
+  const buildAmortizationSchedule = (principal, rateMonth, term, mode = 'price', isSharia = false) => {
+    const P = Math.max(0, Number(principal) || 0);
+    const r = Math.max(0, Number(rateMonth) || 0);
+    const n = Math.max(1, Math.min(360, Math.round(Number(term) || 12)));
+    const effectiveMode = isSharia ? 'murabaha' : (mode === 'sac' ? 'sac' : 'price');
+
+    if (P <= 0) {
+      return { mode: effectiveMode, totalPaid: 0, totalCost: 0, firstInstallment: 0, lastInstallment: 0, milestones: [] };
+    }
+
+    const rows = [];
+    let balance = P;
+    let totalPaid = 0;
+    let totalCost = 0;
+
+    if (effectiveMode === 'murabaha') {
+      const totalProfit = P * r * n * 0.65;
+      const monthlyPrincipal = P / n;
+      const monthlyProfit = totalProfit / n;
+      const inst = monthlyPrincipal + monthlyProfit;
+      for (let m = 1; m <= n; m++) {
+        balance = Math.max(0, P - monthlyPrincipal * m);
+        totalPaid += inst;
+        totalCost += monthlyProfit;
+        rows.push({ month: m, installment: inst, principal: monthlyPrincipal, cost: monthlyProfit, balance });
+      }
+    } else if (effectiveMode === 'sac') {
+      const constAmort = P / n;
+      for (let m = 1; m <= n; m++) {
+        const interest = balance * r;
+        const inst = constAmort + interest;
+        balance = Math.max(0, balance - constAmort);
+        totalPaid += inst;
+        totalCost += interest;
+        rows.push({ month: m, installment: inst, principal: constAmort, cost: interest, balance });
+      }
+    } else {
+      const pmt = r > 0 ? (P * r) / (1 - Math.pow(1 + r, -n)) : P / n;
+      for (let m = 1; m <= n; m++) {
+        const interest = balance * r;
+        const amort = Math.min(balance, pmt - interest);
+        balance = Math.max(0, balance - amort);
+        totalPaid += pmt;
+        totalCost += interest;
+        rows.push({ month: m, installment: pmt, principal: amort, cost: interest, balance });
+      }
+    }
+
+    // Pick key milestone rows (1, ~25%, ~50%, ~75%, final) deduplicated
+    const pickIdx = [...new Set([0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1])]
+      .filter((i) => i >= 0 && i < rows.length)
+      .sort((a, b) => a - b);
+
+    return {
+      mode: effectiveMode,
+      totalPaid,
+      totalCost,
+      firstInstallment: rows[0].installment,
+      lastInstallment: rows[rows.length - 1].installment,
+      milestones: pickIdx.map((i) => rows[i])
+    };
+  };
+
+  const calcExtraPaymentImpact = (principal, rateMonth, term, extraMonthly = 0, isSharia = false) => {
+    const P = Math.max(0, Number(principal) || 0);
+    const r = Math.max(0, Number(rateMonth) || 0);
+    const n = Math.max(1, Math.min(360, Math.round(Number(term) || 12)));
+    const extra = Math.max(0, Number(extraMonthly) || 0);
+    if (P <= 0 || extra <= 0) return { monthsSaved: 0, interestSaved: 0, newTerm: n };
+
+    if (isSharia) {
+      // Murabaha fixed profit: early payoff shortens term proportionally (Ibra rebate estimate 35% of remaining profit)
+      const totalProfit = P * r * n * 0.65;
+      const basePmt = (P + totalProfit) / n;
+      const newTerm = Math.max(1, Math.ceil((P + totalProfit) / (basePmt + extra)));
+      const monthsSaved = Math.max(0, n - newTerm);
+      const ibraRebate = totalProfit * (monthsSaved / n) * 0.35;
+      return { monthsSaved, interestSaved: ibraRebate, newTerm };
+    }
+
+    const base = buildAmortizationSchedule(P, r, n, 'price', false);
+    const basePmt = base.firstInstallment;
+    let balance = P;
+    let m = 0;
+    let newInterest = 0;
+    while (balance > 0.01 && m < n) {
+      m++;
+      const interest = balance * r;
+      const paid = Math.min(balance + interest, basePmt + extra);
+      newInterest += interest;
+      balance = Math.max(0, balance - (paid - interest));
+    }
+    return {
+      monthsSaved: Math.max(0, n - m),
+      interestSaved: Math.max(0, base.totalCost - newInterest),
+      newTerm: m
+    };
+  };
+
+  /* ==========================================================================
+     8. LIVE BANKING WEEK SESSION STATUS & MULTI-JURISDICTION COMPARATOR
+     ========================================================================== */
+  const getBankingSessionStatus = (countryCode, refDate = new Date()) => {
+    const eng = window.VALMONT_ENGINE;
+    const reg = eng ? eng.getRegime(countryCode) : null;
+    const week = (reg && reg.macro && reg.macro.bankingWeek) || 'Mon–Fri';
+    const dow = refDate.getDay(); // 0=Sun .. 6=Sat
+    const isWeekend = week === 'Sun–Thu' ? (dow === 5 || dow === 6) : (dow === 0 || dow === 6);
+    const nextSettlementDate = eng && typeof eng.nextBusinessDateISO === 'function'
+      ? eng.nextBusinessDateISO(1, reg ? reg.code : countryCode)
+      : refDate.toISOString().slice(0, 10);
+    return {
+      code: reg ? reg.code : String(countryCode || 'BR').toUpperCase(),
+      isBankingDay: !isWeekend,
+      status: isWeekend ? 'WEEKEND' : 'OPEN',
+      bankingWeek: week,
+      nextSettlementDate
+    };
+  };
+
+  const compareJurisdictions = (codes = ['BR', 'CH', 'US']) => {
+    const eng = window.VALMONT_ENGINE;
+    if (!eng) return [];
+    return codes
+      .map((code) => eng.getRegime(code))
+      .filter(Boolean)
+      .map((reg) => {
+        const c = reg.country;
+        const m = reg.macro || {};
+        const t1 = getSettlementTransition(reg.code);
+        const carf = getCarfStatus(reg.code);
+        const fxPerUsd = eng.convertAmount(1, 'USD', c.currency);
+        return {
+          code: reg.code,
+          tier: reg.tier,
+          country: c,
+          currency: c.currency,
+          fxPerUsd,
+          centralBank: reg.centralBank,
+          policyRate: m.policyRateLabel || '—',
+          fxRegime: m.fxRegime || '—',
+          bankingWeek: m.bankingWeek || 'Mon–Fri',
+          fiscalYear: m.fiscalYear || 'Jan–Dec',
+          depositInsurance: m.depositInsurance || '—',
+          instantRail: `${reg.paymentRails.instant.name} (${(reg.paymentRails.instant.feePct * 100).toFixed(2)}%)`,
+          creditCap: `${(reg.credit.usuryCapAnnualPct * 100).toFixed(1)}% · DTI ${Math.round(reg.credit.maxDtiRatio * 100)}%${reg.credit.shariaDefault ? ' · Sharia' : ''}`,
+          exchange: `${reg.equities.exchange} · ${t1.badge}`,
+          cgtWht: `CGT ${((reg.equities.capitalGainsTaxPct || 0) * 100).toFixed(1)}% · WHT ${((reg.equities.dividendWhtPct || 0) * 100).toFixed(1)}%`,
+          privacy: `${reg.privacyLaw.code} (${reg.privacyLaw.consentModel.toUpperCase()})`,
+          carf: carf.code,
+          corridors: getCorridorEligibilityLabel(reg.code),
+          sanctions: reg.sanctions
+        };
+      });
+  };
+
   window.VALMONT_STANDARDS = {
     validateLei,
     buildValidLei,
@@ -429,6 +644,13 @@ ${entriesXml}
     getSettlementTransition,
     getCarfStatus,
     getCorridorEligibilityLabel,
+    computeAuditHash,
+    buildChainedAudit,
+    verifyAuditChain,
+    buildAmortizationSchedule,
+    calcExtraPaymentImpact,
+    getBankingSessionStatus,
+    compareJurisdictions,
     DIGITAL_REGULATED_ASSETS,
     NEXUS_COUNTRIES,
     AGORA_CURRENCIES

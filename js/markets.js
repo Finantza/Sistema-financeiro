@@ -114,6 +114,8 @@
   let consigContracts = [];
   let holdings = [];
   let orderSide = 'buy';
+  let amortMode = 'price';
+  let fxShockPct = 0;
   let dividendsCreditedForCountry = {};
   let activeMarketUniverse = {};
   const allStocksCatalog = {};
@@ -216,10 +218,15 @@
   const shariaBadge = document.getElementById('consig-sharia-badge');
   const consigEyebrowDyn = document.getElementById('consig-eyebrow-dynamic');
   const consigSubtitleDyn = document.getElementById('consig-subtitle-dynamic');
+  const amortModeBtns = document.querySelectorAll('[data-amort-mode]');
+  const consigExtraPayment = document.getElementById('consig-extra-payment');
+  const amortTbody = document.getElementById('amort-tbody');
 
   // Equities elements
   const orderForm = document.getElementById('equity-order-form');
   const orderSideBtns = document.querySelectorAll('[data-order-side]');
+  const fxShockBtns = document.querySelectorAll('[data-fx-shock]');
+  const fxExposureBars = document.getElementById('fx-exposure-bars');
   const orderTicker = document.getElementById('order-ticker');
   const orderQty = document.getElementById('order-qty');
   const orderPriceDisplay = document.getElementById('order-price-display');
@@ -480,6 +487,40 @@
         statusEl.className = sim.marginOk ? 'pnl-pos' : 'pnl-neg';
       }
     }
+
+    renderAmortizationPanel(sim);
+  };
+
+  const renderAmortizationPanel = (sim) => {
+    const std = window.VALMONT_STANDARDS;
+    if (!std || !amortTbody || typeof std.buildAmortizationSchedule !== 'function') return;
+    const sched = std.buildAmortizationSchedule(sim.amount + sim.creditTax, sim.fac.rateMonth, sim.term, amortMode, sim.isSharia);
+    const extra = Math.max(0, parseFloat(consigExtraPayment?.value || '0') || 0);
+    const impact = std.calcExtraPaymentImpact(sim.amount + sim.creditTax, sim.fac.rateMonth, sim.term, extra, sim.isSharia);
+
+    const setEl = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const modeLabel = sched.mode === 'murabaha' ? 'AAOIFI Murabaha' : sched.mode.toUpperCase();
+    setEl('amort-active-mode', modeLabel);
+    setEl('amort-total-paid', fmtMoney(sched.totalPaid, sim.curr));
+    setEl('amort-total-cost', fmtMoney(sched.totalCost, sim.curr));
+    setEl('amort-months-saved', impact.monthsSaved > 0 ? `-${impact.monthsSaved}m (${impact.newTerm}x)` : `${sim.term}x`);
+    setEl('amort-interest-saved', fmtMoney(impact.interestSaved, sim.curr));
+
+    amortTbody.innerHTML = sched.milestones
+      .map(
+        (row) => `
+        <tr>
+          <td>#${row.month}</td>
+          <td class="is-num"><strong>${fmtMoney(row.installment, sim.curr)}</strong></td>
+          <td class="is-num">${fmtMoney(row.principal, sim.curr)}</td>
+          <td class="is-num">${fmtMoney(row.cost, sim.curr)}</td>
+          <td class="is-num">${fmtMoney(row.balance, sim.curr)}</td>
+        </tr>`
+      )
+      .join('');
   };
 
   const renderCreditKpisAndLedger = () => {
@@ -598,9 +639,17 @@
     renderCreditSimulation();
   });
 
-  [consigIncome, consigCommitted, consigAmount, consigTerm, consigCurrentRate, shariaToggle].forEach((el) => {
+  [consigIncome, consigCommitted, consigAmount, consigTerm, consigCurrentRate, shariaToggle, consigExtraPayment].forEach((el) => {
     el?.addEventListener('input', renderCreditSimulation);
     el?.addEventListener('change', renderCreditSimulation);
+  });
+
+  amortModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      amortMode = btn.dataset.amortMode === 'sac' ? 'sac' : 'price';
+      amortModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderCreditSimulation();
+    });
   });
 
   consigForm?.addEventListener('submit', (e) => {
@@ -893,6 +942,9 @@
     setEl('eq-kpi-divs', fmtMoney(annualDividendsLocal, localCurr));
     setEl('eq-kpi-dy', fmtPct(avgDy));
 
+    // Render Multi-Currency FX Exposure, CGT Tax Estimator & FX Stress Test
+    renderPortfolioAnalytics(totalValueLocal, totalCostLocal, localCurr, regime);
+
     // Render Upcoming Declared Dividends with Country-Specific WHT (and JCP only in BR)
     if (dividendsStrip) {
       const divs = getUpcomingDividends();
@@ -908,6 +960,66 @@
         .join('');
     }
   };
+
+  const renderPortfolioAnalytics = (totalValueLocal, totalCostLocal, localCurr, regime) => {
+    const byCurr = {};
+    let stressedValueLocal = 0;
+
+    holdings.forEach((h) => {
+      const info = allStocksCatalog[h.ticker] || activeMarketUniverse[h.ticker];
+      if (!info || h.qty <= 0) return;
+      const valLocal = convert(h.qty * info.price, info.currency, localCurr);
+      byCurr[info.currency] = (byCurr[info.currency] || 0) + valLocal;
+      const shockMult = info.currency === localCurr ? 1 : (1 + fxShockPct);
+      stressedValueLocal += valLocal * shockMult;
+    });
+
+    if (fxExposureBars) {
+      const sorted = Object.entries(byCurr)
+        .map(([ccy, val]) => ({ ccy, val, pct: totalValueLocal > 0 ? Math.round((val / totalValueLocal) * 100) : 0 }))
+        .sort((a, b) => b.val - a.val);
+      fxExposureBars.innerHTML = sorted
+        .map(
+          (item) => `
+          <div class="mix-row">
+            <div class="mix-row__meta">
+              <span>${escapeHtml(item.ccy)} ${item.ccy === localCurr ? '(Home)' : '(FX)'}</span>
+              <strong>${item.pct}% · ${fmtMoney(item.val, localCurr)}</strong>
+            </div>
+            <div class="mix-row__track">
+              <div class="mix-row__fill" style="width:${item.pct}%"></div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    const cgtRate = regime ? (regime.equities.capitalGainsTaxPct || 0) : 0.15;
+    const stressedPnl = stressedValueLocal - totalCostLocal;
+    const estCgt = stressedPnl > 0 ? stressedPnl * cgtRate : 0;
+    const afterTaxPnl = stressedPnl - estCgt;
+
+    const setEl = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    setEl('stress-portfolio-val', fmtMoney(stressedValueLocal, localCurr));
+    setEl('cgt-rate-badge', `${(cgtRate * 100).toFixed(1)}%`);
+    setEl('cgt-est-val', fmtMoney(estCgt, localCurr));
+    const afterTaxEl = document.getElementById('net-after-tax-pnl');
+    if (afterTaxEl) {
+      afterTaxEl.textContent = `${afterTaxPnl >= 0 ? '+' : ''}${fmtMoney(afterTaxPnl, localCurr)}`;
+      afterTaxEl.className = afterTaxPnl >= 0 ? 'pnl-pos' : 'pnl-neg';
+    }
+  };
+
+  fxShockBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      fxShockPct = parseFloat(btn.dataset.fxShock || '0') || 0;
+      fxShockBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEquities();
+    });
+  });
 
   orderSideBtns.forEach((btn) => {
     btn.addEventListener('click', () => {

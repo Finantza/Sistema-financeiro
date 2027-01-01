@@ -46,6 +46,17 @@
   const jbarEndonym = document.getElementById('jbar-endonym');
   const jbarMeta = document.getElementById('jbar-meta');
   const jbarFxBadge = document.getElementById('jbar-fx-badge');
+  const jbarMarketStatus = document.getElementById('jbar-market-status');
+  const btnSyncFx = document.getElementById('btn-sync-fx');
+  const compareModal = document.getElementById('compare-modal');
+  const compareCloseTriggers = document.querySelectorAll('[data-close-compare]');
+  const compareSelects = [
+    document.getElementById('compare-sel-1'),
+    document.getElementById('compare-sel-2'),
+    document.getElementById('compare-sel-3')
+  ];
+  const compareTableWrap = document.getElementById('compare-table-wrap');
+  const comparePresetBtns = document.querySelectorAll('[data-compare-preset]');
   const langSuggestionBar = document.getElementById('lang-suggestion-bar');
   const langSuggestionText = document.getElementById('lang-suggestion-text');
   const btnAcceptSuggestedLang = document.getElementById('btn-accept-suggested-lang');
@@ -245,6 +256,10 @@
       if (countryModal?.classList.contains('is-open')) {
         renderCountryList();
       }
+      if (compareModal?.classList.contains('is-open')) {
+        populateCompareSelects(false);
+        renderCompareMatrix();
+      }
 
       if (modal?.classList.contains('is-open') && activeModalContext) {
         if (activeModalContext.type === 'solution') {
@@ -328,7 +343,15 @@
     }
     if (jbarFxBadge) {
       const fx = engine.getFxMeta();
-      jbarFxBadge.textContent = fx.source === 'offline-reference' ? (j.fxOffline || 'ISO 4217') : (j.fxLive || 'Live FX');
+      const rateUsd = engine.convertAmount(1, 'USD', c.currency);
+      const dec = engine.getCurrencyMeta(c.currency).decimals;
+      const rateStr = c.currency === 'USD' ? '1 USD = 1.00 USD' : `1 USD ≈ ${rateUsd.toFixed(dec === 0 ? 0 : Math.min(dec, 2))} ${c.currency}`;
+      jbarFxBadge.textContent = `${fx.source === 'offline-reference' ? (j.fxOffline || 'ISO 4217') : (j.fxLive || 'Live FX')} · ${rateStr}`;
+    }
+    if (jbarMarketStatus && window.VALMONT_STANDARDS && typeof window.VALMONT_STANDARDS.getBankingSessionStatus === 'function') {
+      const sess = window.VALMONT_STANDARDS.getBankingSessionStatus(c.code);
+      jbarMarketStatus.textContent = `${sess.status} · ${sess.bankingWeek} · T+1 ${sess.nextSettlementDate}`;
+      jbarMarketStatus.classList.toggle('is-weekend', !sess.isBankingDay);
     }
 
     // Official Language Quick Suggestion Bar
@@ -472,12 +495,152 @@
   const lockBodyIfAnyModal = () => {
     const anyOpen =
       countryModal?.classList.contains('is-open') ||
+      compareModal?.classList.contains('is-open') ||
       modal?.classList.contains('is-open') ||
       mobileDrawer?.classList.contains('is-open') ||
       document.getElementById('charge-modal')?.classList.contains('is-open') ||
       document.getElementById('checkout-modal')?.classList.contains('is-open');
     body.classList.toggle('is-locked', Boolean(anyOpen));
   };
+
+  /* ==========================================================================
+     MULTI-JURISDICTION COMPARISON MATRIX MODAL (SIDE-BY-SIDE 2–3 COUNTRIES)
+     ========================================================================== */
+  const populateCompareSelects = (resetDefaults = false) => {
+    const engine = getEngine();
+    if (!engine) return;
+    const active = engine.getActiveCountryCode();
+    const list = engine.getAllJurisdictions();
+    const optsHtml = list
+      .map((item) => `<option value="${escapeHtml(item.code)}">${escapeHtml(getCountryDisplayName(item))} (${escapeHtml(item.code)} · ${escapeHtml(item.currency)})</option>`)
+      .join('');
+    const defaults = [active, active === 'CH' ? 'US' : 'CH', active === 'SG' ? 'GB' : 'SG'];
+    compareSelects.forEach((sel, idx) => {
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = optsHtml;
+      sel.value = !resetDefaults && prev ? prev : defaults[idx];
+    });
+  };
+
+  const renderCompareMatrix = () => {
+    const std = window.VALMONT_STANDARDS;
+    const engine = getEngine();
+    if (!std || !engine || !compareTableWrap || typeof std.compareJurisdictions !== 'function') return;
+    const codes = compareSelects.map((s) => s?.value).filter(Boolean);
+    const items = std.compareJurisdictions(codes);
+    if (!items.length) return;
+    const j = getJ();
+    const activeCode = engine.getActiveCountryCode();
+
+    const rows = [
+      { label: j.lblCurrency || 'Currency', get: (x) => `${x.currency} (1 USD ≈ ${x.fxPerUsd.toFixed(x.fxPerUsd >= 100 ? 0 : 2)})` },
+      { label: j.lblCentralBank || 'Central Bank', get: (x) => `${x.centralBank} · ${x.policyRate}` },
+      { label: j.lblFiscalWeek || 'Fiscal Year & Week', get: (x) => `${x.fiscalYear} · ${x.bankingWeek}` },
+      { label: j.lblPaymentRails || 'Instant Rail & Fee', get: (x) => x.instantRail },
+      { label: j.lblCreditLaw || 'Credit Cap & DTI', get: (x) => x.creditCap },
+      { label: j.lblExchange || 'Exchange & T+1', get: (x) => x.exchange },
+      { label: j.lblCgtWht || 'CGT & Dividend WHT', get: (x) => x.cgtWht },
+      { label: j.lblDepositGuarantee || 'Deposit Guarantee', get: (x) => x.depositInsurance },
+      { label: j.carfLabel || 'CARF · CRS 2.0', get: (x) => x.carf },
+      { label: j.lblT1Bis || 'BIS Corridors', get: (x) => x.corridors },
+      { label: j.lblPrivacy || 'Privacy Law', get: (x) => x.privacy },
+      { label: j.lblSanctions || 'FATF / Sanctions', get: (x) => x.sanctions.label }
+    ];
+
+    compareTableWrap.innerHTML = `
+      <table class="ledger-table compare-table">
+        <thead>
+          <tr>
+            <th>${escapeHtml(j.compareMetricCol || 'Regulatory Dimension')}</th>
+            ${items
+              .map(
+                (x) => `
+                <th>
+                  <div class="compare-col-head">
+                    <strong>${escapeHtml(getCountryDisplayName(x.country))} (${escapeHtml(x.code)})</strong>
+                    <span class="iso-code">Tier ${x.tier} · ${escapeHtml(x.currency)}</span>
+                    <button type="button" class="row-btn ${x.code === activeCode ? '' : 'row-btn--gold'}" data-activate-compare="${escapeHtml(x.code)}" ${x.code === activeCode ? 'disabled' : ''}>
+                      ${escapeHtml(x.code === activeCode ? (j.activeLabel || 'Active') : (j.activateBtn || 'Activate'))}
+                    </button>
+                  </div>
+                </th>`
+              )
+              .join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (r) => `
+              <tr>
+                <td><strong>${escapeHtml(r.label)}</strong></td>
+                ${items.map((x) => `<td>${escapeHtml(r.get(x))}</td>`).join('')}
+              </tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>`;
+  };
+
+  const openCompareModal = () => {
+    if (!compareModal) return;
+    lastFocusedElement = document.activeElement;
+    populateCompareSelects(true);
+    renderCompareMatrix();
+    compareModal.classList.add('is-open');
+    compareModal.setAttribute('aria-hidden', 'false');
+    lockBodyIfAnyModal();
+  };
+
+  const closeCompareModal = () => {
+    if (!compareModal) return;
+    if (compareModal.contains(document.activeElement)) document.activeElement.blur();
+    compareModal.classList.remove('is-open');
+    compareModal.setAttribute('aria-hidden', 'true');
+    lockBodyIfAnyModal();
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
+  };
+
+  compareCloseTriggers.forEach((el) => el.addEventListener('click', closeCompareModal));
+  compareSelects.forEach((sel) => sel?.addEventListener('change', renderCompareMatrix));
+  comparePresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pair = (btn.dataset.comparePreset || '').split(',').map((s) => s.trim()).filter(Boolean);
+      pair.forEach((code, i) => {
+        if (compareSelects[i]) compareSelects[i].value = code;
+      });
+      renderCompareMatrix();
+    });
+  });
+
+  compareTableWrap?.addEventListener('click', (e) => {
+    const actBtn = e.target.closest('[data-activate-compare]');
+    if (!actBtn) return;
+    const engine = getEngine();
+    const code = actBtn.dataset.activateCompare;
+    if (engine && code) {
+      engine.setActiveCountry(code);
+      closeCompareModal();
+      const c = engine.getJurisdiction(code);
+      showToast(`${getJ().toastCountryChanged || 'Rules updated:'} ${getCountryDisplayName(c)} (${c.currency})`);
+    }
+  });
+
+  btnSyncFx?.addEventListener('click', async () => {
+    const engine = getEngine();
+    if (!engine || typeof engine.syncLiveFxRates !== 'function') return;
+    btnSyncFx.disabled = true;
+    try {
+      const ok = await engine.syncLiveFxRates();
+      renderActiveJurisdictionUI();
+      showToast(ok ? (getJ().fxLive || 'Live FX synced') : (getJ().fxOffline || 'ISO 4217 reference FX active'));
+    } finally {
+      btnSyncFx.disabled = false;
+    }
+  });
 
   const openCountryModal = () => {
     if (!countryModal) return;
@@ -505,6 +668,12 @@
       e.preventDefault();
       if (mobileDrawer?.classList.contains('is-open')) closeDrawer();
       openCountryModal();
+      return;
+    }
+    if (e.target.closest('[data-open-compare-modal]')) {
+      e.preventDefault();
+      if (mobileDrawer?.classList.contains('is-open')) closeDrawer();
+      openCompareModal();
     }
   });
 
@@ -837,6 +1006,7 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (compareModal?.classList.contains('is-open')) closeCompareModal();
       if (countryModal?.classList.contains('is-open')) closeCountryModal();
       if (modal?.classList.contains('is-open')) closeModal();
       if (mobileDrawer?.classList.contains('is-open')) closeDrawer();

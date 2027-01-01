@@ -147,14 +147,16 @@ const regEl = (tag, id, attrs = {}) => {
   ['ul', 'hero-cities'], ['ul', 'footer-offices'], ['button', 'menu-toggle'], ['div', 'mobile-drawer'],
   ['div', 'executive-modal'], ['span', 'modal-eyebrow'], ['div', 'modal-body'],
   ['div', 'country-modal'], ['input', 'country-search-input'], ['div', 'country-list'],
-  ['strong', 'jbar-country-name'], ['span', 'jbar-endonym'], ['span', 'jbar-meta'], ['span', 'jbar-fx-badge'],
+  ['div', 'compare-modal'], ['select', 'compare-sel-1'], ['select', 'compare-sel-2'], ['select', 'compare-sel-3'], ['div', 'compare-table-wrap'],
+  ['strong', 'jbar-country-name'], ['span', 'jbar-endonym'], ['span', 'jbar-meta'], ['span', 'jbar-fx-badge'], ['span', 'jbar-market-status'], ['button', 'btn-sync-fx'],
   ['div', 'lang-suggestion-bar'], ['span', 'lang-suggestion-text'], ['button', 'btn-accept-suggested-lang'],
   ['div', 'sanction-alert-banner'], ['strong', 'sanction-banner-title'], ['span', 'sanction-banner-text'],
   ['div', 'active-regime-panel'], ['div', 'compliance-grid'], ['aside', 'privacy-banner'],
   ['button', 'privacy-essential-btn'], ['button', 'privacy-accept-btn'], ['button', 'reopen-privacy-banner'],
   ['div', 'treasury-toast'], ['span', 'current-year'],
   // Tab 01 Treasury
-  ['div', 'currency-switch'], ['button', 'btn-new-charge'], ['button', 'btn-export-csv'], ['button', 'btn-export-camt053'], ['button', 'btn-reset-demo'],
+  ['div', 'currency-switch'], ['button', 'btn-new-charge'], ['button', 'btn-export-csv'], ['button', 'btn-export-camt053'], ['button', 'btn-export-dossier'], ['button', 'btn-reset-demo'],
+  ['span', 'audit-chain-badge'],
   ['select', 'corridor-dest-country'], ['input', 'corridor-amount', { value: '50000' }], ['div', 'corridor-result-grid'],
   ['strong', 'kpi-balance'], ['strong', 'kpi-received'], ['strong', 'kpi-pending'], ['strong', 'kpi-rate'],
   ['div', 'cashflow-chart'], ['div', 'mix-bars'], ['input', 'ledger-search'],
@@ -182,9 +184,13 @@ const regEl = (tag, id, attrs = {}) => {
   ['button', 'btn-consig-portability'], ['tbody', 'consig-tbody'],
   ['strong', 'sim-installment'], ['strong', 'sim-rate'], ['strong', 'sim-cet'], ['strong', 'sim-iof'],
   ['strong', 'sim-margin-status'], ['strong', 'sim-port-economy'],
+  ['span', 'amort-active-mode'], ['input', 'consig-extra-payment', { value: '0' }],
+  ['strong', 'amort-total-paid'], ['strong', 'amort-total-cost'], ['strong', 'amort-months-saved'], ['strong', 'amort-interest-saved'],
+  ['tbody', 'amort-tbody'],
   // Tab 03 Equities
   ['strong', 't1-readiness-badge'], ['small', 't1-readiness-detail'],
   ['strong', 'carf-status-badge'], ['small', 'carf-status-detail'],
+  ['div', 'fx-exposure-bars'], ['strong', 'stress-portfolio-val'], ['em', 'cgt-rate-badge'], ['strong', 'cgt-est-val'], ['strong', 'net-after-tax-pnl'],
   ['strong', 'eq-kpi-value'], ['strong', 'eq-kpi-pnl'], ['span', 'eq-kpi-pnl-pct'],
   ['strong', 'eq-kpi-divs'], ['strong', 'eq-kpi-dy'],
   ['span', 'eq-hint-1'], ['span', 'eq-hint-3'], ['span', 'eq-hint-4'],
@@ -204,6 +210,11 @@ const regEl = (tag, id, attrs = {}) => {
 const langSelect = regEl('select', 'header-lang-select', { 'data-lang-select': '' });
 const sellBtn = regEl('button', '', { 'data-order-side': 'sell' });
 const buyBtn = regEl('button', '', { 'data-order-side': 'buy' });
+const amortPriceBtn = regEl('button', '', { 'data-amort-mode': 'price' });
+const amortSacBtn = regEl('button', '', { 'data-amort-mode': 'sac' });
+const fxShockNegBtn = regEl('button', '', { 'data-fx-shock': '-0.15' });
+const fxShockZeroBtn = regEl('button', '', { 'data-fx-shock': '0' });
+const fxShockPosBtn = regEl('button', '', { 'data-fx-shock': '0.15' });
 
 const docListeners = new Map();
 const doc = {
@@ -220,6 +231,8 @@ const doc = {
   querySelectorAll: (sel) => {
     if (sel === '[data-lang-select]') return [langSelect];
     if (sel === '[data-order-side]') return [buyBtn, sellBtn];
+    if (sel === '[data-amort-mode]') return [amortPriceBtn, amortSacBtn];
+    if (sel === '[data-fx-shock]') return [fxShockNegBtn, fxShockZeroBtn, fxShockPosBtn];
     return [];
   },
   addEventListener: (type, fn) => {
@@ -227,6 +240,7 @@ const doc = {
     docListeners.get(type).push(fn);
   },
   dispatchEvent: (ev) => {
+    ev.preventDefault = ev.preventDefault || (() => {});
     for (const fn of docListeners.get(ev.type) || []) fn(ev);
     return true;
   }
@@ -446,5 +460,61 @@ for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'zh', 'ja', 'ar', 'pt']) {
 byId.get('form-reset-btn').dispatchEvent({ type: 'click' });
 assert.equal(byId.get('exclusive-contact-form').hidden, false, 'Contact form must reappear after reset');
 console.log('✓ E2E Flow 5 PASSED: Contact form validation, protocol, 9-language dynamic switching & reset.');
+
+/* ==========================================================================
+   FLOW 6: INSTITUTIONAL ENHANCEMENTS (DORA HASH CHAIN, DOSSIER, CORRIDOR ACTION,
+           AMORTIZATION PRICE/SAC/EXTRA, FX STRESS TEST + CGT & COMPARE MATRIX)
+   ========================================================================== */
+// 6A. DORA Hash Chain & Executive Dossier JSON Export
+assert.ok(byId.get('audit-chain-badge').textContent.includes('DORA HASH CHAIN OK'), 'Audit chain badge must show verified DORA hash chain');
+const headBefore = byId.get('audit-chain-badge').textContent;
+byId.get('btn-export-dossier').dispatchEvent({ type: 'click' });
+assert.notEqual(byId.get('audit-chain-badge').textContent, headBefore, 'Exporting dossier must advance DORA audit hash chain');
+assert.ok(byId.get('audit-log-list').innerHTML.includes('DORA Executive Compliance Dossier'), 'Audit log must record Dossier export');
+
+// 6B. Corridor Router 1-click Issue via Corridor opens pre-filled Charge Modal
+ENG.setActiveCountry('SG');
+const issueCorridorBtn = new FakeEl('button', '', {
+  'data-issue-corridor': 'IN',
+  'data-corridor-curr': 'SGD',
+  'data-corridor-amt': '75000',
+  'data-corridor-rail': 'BIS Project Nexus (NGP Fast Interlink)'
+});
+byId.get('corridor-result-grid').dispatchEvent({ type: 'click', target: issueCorridorBtn });
+assert.ok(byId.get('charge-modal').classList.contains('is-open'), 'Clicking Issue via Corridor must open Charge modal');
+assert.equal(byId.get('charge-jurisdiction').value, 'IN', 'Charge modal must pre-fill destination jurisdiction IN');
+assert.equal(byId.get('charge-amount').value, '75000', 'Charge modal must pre-fill corridor amount');
+
+// 6C. Amortization PRICE -> SAC & Extra Payment Simulator
+ENG.setActiveCountry('BR');
+assert.equal(byId.get('amort-active-mode').textContent, 'PRICE', 'Default amortization mode must be PRICE');
+const priceCostText = byId.get('amort-total-cost').textContent;
+amortSacBtn.dispatchEvent({ type: 'click' });
+assert.equal(byId.get('amort-active-mode').textContent, 'SAC', 'Clicking SAC must switch amortization to SAC');
+assert.notEqual(byId.get('amort-total-cost').textContent, priceCostText, 'SAC total interest must differ from PRICE');
+byId.get('consig-extra-payment').value = '1000';
+byId.get('consig-extra-payment').dispatchEvent({ type: 'input' });
+assert.ok(byId.get('amort-months-saved').textContent.includes('-'), 'Extra monthly payment must shorten loan term');
+
+// 6D. Portfolio Multi-Currency FX Exposure, CGT Tax Estimator & FX Stress Test (-15% vs +15%)
+assert.ok(byId.get('fx-exposure-bars').innerHTML.includes('USD'), 'FX exposure bars must show USD allocation');
+assert.equal(byId.get('cgt-rate-badge').textContent, '15.0%', 'BR CGT rate must be 15.0%');
+const baseStressVal = byId.get('stress-portfolio-val').textContent;
+fxShockPosBtn.dispatchEvent({ type: 'click' });
+const posStressVal = byId.get('stress-portfolio-val').textContent;
+assert.notEqual(posStressVal, baseStressVal, '+15% FX shock must recalculate stressed portfolio value');
+ENG.setActiveCountry('CH');
+assert.equal(byId.get('cgt-rate-badge').textContent, '0.0%', 'CH CGT rate must be 0.0%');
+
+// 6E. Multi-Jurisdiction Compare Matrix Modal & 1-click Activate
+const openCompareTrigger = new FakeEl('button', '', { 'data-open-compare-modal': '' });
+doc.dispatchEvent({ type: 'click', target: openCompareTrigger });
+assert.ok(byId.get('compare-modal').classList.contains('is-open'), 'Compare modal must open');
+assert.ok(byId.get('compare-table-wrap').innerHTML.includes('compare-table'), 'Compare matrix table must render');
+const actSgBtn = new FakeEl('button', '', { 'data-activate-compare': 'SG' });
+byId.get('compare-table-wrap').dispatchEvent({ type: 'click', target: actSgBtn });
+assert.equal(ENG.getActiveCountryCode(), 'SG', 'Clicking Activate in compare modal must switch active country to SG');
+assert.equal(byId.get('compare-modal').classList.contains('is-open'), false, 'Compare modal must close after activation');
+console.log('✓ E2E Flow 6 PASSED: DORA hash chain, Executive Dossier, Corridor action, PRICE/SAC amortization, FX Stress/CGT & Compare Matrix.');
 
 console.log('\nALL E2E SYSTEM BEHAVIORAL FLOWS PASSED WITH ZERO ERRORS!');

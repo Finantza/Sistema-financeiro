@@ -197,7 +197,37 @@ assert.ok(camtXml.includes('camt.053.001.08') && camtXml.includes('<Cd>BOOK</Cd>
 assert.equal(STD.getSettlementTransition('GB').cycle, 'T+2 → T+1 (Oct 2027)');
 assert.equal(STD.getSettlementTransition('US').cycle, 'T+1');
 assert.match(STD.getCarfStatus('DE').code, /CARF \+ CRS 2\.0 Active/);
-console.log('✓ 3B. Next-Gen International Standards passed (LEI MOD 97-10, VoP, pain.001/camt.053 XML, BIS Nexus & Agorá, CARF/CRS 2.0, T+1 Oct 2027).');
+
+// 3C. DORA Hash Chain, Amortization (PRICE/SAC/Murabaha), Banking Session & Multi-Country Comparator
+const sampleAudit = [
+  { time: '2027-01-01 12:00 UTC', msg: 'Event 2', norm: 'DORA' },
+  { time: '2027-01-01 11:00 UTC', msg: 'Event 1', norm: 'FATF' }
+];
+const chained = STD.buildChainedAudit(sampleAudit);
+assert.equal(STD.verifyAuditChain(chained.entries).valid, true, 'DORA hash chain must verify cleanly');
+const tampered = chained.entries.map((e, i) => (i === 1 ? { ...e, msg: 'Tampered!' } : e));
+assert.equal(STD.verifyAuditChain(tampered).valid, false, 'Tampered DORA audit entry MUST fail verification');
+
+const priceSched = STD.buildAmortizationSchedule(100000, 0.015, 48, 'price', false);
+const sacSched = STD.buildAmortizationSchedule(100000, 0.015, 48, 'sac', false);
+const murabahaSched = STD.buildAmortizationSchedule(100000, 0.015, 48, 'price', true);
+assert.ok(sacSched.totalCost < priceSched.totalCost, 'SAC total interest must be lower than PRICE');
+assert.equal(murabahaSched.mode, 'murabaha', 'Sharia mode must force Murabaha schedule');
+const extraImp = STD.calcExtraPaymentImpact(100000, 0.015, 48, 500, false);
+assert.ok(extraImp.monthsSaved > 0 && extraImp.interestSaved > 0, 'Extra payment must save months and interest');
+
+const friDate = new Date('2027-01-01T12:00:00Z'); // Friday
+const sunDate = new Date('2027-01-03T12:00:00Z'); // Sunday
+assert.equal(STD.getBankingSessionStatus('SA', friDate).status, 'WEEKEND', 'SA Friday must be WEEKEND');
+assert.equal(STD.getBankingSessionStatus('SA', sunDate).status, 'OPEN', 'SA Sunday must be OPEN');
+assert.equal(STD.getBankingSessionStatus('US', friDate).status, 'OPEN', 'US Friday must be OPEN');
+assert.equal(STD.getBankingSessionStatus('US', sunDate).status, 'WEEKEND', 'US Sunday must be WEEKEND');
+
+const cmp = STD.compareJurisdictions(['BR', 'CH', 'SG']);
+assert.equal(cmp.length, 3, 'Comparator must return 3 jurisdiction snapshots');
+assert.equal(cmp[1].currency, 'CHF');
+assert.equal(cmp[2].currency, 'SGD');
+console.log('✓ 3B. Next-Gen International Standards passed (LEI MOD 97-10, VoP, pain.001/camt.053 XML, BIS Nexus & Agorá, CARF/CRS 2.0, T+1, DORA Hash Chain, Amortization & Comparator).');
 
 // 5. Multilingual / endonym / capital / alias / Intl.DisplayNames search assertions
 assert.ok(ENG.searchJurisdictions('Deutschland', 'all', 'de').some((x) => x.code === 'DE'));
@@ -273,6 +303,18 @@ const requiredIds = [
   'currency-switch',
   'consig-sharia-toggle',
   'consig-sharia-badge',
+  'compare-modal',
+  'compare-sel-1',
+  'compare-table-wrap',
+  'jbar-market-status',
+  'btn-sync-fx',
+  'btn-export-dossier',
+  'audit-chain-badge',
+  'amort-tbody',
+  'consig-extra-payment',
+  'fx-exposure-bars',
+  'stress-portfolio-val',
+  'net-after-tax-pnl',
   'ledger-tbody',
   'consig-tbody',
   'equities-tbody'

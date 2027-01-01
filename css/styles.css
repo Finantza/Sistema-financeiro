@@ -4503,7 +4503,122 @@ html[dir="rtl"] .sharia-toggle-wrap {
 
 @media (max-width: 960px) {
   .corridor-result-grid,
-  .t1-carf-strip {
+  .t1-carf-strip,
+  .amort-summary-grid,
+  .compare-selects {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   INSTITUTIONAL ENHANCEMENTS (COMPARE MATRIX, AMORTIZATION, FX STRESS, DORA)
+   ========================================================================== */
+.market-pill {
+  border-color: rgba(157, 214, 178, 0.45);
+  color: #9DD6B2;
+}
+
+.market-pill.is-weekend {
+  border-color: rgba(223, 196, 142, 0.45);
+  color: #DFC48E;
+}
+
+.corridor-card__btn {
+  margin-top: 0.45rem;
+  align-self: flex-start;
+}
+
+.audit-hash {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding: 0.05rem 0.32rem;
+  border: 1px solid rgba(197, 164, 103, 0.3);
+  color: #DFC48E;
+  font-size: 0.64rem;
+}
+
+.amort-panel {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(197, 164, 103, 0.28);
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.amort-extra-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  color: #B4BCC9;
+}
+
+.amort-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.amort-table td,
+.amort-table th {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.portfolio-fx-panel {
+  margin-top: 1.5rem;
+}
+
+.stress-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stress-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare-modal__dialog {
+  max-width: 1080px;
+}
+
+.compare-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.compare-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.compare-table-wrap {
+  max-height: 55vh;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.compare-table td,
+.compare-table th {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.compare-col-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+html[dir="rtl"] .corridor-card__btn {
+  align-self: flex-start;
 }

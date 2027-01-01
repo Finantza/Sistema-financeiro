@@ -197,7 +197,9 @@
   const btnNewCharge = document.getElementById('btn-new-charge');
   const btnExportCsv = document.getElementById('btn-export-csv');
   const btnExportCamt053 = document.getElementById('btn-export-camt053');
+  const btnExportDossier = document.getElementById('btn-export-dossier');
   const btnResetDemo = document.getElementById('btn-reset-demo');
+  const auditChainBadge = document.getElementById('audit-chain-badge');
   const corridorDestSelect = document.getElementById('corridor-dest-country');
   const corridorAmountInput = document.getElementById('corridor-amount');
   const corridorResultGrid = document.getElementById('corridor-result-grid');
@@ -325,16 +327,18 @@
   };
 
   const loadAudit = () => {
+    const std = getStandards();
+    let list = DEFAULT_AUDIT.map((a) => ({ ...a }));
     try {
       const saved = window.localStorage.getItem(AUDIT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed) && parsed.length) list = parsed;
       }
     } catch (_) {
       // Ignore
     }
-    return DEFAULT_AUDIT.map((a) => ({ ...a }));
+    return std && typeof std.buildChainedAudit === 'function' ? std.buildChainedAudit(list).entries : list;
   };
 
   const saveState = () => {
@@ -349,7 +353,10 @@
   const pushAudit = (msg, norm) => {
     const now = new Date();
     const stamp = `${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
-    auditLog.unshift({ time: stamp, msg, norm });
+    const std = getStandards();
+    const prevHash = (auditLog[0] && auditLog[0].hash) || 'GENESIS';
+    const hash = std && typeof std.computeAuditHash === 'function' ? std.computeAuditHash(prevHash, stamp, msg, norm) : '';
+    auditLog.unshift({ time: stamp, msg, norm, prevHash, hash });
     auditLog = auditLog.slice(0, 30);
     saveState();
     renderAuditLog();
@@ -507,12 +514,17 @@
     const res = std.evaluateCorridor(fromCode, toCode, amount);
     if (!res) return;
 
+    const j = getJ();
     const allCards = [res.recommended, ...res.alternatives];
     corridorResultGrid.innerHTML = allCards
       .map((opt, idx) => {
         const bestClass = res.blocked ? 'corridor-card--blocked' : idx === 0 ? 'corridor-card--best' : '';
         const tag = res.blocked ? 'SANCTIONS BLOCK' : idx === 0 ? `OPTIMAL · ${res.corridor}` : 'ALTERNATIVE RAIL';
         const totalCostPct = ((opt.feePct + opt.fxSpreadPct) * 100).toFixed(2);
+        const actionBtn =
+          !res.blocked && idx === 0
+            ? `<button type="button" class="row-btn row-btn--gold corridor-card__btn" data-issue-corridor="${escapeHtml(toCode)}" data-corridor-curr="${escapeHtml(res.fromCurr)}" data-corridor-amt="${amount}" data-corridor-rail="${escapeHtml(opt.name)}">${escapeHtml(j.issueCorridorBtn || 'Issue via Corridor')}</button>`
+            : '';
         return `
           <div class="corridor-card ${bestClass}">
             <span class="corridor-card__tag">${escapeHtml(tag)}</span>
@@ -520,6 +532,7 @@
             <span class="corridor-card__net">${res.blocked ? '—' : `${formatMoney(amount, res.fromCurr)} → ${formatMoney(opt.netReceive, res.toCurr)}`}</span>
             <span class="corridor-card__meta">${escapeHtml(opt.speed)} · Cost ${totalCostPct}% ${opt.atomic ? '· Atomic PvP' : ''}</span>
             <span class="corridor-card__meta">${escapeHtml(opt.standard)}</span>
+            ${actionBtn}
           </div>`;
       })
       .join('');
@@ -741,6 +754,11 @@
   const renderAuditLog = () => {
     if (!auditListEl) return;
     const c = getC();
+    const std = getStandards();
+    const chain = std && typeof std.verifyAuditChain === 'function' ? std.verifyAuditChain(auditLog) : null;
+    if (auditChainBadge && chain) {
+      auditChainBadge.textContent = `${chain.valid ? 'DORA HASH CHAIN OK' : 'CHAIN ALERT'} · ${chain.count} · #${chain.headHash.slice(0, 8)}`;
+    }
     if (!auditLog.length) {
       auditListEl.innerHTML = `<li class="audit-item"><span class="audit-item__time">—</span><span class="audit-item__msg">${escapeHtml(c.treasuryExtras.auditEmpty)}</span><span class="audit-item__norm">DORA</span></li>`;
       return;
@@ -750,7 +768,7 @@
       .map(
         (entry) => `
         <li class="audit-item">
-          <span class="audit-item__time">${escapeHtml(entry.time)}</span>
+          <span class="audit-item__time">${escapeHtml(entry.time)}${entry.hash ? ` <span class="audit-hash">#${escapeHtml(entry.hash.slice(0, 8))}</span>` : ''}</span>
           <span class="audit-item__msg">${escapeHtml(entry.msg)}</span>
           <span class="audit-item__norm">${escapeHtml(entry.norm)}</span>
         </li>`
@@ -1296,14 +1314,77 @@
     showToast('ISO 20022 pain.001 XML exported.');
   };
 
+  const exportExecutiveDossier = () => {
+    const std = getStandards();
+    const active = getActiveRegime();
+    const chain = std && typeof std.verifyAuditChain === 'function' ? std.verifyAuditChain(auditLog) : { valid: true, headHash: 'GENESIS', count: auditLog.length };
+    const payload = {
+      schema: 'valmont.executive.dossier.v1',
+      generatedAt: new Date().toISOString(),
+      jurisdiction: active ? {
+        code: active.code,
+        name: active.country.nameEn,
+        currency: active.country.currency,
+        centralBank: active.centralBank,
+        securitiesRegulator: active.securitiesRegulator,
+        fiu: active.fiu,
+        privacyLaw: active.privacyLaw.name,
+        taxReporting: active.taxReporting,
+        sanctions: active.sanctions.label,
+        t1Status: std ? std.getSettlementTransition(active.code).badge : active.equities.settlementCycle,
+        carfStatus: std ? std.getCarfStatus(active.code).code : 'CRS'
+      } : null,
+      displayCurrency,
+      doraAuditChain: chain,
+      ledgerCount: records.length,
+      ledger: records,
+      auditTrail: auditLog.slice(0, 20)
+    };
+    const json = JSON.stringify(payload, null, 2);
+    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `valmont-dossier-${active ? active.code.toLowerCase() : 'global'}-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    pushAudit(`Exported DORA Executive Compliance Dossier JSON (${records.length} ops · #${chain.headHash.slice(0, 8)})`, 'DORA · ISO 20022');
+    showToast(getJ().toastDossierExported || 'Executive Compliance Dossier JSON exported.');
+  };
+
   btnNewCharge?.addEventListener('click', () => openChargeModal());
   btnExportCsv?.addEventListener('click', exportCsv);
   btnExportCamt053?.addEventListener('click', exportCamt053);
+  btnExportDossier?.addEventListener('click', exportExecutiveDossier);
   corridorDestSelect?.addEventListener('change', renderCorridorRouter);
   corridorAmountInput?.addEventListener('input', renderCorridorRouter);
+  corridorResultGrid?.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-issue-corridor]');
+    if (!btn) return;
+    const dest = btn.dataset.issueCorridor;
+    const amt = btn.dataset.corridorAmt || '50000';
+    const curr = btn.dataset.corridorCurr || displayCurrency;
+    const rail = btn.dataset.corridorRail || 'Cross-Border Transfer';
+    openChargeModal('swift');
+    if (chargeJurisdiction && dest) chargeJurisdiction.value = dest;
+    if (chargeCurrency && curr) chargeCurrency.value = curr;
+    if (chargeAmount) chargeAmount.value = amt;
+    if (chargeDesc) chargeDesc.value = `${rail} · Cross-Border Settlement`;
+    const destReg = getEngine()?.getRegime(dest);
+    if (chargeCity && destReg && destReg.country.capitals && destReg.country.capitals[0]) {
+      chargeCity.value = destReg.country.capitals[0];
+    }
+    updateFeePreview();
+  });
   btnResetDemo?.addEventListener('click', () => {
+    const std = getStandards();
     records = DEFAULT_RECORDS.map((r) => ({ ...r }));
-    auditLog = DEFAULT_AUDIT.map((a) => ({ ...a }));
+    const baseAudit = DEFAULT_AUDIT.map((a) => ({ ...a }));
+    auditLog = std && typeof std.buildChainedAudit === 'function' ? std.buildChainedAudit(baseAudit).entries : baseAudit;
     saveState();
     document.dispatchEvent(new CustomEvent('valmont:resetdemo'));
     renderAll();

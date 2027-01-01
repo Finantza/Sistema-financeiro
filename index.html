@@ -841,7 +841,10 @@
               </div>
             </div>
             <div class="jurisdiction-bar__actions">
+              <span class="fx-pill market-pill" id="jbar-market-status">OPEN · Mon–Fri</span>
               <span class="fx-pill" id="jbar-fx-badge">ISO 4217</span>
+              <button type="button" class="btn btn--ghost-subtle btn--compact" id="btn-sync-fx" data-i18n="jurisdiction.syncFxBtn">Sincronizar FX</button>
+              <button type="button" class="btn btn--outline-light btn--compact" data-open-compare-modal data-i18n="jurisdiction.compareBtn">Comparar Países</button>
               <button type="button" class="btn btn--outline-light btn--compact" data-open-country-modal>
                 <span data-i18n="jurisdiction.selectorBtnLabel">País / Regras</span>
               </button>
@@ -897,6 +900,7 @@
               </button>
               <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-csv" data-i18n="platform.dashboard.btnExportCsv">Exportar CSV</button>
               <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-camt053" title="ISO 20022 camt.053.001.08 XML">XML camt.053</button>
+              <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-dossier" data-i18n="jurisdiction.exportDossierBtn">Dossiê JSON</button>
               <button type="button" class="btn btn--ghost-subtle" id="btn-reset-demo" data-i18n="platform.dashboard.btnResetDemo">Restaurar Demo</button>
             </div>
           </div>
@@ -1016,7 +1020,7 @@
                 <h4 class="audit-panel__title" data-i18n="compliance.treasuryExtras.auditTitle">Trilha de Auditoria &amp; Compliance (DORA · Basel III)</h4>
                 <span class="audit-panel__sub" data-i18n="compliance.treasuryExtras.auditSub">Registro cronológico imutável de emissões, triagens AML/KYC e liquidações</span>
               </div>
-              <span class="audit-seal">ISO 20022 · PCI-DSS v4.0 · FATF</span>
+              <span class="audit-seal" id="audit-chain-badge">DORA HASH CHAIN OK</span>
             </div>
             <ul class="audit-list" id="audit-log-list"></ul>
           </div>
@@ -1156,6 +1160,46 @@
                     <strong id="sim-port-economy">R$ 0,00</strong>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Interactive Amortization Schedule & Extra-Payment Simulator -->
+            <div class="amort-panel" id="amortization-panel">
+              <div class="corridor-panel__head">
+                <div>
+                  <span class="eyebrow eyebrow--gold" id="amort-active-mode">PRICE</span>
+                  <h4 class="corridor-panel__title" data-i18n="jurisdiction.amortTitle">Cronograma de Amortização &amp; Quitação Antecipada</h4>
+                </div>
+                <div class="corridor-panel__controls">
+                  <div class="currency-switch" role="group" aria-label="Amortization system">
+                    <button type="button" class="currency-switch__btn is-active" data-amort-mode="price">PRICE</button>
+                    <button type="button" class="currency-switch__btn" data-amort-mode="sac">SAC</button>
+                  </div>
+                  <label class="amort-extra-wrap">
+                    <span data-i18n="jurisdiction.amortExtraLabel">Amortização Extra Mensal</span>
+                    <input type="number" id="consig-extra-payment" name="consig_extra" class="ledger-input" value="0" min="0" step="any" style="max-width:130px;">
+                  </label>
+                </div>
+              </div>
+              <div class="amort-summary-grid">
+                <div class="sim-cell"><span data-i18n="jurisdiction.amortTotalPaid">Total Pago</span><strong id="amort-total-paid">—</strong></div>
+                <div class="sim-cell"><span data-i18n="jurisdiction.amortTotalCost">Juros / Margem Total</span><strong id="amort-total-cost">—</strong></div>
+                <div class="sim-cell"><span data-i18n="jurisdiction.amortNewTerm">Prazo Acelerado</span><strong id="amort-months-saved">—</strong></div>
+                <div class="sim-cell sim-cell--accent"><span data-i18n="jurisdiction.amortSaved">Economia Estimada</span><strong id="amort-interest-saved">—</strong></div>
+              </div>
+              <div class="ledger-table-wrap">
+                <table class="ledger-table amort-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="jurisdiction.amortColMonth">Mês</th>
+                      <th scope="col" class="is-num" data-i18n="jurisdiction.amortColInst">Parcela</th>
+                      <th scope="col" class="is-num" data-i18n="jurisdiction.amortColPrincipal">Amortização</th>
+                      <th scope="col" class="is-num" data-i18n="jurisdiction.amortColCost">Juros / Lucro</th>
+                      <th scope="col" class="is-num" data-i18n="jurisdiction.amortColBalance">Saldo Devedor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="amort-tbody"></tbody>
+                </table>
               </div>
             </div>
 
@@ -1306,6 +1350,42 @@
                   </thead>
                   <tbody id="equities-tbody"></tbody>
                 </table>
+              </div>
+            </div>
+
+            <!-- Multi-Currency FX Exposure, CGT Tax Estimator & Stress Test -->
+            <div class="analytics-grid portfolio-fx-panel" id="portfolio-analytics-panel">
+              <div class="analytics-panel">
+                <div class="analytics-panel__head">
+                  <h4 class="analytics-panel__title" data-i18n="jurisdiction.fxExposureTitle">Exposição Cambial (FX) &amp; Teste de Estresse</h4>
+                  <span class="analytics-panel__sub" data-i18n="jurisdiction.fxExposureSub">Peso por moeda ISO 4217 e impacto de choque cambial + imposto CGT local</span>
+                </div>
+                <div class="mix-bars" id="fx-exposure-bars"></div>
+              </div>
+
+              <div class="analytics-panel stress-panel">
+                <div class="stress-panel__head">
+                  <span class="eyebrow eyebrow--gold">FX Shock · CGT Estimator</span>
+                  <div class="currency-switch" role="group" aria-label="FX stress test scenario">
+                    <button type="button" class="currency-switch__btn" data-fx-shock="-0.15">-15%</button>
+                    <button type="button" class="currency-switch__btn is-active" data-fx-shock="0">0%</button>
+                    <button type="button" class="currency-switch__btn" data-fx-shock="0.15">+15%</button>
+                  </div>
+                </div>
+                <div class="sim-grid stress-grid">
+                  <div class="sim-cell">
+                    <span data-i18n="jurisdiction.stressPortfolioLabel">Patrimônio sob Choque FX</span>
+                    <strong id="stress-portfolio-val">—</strong>
+                  </div>
+                  <div class="sim-cell">
+                    <span><span data-i18n="jurisdiction.cgtEstLabel">Imposto Ganho de Capital (CGT)</span> (<em id="cgt-rate-badge">0%</em>)</span>
+                    <strong id="cgt-est-val">—</strong>
+                  </div>
+                  <div class="sim-cell sim-cell--accent" style="grid-column: 1 / -1;">
+                    <span data-i18n="jurisdiction.afterTaxPnlLabel">P&amp;L Líquido Pós-Imposto</span>
+                    <strong id="net-after-tax-pnl">—</strong>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2019,6 +2099,41 @@
         <div class="country-list" id="country-list" role="listbox" aria-label="Countries and Jurisdictions">
           <!-- Populated dynamically by js/main.js -->
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Jurisdiction Side-by-Side Comparator Modal (248 Jurisdictions) -->
+  <div class="modal" id="compare-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+    <div class="modal__backdrop" data-close-compare></div>
+    <div class="modal__dialog modal__dialog--wide compare-modal__dialog">
+      <div class="modal__header">
+        <span class="eyebrow eyebrow--gold" data-i18n="jurisdiction.compareModalEyebrow">Matriz Institucional · 248 Jurisdições</span>
+        <button type="button" class="icon-close" data-close-compare data-i18n-aria="common.closeModal" aria-label="Fechar janela">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <line x1="4" y1="4" x2="20" y2="20"/>
+            <line x1="20" y1="4" x2="4" y2="20"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body country-modal__body">
+        <h3 class="modal__title" id="compare-modal-title" data-i18n="jurisdiction.compareModalTitle">Comparador de Jurisdições Financeiras</h3>
+        <p class="modal__prose country-modal__sub" data-i18n="jurisdiction.compareModalSub">Compare regras bancárias, taxas básicas, impostos (CGT/WHT), crédito, T+1 e compliance lado a lado.</p>
+
+        <div class="compare-presets">
+          <button type="button" class="filter-pill" data-compare-preset="BR,CH,US">BR · CH · US</button>
+          <button type="button" class="filter-pill" data-compare-preset="SG,AE,HK">SG · AE · HK</button>
+          <button type="button" class="filter-pill" data-compare-preset="DE,GB,LU">DE · GB · LU</button>
+          <button type="button" class="filter-pill" data-compare-preset="JP,KR,AU">JP · KR · AU</button>
+        </div>
+
+        <div class="compare-selects">
+          <select id="compare-sel-1" name="compare_1" class="ledger-select" aria-label="Jurisdiction 1"></select>
+          <select id="compare-sel-2" name="compare_2" class="ledger-select" aria-label="Jurisdiction 2"></select>
+          <select id="compare-sel-3" name="compare_3" class="ledger-select" aria-label="Jurisdiction 3"></select>
+        </div>
+
+        <div class="ledger-table-wrap compare-table-wrap" id="compare-table-wrap"></div>
       </div>
     </div>
   </div>
