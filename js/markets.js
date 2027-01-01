@@ -116,6 +116,27 @@
   let orderSide = 'buy';
   let dividendsCreditedForCountry = {};
   let activeMarketUniverse = {};
+  const allStocksCatalog = {};
+
+  const indexAllCatalogStocks = () => {
+    Object.entries(GLOBAL_CORE_STOCKS).forEach(([k, s]) => {
+      const sym = s.ticker || k;
+      allStocksCatalog[sym] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy };
+    });
+    const eng = getEngine();
+    if (eng) {
+      eng.getAllJurisdictions().forEach((j) => {
+        const r = eng.getRegime(j.code);
+        if (r && r.equities && Array.isArray(r.equities.localStocks)) {
+          r.equities.localStocks.forEach((s) => {
+            if (!allStocksCatalog[s.ticker]) {
+              allStocksCatalog[s.ticker] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy };
+            }
+          });
+        }
+      });
+    }
+  };
 
   const getEngine = () => window.VALMONT_ENGINE;
   const getRegime = () => (getEngine() ? getEngine().getActiveRegime() : null);
@@ -344,12 +365,14 @@
       maxTerm: 60
     };
 
-    const isSharia = Boolean(shariaToggle && shariaToggle.checked) || Boolean(fac.sharia);
-    const income = parseFloat(consigIncome?.value || '0') || 0;
-    const committed = parseFloat(consigCommitted?.value || '0') || 0;
-    const amount = parseFloat(consigAmount?.value || '0') || 0;
-    const term = Math.max(6, parseInt(consigTerm?.value || '48', 10) || 48);
-    const currentRate = (parseFloat(consigCurrentRate?.value || '1.50') || 1.5) / 100;
+    const isSharia = Boolean(shariaToggle && shariaToggle.checked);
+    const income = Math.max(0, parseFloat(consigIncome?.value || '0') || 0);
+    const committed = Math.max(0, parseFloat(consigCommitted?.value || '0') || 0);
+    const amount = Math.max(0, parseFloat(consigAmount?.value || '0') || 0);
+    const maxTerm = fac.maxTerm || 84;
+    const rawTerm = Math.max(6, parseInt(consigTerm?.value || '48', 10) || 48);
+    const term = Math.min(rawTerm, maxTerm);
+    const currentRate = Math.max(0, parseFloat(consigCurrentRate?.value || '1.50') || 1.5) / 100;
 
     const maxMargin = Math.max(0, income * fac.marginRatio - committed);
 
@@ -401,11 +424,31 @@
     };
   };
 
+  const syncTermOptionsForFacility = () => {
+    const regime = getRegime();
+    if (!regime || !consigTerm) return;
+    const facilities = regime.credit.facilities || [];
+    const selectedKey = consigConvenio?.value || (facilities[0] && facilities[0].key);
+    const fac = facilities.find((f) => f.key === selectedKey) || facilities[0];
+    const maxTerm = (fac && fac.maxTerm) || 84;
+    const standardTerms = [12, 24, 36, 48, 60, 72, 84, 96, 120].filter((t) => t <= maxTerm);
+    const prev = parseInt(consigTerm.value || '48', 10);
+    consigTerm.innerHTML = standardTerms.map((t) => `<option value="${t}">${t}x</option>`).join('');
+    consigTerm.value = String(standardTerms.includes(prev) ? prev : standardTerms[Math.min(2, standardTerms.length - 1)]);
+  };
+
   const renderCreditSimulation = () => {
     const m = getM().consignado;
     const j = getJ();
+    const regime = getRegime();
     const sim = simulateCredit();
     if (shariaBadge) shariaBadge.hidden = !sim.isSharia;
+    const hint3 = document.getElementById('consig-hint-3');
+    if (hint3 && regime) {
+      hint3.textContent = sim.isSharia
+        ? 'AAOIFI Sharia · Zero-Riba'
+        : `Cap ≤ ${(regime.credit.usuryCapAnnualPct * 100).toFixed(1)}% p.a.`;
+    }
 
     const setEl = (id, text) => {
       const el = document.getElementById(id);
@@ -542,7 +585,12 @@
     showToast(mode === 'portabilidade' ? m.toastPortability : m.toastCreated);
   };
 
-  [consigConvenio, consigIncome, consigCommitted, consigAmount, consigTerm, consigCurrentRate, shariaToggle].forEach((el) => {
+  consigConvenio?.addEventListener('change', () => {
+    syncTermOptionsForFacility();
+    renderCreditSimulation();
+  });
+
+  [consigIncome, consigCommitted, consigAmount, consigTerm, consigCurrentRate, shariaToggle].forEach((el) => {
     el?.addEventListener('input', renderCreditSimulation);
     el?.addEventListener('change', renderCreditSimulation);
   });
@@ -727,7 +775,7 @@
     const list = [];
 
     holdings.forEach((h) => {
-      const info = activeMarketUniverse[h.ticker];
+      const info = allStocksCatalog[h.ticker] || activeMarketUniverse[h.ticker];
       if (!info || info.dy <= 0 || h.qty <= 0) return;
       const isJcp = isBR && info.market === 'B3' && (h.ticker === 'ITUB4' || h.ticker === 'VALE3');
       const perShare = Number(((info.price * info.dy) / 4).toFixed(2));
@@ -760,7 +808,7 @@
 
     const rowsHtml = holdings
       .map((h) => {
-        const info = activeMarketUniverse[h.ticker];
+        const info = allStocksCatalog[h.ticker] || activeMarketUniverse[h.ticker];
         if (!info || h.qty <= 0) return '';
         const posOrig = h.qty * info.price;
         const costOrig = h.qty * h.avgPrice;
@@ -927,6 +975,7 @@
      ========================================================================== */
   const renderAllModules = (countryChanged = false) => {
     syncCreditFormForCountry(countryChanged);
+    syncTermOptionsForFacility();
     renderCreditSimulation();
     renderCreditKpisAndLedger();
     populateTickerSelect(countryChanged);
@@ -939,7 +988,15 @@
   document.addEventListener('valmont:langchange', () => renderAllModules(false));
   document.addEventListener('valmont:countrychange', () => renderAllModules(true));
   document.addEventListener('valmont:fxupdated', () => renderAllModules(false));
+  document.addEventListener('valmont:resetdemo', () => {
+    consigContracts = DEFAULT_CONTRACTS.map((item) => ({ ...item }));
+    holdings = DEFAULT_HOLDINGS.map((item) => ({ ...item }));
+    dividendsCreditedForCountry = {};
+    saveAll();
+    renderAllModules(true);
+  });
 
+  indexAllCatalogStocks();
   consigContracts = loadList(CONSIG_KEY, DEFAULT_CONTRACTS);
   holdings = loadList(EQUITIES_KEY, DEFAULT_HOLDINGS);
   renderAllModules(true);

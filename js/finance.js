@@ -268,10 +268,7 @@
   };
 
   const calcTxTax = (amount, currency, method, jurisdictionCode) => {
-    const eng = getEngine();
-    const activeRegime = getActiveRegime();
-    const targetRegime = eng ? eng.getRegime(jurisdictionCode || (activeRegime && activeRegime.code)) : activeRegime;
-    const regime = activeRegime || targetRegime;
+    const regime = getActiveRegime();
     if (!regime) return 0;
 
     const isCrossBorder =
@@ -843,11 +840,15 @@
     const rail = getRailRule(r.method, regime);
     const bankFmt = regime.paymentRails.bankAccountFormat;
 
+    const eng = getEngine();
+    const currDec = eng ? eng.getCurrencyMeta(r.currency).decimals : 2;
+    const amtStr = r.amount.toFixed(currDec);
+
     if (r.method === 'pix') {
       const payload =
         regime.code === 'BR'
-          ? `00020126580014BR.GOV.BCB.PIX0136valmont-treasury-${cleanRef.toLowerCase()}52040000530398654${String(r.amount.toFixed(2)).length.toString().padStart(2, '0')}${r.amount.toFixed(2)}5802BR5915VALMONT PRIVATE6009SAO PAULO62070503***6304E9A2`
-          : `${rail.railCode}|${regime.code}|${r.currency}|${r.amount.toFixed(2)}|${bankFmt.f1Val}|REF:${r.isoId || r.id}`;
+          ? `00020126580014BR.GOV.BCB.PIX0136valmont-treasury-${cleanRef.toLowerCase()}52040000530398654${String(amtStr).length.toString().padStart(2, '0')}${amtStr}5802BR5915VALMONT PRIVATE6009SAO PAULO62070503***6304E9A2`
+          : `${rail.railCode}|${regime.code}|${r.currency}|${amtStr}|${bankFmt.f1Val}|REF:${r.isoId || r.id}`;
       return `
         <div class="checkout-rail">
           <h4 class="checkout-rail__title">${escapeHtml(rail.name)} (${escapeHtml(rail.settlement)})</h4>
@@ -903,7 +904,7 @@
     }
 
     if (r.method === 'swift') {
-      const swiftCopy = `Beneficiary: Valmont Private Partners (${regime.country.nameEn}) | ${bankFmt.f1Label}: ${bankFmt.f1Val} | ${bankFmt.f2Label}: ${bankFmt.f2Val} | ISO20022 E2E: ${r.isoId} | Amount: ${r.currency} ${r.amount.toFixed(2)}`;
+      const swiftCopy = `Beneficiary: Valmont Private Partners (${regime.country.nameEn}) | ${bankFmt.f1Label}: ${bankFmt.f1Val} | ${bankFmt.f2Label}: ${bankFmt.f2Val} | ISO20022 E2E: ${r.isoId} | Amount: ${r.currency} ${amtStr}`;
       return `
         <div class="checkout-rail">
           <h4 class="checkout-rail__title">${escapeHtml(rail.name)} · ${escapeHtml(regime.country.nameEn)}</h4>
@@ -1172,6 +1173,7 @@
     records = DEFAULT_RECORDS.map((r) => ({ ...r }));
     auditLog = DEFAULT_AUDIT.map((a) => ({ ...a }));
     saveState();
+    document.dispatchEvent(new CustomEvent('valmont:resetdemo'));
     renderAll();
     showToast(getP().toast.reset);
   });
