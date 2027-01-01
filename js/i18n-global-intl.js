@@ -418,7 +418,9 @@
         fxExposureSub: 'ISO 4217 货币权重分布、汇率冲击情景及本地资本利得税测算',
         stressPortfolioLabel: '汇率冲击后组合估值',
         cgtEstLabel: '预估资本利得税 (CGT)',
-        afterTaxPnlLabel: '税后净收益 (P&L)'
+        afterTaxPnlLabel: '税后净收益 (P&L)',
+        exportAmortBtn: '导出摊还表 CSV',
+        toastAmortExported: '分期摊还计划表已导出为 CSV。'
       }
     },
 
@@ -831,7 +833,9 @@
         fxExposureSub: 'ISO 4217 通貨別比率と為替ショックおよび現地キャピタルゲイン税の影響',
         stressPortfolioLabel: '為替ショック後評価額',
         cgtEstLabel: 'キャピタルゲイン税見込 (CGT)',
-        afterTaxPnlLabel: '税引後純損益 (P&L)'
+        afterTaxPnlLabel: '税引後純損益 (P&L)',
+        exportAmortBtn: '返済表 CSV出力',
+        toastAmortExported: '返済予定表を CSV で出力しました。'
       }
     },
 
@@ -1244,7 +1248,9 @@
         fxExposureSub: 'أوزان العملات ISO 4217 مع محاكاة صدمة الصرف وضريبة الأرباح الرأسمالية المحلية',
         stressPortfolioLabel: 'قيمة المحفظة تحت صدمة الصرف',
         cgtEstLabel: 'ضريبة الأرباح الرأسمالية التقديرية',
-        afterTaxPnlLabel: 'صافي الربح/الخسارة بعد الضريبة'
+        afterTaxPnlLabel: 'صافي الربح/الخسارة بعد الضريبة',
+        exportAmortBtn: 'تصدير الجدول CSV',
+        toastAmortExported: 'تم تصدير جدول السداد بصيغة CSV.'
       }
     }
   };
@@ -1314,7 +1320,10 @@
       toastClientDeleted: '客户档案已移除。',
       toastServiceCreated: '金融服务已添加至目录。',
       toastServiceContracted: '服务已签约并推送至资金库账单：',
-      toastServiceDeleted: '服务已从目录移除。'
+      toastServiceDeleted: '服务已从目录移除。',
+      toastServiceUpdated: '金融服务信息已更新。',
+      btnExportClientsCsv: '导出 KYC 名录 CSV',
+      toastClientsExported: '客户 KYC 名录已导出为 CSV。'
     },
     ja: {
       tabLabel: '顧客登録・サービス',
@@ -1380,7 +1389,10 @@
       toastClientDeleted: '顧客登録を削除しました。',
       toastServiceCreated: '金融サービスをカタログに追加しました。',
       toastServiceContracted: 'サービスを契約しトレジャリーへ請求発行しました：',
-      toastServiceDeleted: 'サービスをカタログから削除しました。'
+      toastServiceDeleted: 'サービスをカタログから削除しました。',
+      toastServiceUpdated: '金融サービスを更新しました。',
+      btnExportClientsCsv: 'KYC名簿 CSV出力',
+      toastClientsExported: '顧客KYC名簿を CSV で出力しました。'
     },
     ar: {
       tabLabel: 'السجلات والخدمات',
@@ -1446,7 +1458,10 @@
       toastClientDeleted: 'تم حذف العميل من السجل.',
       toastServiceCreated: 'تمت إضافة الخدمة المالية إلى الدليل.',
       toastServiceContracted: 'تم التعاقد على الخدمة وإصدار فاتورة في الخزينة:',
-      toastServiceDeleted: 'تمت إزالة الخدمة من الدليل.'
+      toastServiceDeleted: 'تمت إزالة الخدمة من الدليل.',
+      toastServiceUpdated: 'تم تحديث بيانات الخدمة المالية.',
+      btnExportClientsCsv: 'تصدير سجل KYC CSV',
+      toastClientsExported: 'تم تصدير دليل العملاء KYC بصيغة CSV.'
     }
   };
 

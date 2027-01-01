@@ -271,22 +271,41 @@
   };
 
   /* ==========================================================================
-     TAB NAVIGATION
+     TAB NAVIGATION (CLICK + WAI-ARIA KEYBOARD SUPPORT, RTL-AWARE)
      ========================================================================== */
-  suiteTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const target = tab.dataset.suiteTab;
-      suiteTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      Object.entries(suitePanels).forEach(([key, panel]) => {
-        if (!panel) return;
-        const active = key === target;
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
-      });
+  const activateSuiteTab = (tab, moveFocus = false) => {
+    const target = tab.dataset.suiteTab;
+    suiteTabs.forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+      t.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    Object.entries(suitePanels).forEach(([key, panel]) => {
+      if (!panel) return;
+      const active = key === target;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+    if (moveFocus) tab.focus();
+  };
+
+  const tabArr = Array.from(suiteTabs);
+  tabArr.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateSuiteTab(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      const isRtl = document.documentElement.dir === 'rtl';
+      const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+      const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+      let nextIdx = -1;
+      if (e.key === nextKey) nextIdx = (idx + 1) % tabArr.length;
+      else if (e.key === prevKey) nextIdx = (idx - 1 + tabArr.length) % tabArr.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabArr.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        activateSuiteTab(tabArr[nextIdx], true);
+      }
     });
   });
 
@@ -361,6 +380,7 @@
       if (consigIncome) consigIncome.value = String(incLocal);
       if (consigCommitted) consigCommitted.value = String(commLocal);
       if (consigAmount) consigAmount.value = String(amtLocal);
+      if (consigExtraPayment) consigExtraPayment.value = '0';
       if (consigCurrentRate && facilities[0]) {
         consigCurrentRate.value = Number(((facilities[0].rateMonth + 0.004) * 100).toFixed(2)).toString();
       }
@@ -509,6 +529,9 @@
       if (el) el.textContent = text;
     };
     const modeLabel = sched.mode === 'murabaha' ? 'AAOIFI Murabaha' : sched.mode.toUpperCase();
+    amortModeBtns.forEach((b) => {
+      b.disabled = Boolean(sim.isSharia);
+    });
     setEl('amort-active-mode', modeLabel);
     setEl('amort-total-paid', fmtMoney(sched.totalPaid, sim.curr));
     setEl('amort-total-cost', fmtMoney(sched.totalCost, sim.curr));
@@ -654,10 +677,45 @@
 
   amortModeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (shariaToggle && shariaToggle.checked) return;
       amortMode = btn.dataset.amortMode === 'sac' ? 'sac' : 'price';
       amortModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
       renderCreditSimulation();
     });
+  });
+
+  document.getElementById('btn-export-amort-csv')?.addEventListener('click', () => {
+    const std = window.VALMONT_STANDARDS;
+    const sec = getSec();
+    const regime = getRegime();
+    if (!std) return;
+    const sim = simulateCredit();
+    const sched = std.buildAmortizationSchedule(sim.amount + sim.creditTax, sim.fac.rateMonth, sim.term, amortMode, sim.isSharia);
+    const cell = (v) => (sec ? sec.sanitizeCsvCell(v) : `"${String(v).replace(/"/g, '""')}"`);
+    const header = ['Month', 'System', 'Currency', 'Installment', 'Principal', 'Interest_Or_Profit', 'Remaining_Balance'];
+    const rows = sched.milestones.map((row) =>
+      [row.month, sched.mode.toUpperCase(), sim.curr, row.installment.toFixed(2), row.principal.toFixed(2), row.cost.toFixed(2), row.balance.toFixed(2)]
+        .map(cell)
+        .join(',')
+    );
+    const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `valmont-amortization-${regime ? regime.code.toLowerCase() : 'global'}-${sched.mode}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    document.dispatchEvent(
+      new CustomEvent('valmont:audit', {
+        detail: { msg: `Exported ${sched.mode.toUpperCase()} amortization CSV (${sim.term}x · ${sim.curr})`, norm: regime ? regime.credit.legalFramework : 'Credit' }
+      })
+    );
+    showToast(getJ().toastAmortExported || 'Amortization schedule CSV exported.');
   });
 
   consigForm?.addEventListener('submit', (e) => {
@@ -910,7 +968,7 @@
         annualDividendsLocal += convert(posOrig * info.dy, info.currency, localCurr);
 
         return `
-          <tr>
+          <tr class="equities-row--clickable" data-pick-ticker="${escapeHtml(h.ticker)}" title="${escapeHtml(h.ticker)}">
             <td data-label="${escapeHtml(m.colAsset)}">
               <div class="ledger-client">
                 <span class="ledger-client__name">${escapeHtml(h.ticker)} · ${escapeHtml(info.name)}${info.carf ? '<span class="carf-pill">CARF · CRS 2.0</span>' : ''}</span>
@@ -1039,6 +1097,20 @@
 
   orderTicker?.addEventListener('change', updateOrderTicketPreview);
   orderQty?.addEventListener('input', updateOrderTicketPreview);
+
+  equitiesTbody.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-pick-ticker]');
+    if (!row || !orderTicker) return;
+    const sym = row.dataset.pickTicker;
+    const info = activeMarketUniverse[sym] || allStocksCatalog[sym];
+    if (!sym || !info) return;
+    if (!activeMarketUniverse[sym]) {
+      activeMarketUniverse[sym] = info;
+      orderTicker.innerHTML += `<option value="${escapeHtml(sym)}">${escapeHtml(sym)} · ${escapeHtml(info.name)} (${escapeHtml(info.market)} · ${escapeHtml(info.currency)})</option>`;
+    }
+    orderTicker.value = sym;
+    updateOrderTicketPreview();
+  });
 
   orderForm?.addEventListener('submit', (e) => {
     e.preventDefault();

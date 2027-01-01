@@ -15,11 +15,17 @@
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#05070B">
 
-  <!-- Canonical & Multilingual Alternates (GitHub Pages) -->
+  <!-- Canonical & Multilingual Alternates (GitHub Pages · 9 Languages) -->
   <link rel="canonical" href="https://finantza.github.io/Sistema-financeiro/">
   <link rel="alternate" hreflang="pt-BR" href="https://finantza.github.io/Sistema-financeiro/?lang=pt">
   <link rel="alternate" hreflang="en" href="https://finantza.github.io/Sistema-financeiro/?lang=en">
   <link rel="alternate" hreflang="es" href="https://finantza.github.io/Sistema-financeiro/?lang=es">
+  <link rel="alternate" hreflang="fr" href="https://finantza.github.io/Sistema-financeiro/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://finantza.github.io/Sistema-financeiro/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://finantza.github.io/Sistema-financeiro/?lang=it">
+  <link rel="alternate" hreflang="zh" href="https://finantza.github.io/Sistema-financeiro/?lang=zh">
+  <link rel="alternate" hreflang="ja" href="https://finantza.github.io/Sistema-financeiro/?lang=ja">
+  <link rel="alternate" hreflang="ar" href="https://finantza.github.io/Sistema-financeiro/?lang=ar">
   <link rel="alternate" hreflang="x-default" href="https://finantza.github.io/Sistema-financeiro/">
 
   <!-- Open Graph / Social -->
@@ -59,7 +65,7 @@
     "alternateName": "Valmont Private Partners",
     "description": "Gestão patrimonial, planejamento financeiro estratégico, consultoria empresarial e inteligência de mercado para investidores de alto patrimônio e empresários.",
     "areaServed": ["BR", "CH", "US", "GB"],
-    "availableLanguage": ["Portuguese", "English", "Spanish"],
+    "availableLanguage": ["Portuguese", "English", "Spanish", "French", "German", "Italian", "Chinese", "Japanese", "Arabic"],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Av. Brigadeiro Faria Lima, 3477 — 18º Andar",
@@ -972,7 +978,10 @@
           <!-- Receivables Ledger -->
           <div class="ledger-panel">
             <div class="ledger-toolbar">
-              <h4 class="ledger-toolbar__title" data-i18n="platform.dashboard.ledger.title">Livro de Recebimentos &amp; Cobranças</h4>
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <h4 class="ledger-toolbar__title" data-i18n="platform.dashboard.ledger.title">Livro de Recebimentos &amp; Cobranças</h4>
+                <span class="ledger-count-pill" id="ledger-count-badge">0/0</span>
+              </div>
               <div class="ledger-filters">
                 <input
                   type="search"
@@ -1185,6 +1194,7 @@
                     <span data-i18n="jurisdiction.amortExtraLabel">Amortização Extra Mensal</span>
                     <input type="number" id="consig-extra-payment" name="consig_extra" class="ledger-input" value="0" min="0" step="any" style="max-width:130px;">
                   </label>
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-amort-csv" data-i18n="jurisdiction.exportAmortBtn">Exportar CSV</button>
                 </div>
               </div>
               <div class="amort-summary-grid">
@@ -1528,6 +1538,7 @@
 
               <!-- New Financial Service Registration Form -->
               <form id="service-reg-form" class="module-card" novalidate>
+                <input type="hidden" id="srv-edit-id" value="">
                 <h4 class="module-card__title" data-i18n="registry.serviceFormTitle">Cadastrar Novo Serviço Financeiro</h4>
 
                 <div class="form-group">
@@ -1589,7 +1600,10 @@
 
                 <span class="form-error" id="srv-error" role="alert"></span>
 
-                <button type="submit" class="btn btn--primary btn--compact" data-i18n="registry.btnAddService">Adicionar Serviço ao Catálogo</button>
+                <div class="module-actions">
+                  <button type="submit" class="btn btn--primary btn--compact" data-i18n="registry.btnAddService">Adicionar Serviço ao Catálogo</button>
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-srv-cancel-edit" hidden data-i18n="registry.btnCancelEdit">Cancelar Edição</button>
+                </div>
               </form>
             </div>
 
@@ -1605,6 +1619,7 @@
                     <option value="pf" data-i18n="registry.types.pf">Pessoa Física (PF / HNWI)</option>
                     <option value="trust" data-i18n="registry.types.trust">Family Office / Trust / Holding</option>
                   </select>
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-clients-csv" data-i18n="registry.btnExportClientsCsv">Exportar KYC CSV</button>
                 </div>
               </div>
               <div class="ledger-table-wrap">

@@ -128,7 +128,9 @@
       fxExposureSub: 'Peso por moeda ISO 4217 e impacto de choque cambial + imposto CGT local',
       stressPortfolioLabel: 'Patrimônio sob Choque FX',
       cgtEstLabel: 'Imposto Ganho de Capital (CGT)',
-      afterTaxPnlLabel: 'P&L Líquido Pós-Imposto'
+      afterTaxPnlLabel: 'P&L Líquido Pós-Imposto',
+      exportAmortBtn: 'Exportar Cronograma CSV',
+      toastAmortExported: 'Cronograma de amortização exportado em CSV.'
     },
     en: {
       selectorBtnLabel: 'Country / Rules',
@@ -205,7 +207,9 @@
       fxExposureSub: 'ISO 4217 currency weights with FX shock simulation and local CGT impact',
       stressPortfolioLabel: 'Stressed Portfolio Value',
       cgtEstLabel: 'Estimated Capital Gains Tax (CGT)',
-      afterTaxPnlLabel: 'Net After-Tax P&L'
+      afterTaxPnlLabel: 'Net After-Tax P&L',
+      exportAmortBtn: 'Export Schedule CSV',
+      toastAmortExported: 'Amortization schedule exported as CSV.'
     },
     es: {
       selectorBtnLabel: 'País / Reglas',
@@ -282,7 +286,9 @@
       fxExposureSub: 'Peso por divisa ISO 4217 e impacto de choque cambiario + impuesto CGT local',
       stressPortfolioLabel: 'Patrimonio bajo Choque FX',
       cgtEstLabel: 'Impuesto a Ganancias de Capital (CGT)',
-      afterTaxPnlLabel: 'Resultado Neto Post-Impuestos'
+      afterTaxPnlLabel: 'Resultado Neto Post-Impuestos',
+      exportAmortBtn: 'Exportar Calendario CSV',
+      toastAmortExported: 'Calendario de amortización exportado en CSV.'
     }
   };
 
@@ -699,7 +705,9 @@
         fxExposureSub: 'Pondération par devise ISO 4217 avec choc de change et impact fiscal CGT local',
         stressPortfolioLabel: 'Portefeuille sous Choc FX',
         cgtEstLabel: 'Impôt sur Plus-Values (CGT)',
-        afterTaxPnlLabel: 'Résultat Net Après Impôt'
+        afterTaxPnlLabel: 'Résultat Net Après Impôt',
+        exportAmortBtn: 'Exporter Échéancier CSV',
+        toastAmortExported: 'Échéancier d’amortissement exporté en CSV.'
       }
     },
 
@@ -1112,7 +1120,9 @@
         fxExposureSub: 'ISO-4217-Währungsgewichte mit Wechselkursschock und lokaler Kapitalertragsteuer',
         stressPortfolioLabel: 'Portfoliowert unter FX-Schock',
         cgtEstLabel: 'Geschätzte Kapitalertragsteuer (CGT)',
-        afterTaxPnlLabel: 'Netto-P&L nach Steuern'
+        afterTaxPnlLabel: 'Netto-P&L nach Steuern',
+        exportAmortBtn: 'Tilgungsplan CSV',
+        toastAmortExported: 'Tilgungsplan als CSV exportiert.'
       }
     },
 
@@ -1525,7 +1535,9 @@
         fxExposureSub: 'Pesi per valuta ISO 4217 con simulazione shock FX e imposta locale CGT',
         stressPortfolioLabel: 'Portafoglio sotto Shock FX',
         cgtEstLabel: 'Imposta Plusvalenze (CGT)',
-        afterTaxPnlLabel: 'P&L Netto Post-Imposte'
+        afterTaxPnlLabel: 'P&L Netto Post-Imposte',
+        exportAmortBtn: 'Esporta Piano CSV',
+        toastAmortExported: 'Piano di ammortamento esportato in CSV.'
       }
     }
   };
@@ -1595,7 +1607,10 @@
       toastClientDeleted: 'Cliente removido do cadastro.',
       toastServiceCreated: 'Serviço financeiro adicionado ao catálogo.',
       toastServiceContracted: 'Serviço contratado e faturado na Tesouraria:',
-      toastServiceDeleted: 'Serviço removido do catálogo.'
+      toastServiceDeleted: 'Serviço removido do catálogo.',
+      toastServiceUpdated: 'Serviço financeiro atualizado.',
+      btnExportClientsCsv: 'Exportar KYC CSV',
+      toastClientsExported: 'Base KYC de clientes exportada em CSV.'
     },
     en: {
       tabLabel: 'Clients & Services',
@@ -1661,7 +1676,10 @@
       toastClientDeleted: 'Client removed from registry.',
       toastServiceCreated: 'Financial service added to catalog.',
       toastServiceContracted: 'Service contracted and billed to Treasury:',
-      toastServiceDeleted: 'Service removed from catalog.'
+      toastServiceDeleted: 'Service removed from catalog.',
+      toastServiceUpdated: 'Financial service updated.',
+      btnExportClientsCsv: 'Export KYC CSV',
+      toastClientsExported: 'Client KYC directory exported as CSV.'
     },
     es: {
       tabLabel: 'Registros y Servicios',
@@ -1727,7 +1745,10 @@
       toastClientDeleted: 'Cliente eliminado del registro.',
       toastServiceCreated: 'Servicio financiero añadido al catálogo.',
       toastServiceContracted: 'Servicio contratado y facturado en Tesorería:',
-      toastServiceDeleted: 'Servicio eliminado del catálogo.'
+      toastServiceDeleted: 'Servicio eliminado del catálogo.',
+      toastServiceUpdated: 'Servicio financiero actualizado.',
+      btnExportClientsCsv: 'Exportar KYC CSV',
+      toastClientsExported: 'Directorio KYC de clientes exportado en CSV.'
     },
     fr: {
       tabLabel: 'Clients & Services',
@@ -1793,7 +1814,10 @@
       toastClientDeleted: 'Client retiré du registre.',
       toastServiceCreated: 'Service financier ajouté au catalogue.',
       toastServiceContracted: 'Service souscrit et facturé en Trésorerie :',
-      toastServiceDeleted: 'Service supprimé du catalogue.'
+      toastServiceDeleted: 'Service supprimé du catalogue.',
+      toastServiceUpdated: 'Service financier mis à jour.',
+      btnExportClientsCsv: 'Exporter KYC CSV',
+      toastClientsExported: 'Répertoire clients KYC exporté en CSV.'
     },
     de: {
       tabLabel: 'Stammdaten & Services',
@@ -1859,7 +1883,10 @@
       toastClientDeleted: 'Kunde aus dem Register entfernt.',
       toastServiceCreated: 'Finanzservice zum Katalog hinzugefügt.',
       toastServiceContracted: 'Service beauftragt und im Treasury fakturiert:',
-      toastServiceDeleted: 'Service aus dem Katalog entfernt.'
+      toastServiceDeleted: 'Service aus dem Katalog entfernt.',
+      toastServiceUpdated: 'Finanzservice aktualisiert.',
+      btnExportClientsCsv: 'KYC-CSV exportieren',
+      toastClientsExported: 'KYC-Kundenverzeichnis als CSV exportiert.'
     },
     it: {
       tabLabel: 'Anagrafiche & Servizi',
@@ -1925,7 +1952,10 @@
       toastClientDeleted: 'Cliente rimosso dall’anagrafica.',
       toastServiceCreated: 'Servizio finanziario aggiunto al catalogo.',
       toastServiceContracted: 'Servizio attivato e fatturato in Tesoreria:',
-      toastServiceDeleted: 'Servizio rimosso dal catalogo.'
+      toastServiceDeleted: 'Servizio rimosso dal catalogo.',
+      toastServiceUpdated: 'Servizio finanziario aggiornato.',
+      btnExportClientsCsv: 'Esporta KYC CSV',
+      toastClientsExported: 'Elenco clienti KYC esportato in CSV.'
     }
   };
 

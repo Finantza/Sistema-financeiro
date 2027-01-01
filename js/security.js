@@ -23,6 +23,8 @@
   const ALLOWED_RISK_PROFILES = new Set(['conservative', 'moderate', 'qualified', 'institutional']);
   const ALLOWED_SERVICE_CATEGORIES = new Set(['wealth', 'corporate', 'credit', 'markets', 'compliance', 'escrow']);
   const ALLOWED_BILLING_CYCLES = new Set(['monthly', 'quarterly', 'one_time', 'success_fee']);
+  const ALLOWED_SLA_TIERS = new Set(['standard', 'priority', 'dedicated']);
+  const ALLOWED_MANDATE_STATUS = new Set(['active', 'suspended', 'completed']);
   const ALLOWED_LEGAL_KEYS = new Set(['privacy', 'aml', 'regulatory']);
 
   // Strip ASCII control chars (except \n when explicitly allowed) & Unicode BiDi override chars
@@ -305,9 +307,42 @@
         price: clampAmount(s.price, 1, 1e12),
         currency: /^[A-Z]{3}$/.test(curr) ? curr : 'USD',
         defaultMethod: ALLOWED_METHODS.has(s.defaultMethod) ? s.defaultMethod : 'pix',
+        slaTier: ALLOWED_SLA_TIERS.has(s.slaTier) ? s.slaTier : 'priority',
+        taxable: s.taxable !== false,
         desc: sanitizeText(s.desc || '', 220),
         active: s.active !== false,
         contractsCount: Math.max(0, Math.min(10000, Math.floor(Number(s.contractsCount) || 0)))
+      });
+    }
+    return out.length ? out : null;
+  };
+
+  const sanitizeStoredMandates = (arr, maxItems = 200) => {
+    if (!Array.isArray(arr)) return null;
+    const out = [];
+    for (const m of arr.slice(0, maxItems)) {
+      if (!m || typeof m !== 'object') continue;
+      const id = sanitizeText(m.id, 32);
+      const clientName = sanitizeText(m.clientName, 140);
+      const serviceName = sanitizeText(m.serviceName, 120);
+      if (!id || !clientName || !serviceName) continue;
+      const curr = sanitizeText(m.currency || 'USD', 3).toUpperCase();
+      const jur = sanitizeText(m.country || 'BR', 4).toUpperCase();
+      out.push({
+        id,
+        clientId: sanitizeText(m.clientId || '', 32),
+        clientName,
+        country: /^[A-Z]{2,4}$/.test(jur) ? jur : 'BR',
+        serviceId: sanitizeText(m.serviceId || '', 32),
+        serviceName,
+        billingCycle: ALLOWED_BILLING_CYCLES.has(m.billingCycle) ? m.billingCycle : 'monthly',
+        slaTier: ALLOWED_SLA_TIERS.has(m.slaTier) ? m.slaTier : 'priority',
+        fee: clampAmount(m.fee, 1, 1e12),
+        currency: /^[A-Z]{3}$/.test(curr) ? curr : 'USD',
+        method: ALLOWED_METHODS.has(m.method) ? m.method : 'pix',
+        nextBillingDate: /^\d{4}-\d{2}-\d{2}$/.test(String(m.nextBillingDate || '')) ? String(m.nextBillingDate) : '2027-02-01',
+        billedCount: Math.max(0, Math.min(1000, Math.floor(Number(m.billedCount) || 1))),
+        status: ALLOWED_MANDATE_STATUS.has(m.status) ? m.status : 'active'
       });
     }
     return out.length ? out : null;
@@ -344,6 +379,7 @@
     sanitizeStoredHoldings,
     sanitizeStoredClients,
     sanitizeStoredServices,
+    sanitizeStoredMandates,
     computeSha256Hex
   });
 

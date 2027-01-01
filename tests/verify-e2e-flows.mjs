@@ -156,7 +156,7 @@ const regEl = (tag, id, attrs = {}) => {
   ['div', 'treasury-toast'], ['span', 'current-year'],
   // Tab 01 Treasury
   ['div', 'currency-switch'], ['button', 'btn-new-charge'], ['button', 'btn-export-csv'], ['button', 'btn-export-camt053'], ['button', 'btn-export-dossier'], ['button', 'btn-reset-demo'],
-  ['span', 'audit-chain-badge'],
+  ['span', 'audit-chain-badge'], ['span', 'ledger-count-badge'],
   ['select', 'corridor-dest-country'], ['input', 'corridor-amount', { value: '50000' }], ['div', 'corridor-result-grid'],
   ['strong', 'kpi-balance'], ['strong', 'kpi-received'], ['strong', 'kpi-pending'], ['strong', 'kpi-rate'],
   ['div', 'cashflow-chart'], ['div', 'mix-bars'], ['input', 'ledger-search'],
@@ -181,7 +181,7 @@ const regEl = (tag, id, attrs = {}) => {
   ['input', 'reg-client-city'], ['input', 'reg-client-email'], ['input', 'reg-client-phone'], ['select', 'reg-client-risk', { value: 'qualified' }],
   ['span', 'reg-client-error'], ['button', 'btn-reg-cancel-edit'], ['button', 'btn-reg-fill-taxid'], ['button', 'btn-reg-fill-lei'],
   ['input', 'reg-client-search'], ['select', 'reg-client-type-filter', { value: 'all' }], ['tbody', 'clients-tbody'],
-  ['form', 'service-reg-form'], ['input', 'srv-name'], ['select', 'srv-category', { value: 'wealth' }],
+  ['form', 'service-reg-form'], ['input', 'srv-edit-id'], ['button', 'btn-srv-cancel-edit'], ['button', 'btn-export-clients-csv'], ['input', 'srv-name'], ['select', 'srv-category', { value: 'wealth' }],
   ['select', 'srv-cycle', { value: 'monthly' }], ['input', 'srv-price'], ['select', 'srv-method', { value: 'pix' }],
   ['input', 'srv-desc'], ['span', 'srv-error'], ['select', 'service-assign-client'],
   ['select', 'service-category-filter', { value: 'all' }], ['div', 'services-grid'],
@@ -198,7 +198,7 @@ const regEl = (tag, id, attrs = {}) => {
   ['strong', 'sim-margin-status'], ['strong', 'sim-port-economy'],
   ['span', 'amort-active-mode'], ['input', 'consig-extra-payment', { value: '0' }],
   ['strong', 'amort-total-paid'], ['strong', 'amort-total-cost'], ['strong', 'amort-months-saved'], ['strong', 'amort-interest-saved'],
-  ['tbody', 'amort-tbody'],
+  ['button', 'btn-export-amort-csv'], ['tbody', 'amort-tbody'],
   // Tab 03 Equities
   ['strong', 't1-readiness-badge'], ['small', 't1-readiness-detail'],
   ['strong', 'carf-status-badge'], ['small', 'carf-status-detail'],
@@ -479,12 +479,20 @@ console.log('✓ E2E Flow 5 PASSED: Contact form validation, protocol, 9-languag
    FLOW 6: INSTITUTIONAL ENHANCEMENTS (DORA HASH CHAIN, DOSSIER, CORRIDOR ACTION,
            AMORTIZATION PRICE/SAC/EXTRA, FX STRESS TEST + CGT & COMPARE MATRIX)
    ========================================================================== */
-// 6A. DORA Hash Chain & Executive Dossier JSON Export
+// 6A. DORA Hash Chain & Async Web Crypto SHA-256 Executive Dossier JSON Export
 assert.ok(byId.get('audit-chain-badge').textContent.includes('DORA HASH CHAIN OK'), 'Audit chain badge must show verified DORA hash chain');
+assert.match(byId.get('ledger-count-badge').textContent, /^\d+\/\d+$/, 'Ledger count badge must show filtered/total count');
 const headBefore = byId.get('audit-chain-badge').textContent;
 byId.get('btn-export-dossier').dispatchEvent({ type: 'click' });
+await new Promise((r) => setTimeout(r, 15));
 assert.notEqual(byId.get('audit-chain-badge').textContent, headBefore, 'Exporting dossier must advance DORA audit hash chain');
 assert.ok(byId.get('audit-log-list').innerHTML.includes('DORA Executive Compliance Dossier'), 'Audit log must record Dossier export');
+
+// Smart currency sync when changing charge-jurisdiction inside New Charge modal
+byId.get('btn-new-charge').dispatchEvent({ type: 'click' });
+byId.get('charge-jurisdiction').value = 'JP';
+byId.get('charge-jurisdiction').dispatchEvent({ type: 'change' });
+assert.equal(byId.get('charge-currency').value, 'JPY', 'Changing charge-jurisdiction to JP must auto-sync charge-currency to JPY');
 
 // 6B. Corridor Router 1-click Issue via Corridor opens pre-filled Charge Modal
 ENG.setActiveCountry('SG');
@@ -509,6 +517,13 @@ assert.notEqual(byId.get('amort-total-cost').textContent, priceCostText, 'SAC to
 byId.get('consig-extra-payment').value = '1000';
 byId.get('consig-extra-payment').dispatchEvent({ type: 'input' });
 assert.ok(byId.get('amort-months-saved').textContent.includes('-'), 'Extra monthly payment must shorten loan term');
+byId.get('btn-export-amort-csv').dispatchEvent({ type: 'click' });
+assert.ok(byId.get('audit-log-list').innerHTML.includes('amortization CSV'), 'Amortization CSV export must log to audit trail');
+ENG.setActiveCountry('SA');
+assert.equal(byId.get('consig-extra-payment').value, '0', 'Switching country must reset extra payment to 0');
+assert.equal(amortSacBtn.disabled, true, 'Sharia Murabaha mode must disable PRICE/SAC buttons');
+ENG.setActiveCountry('BR');
+assert.equal(amortSacBtn.disabled, false, 'Non-Sharia country must re-enable PRICE/SAC buttons');
 
 // 6D. Portfolio Multi-Currency FX Exposure, CGT Tax Estimator & FX Stress Test (-15% vs +15%)
 assert.ok(byId.get('fx-exposure-bars').innerHTML.includes('USD'), 'FX exposure bars must show USD allocation');
@@ -570,6 +585,18 @@ assert.ok(byId.get('services-grid').innerHTML.includes('Tokyo Cross-Border Trust
 // Contract custom service -> generates pending receivable in Tab 01 Treasury Ledger
 const srvIdMatch = byId.get('services-grid').innerHTML.match(/data-contract-service="(SRV-[^"]+)"/);
 assert.ok(srvIdMatch, 'Contract button must exist on custom service');
+
+// Edit custom service -> verify full Service CRUD parity
+byId.get('services-grid').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-edit-service': srvIdMatch[1] }) });
+assert.equal(byId.get('srv-edit-id').value, srvIdMatch[1], 'Clicking Edit on service must populate edit mode');
+byId.get('srv-name').value = 'Tokyo Cross-Border Trust Mandate v2';
+byId.get('service-reg-form').dispatchEvent({ type: 'submit' });
+assert.ok(byId.get('services-grid').innerHTML.includes('Tokyo Cross-Border Trust Mandate v2'), 'Edited service name must persist');
+
+// Export Clients KYC CSV
+byId.get('btn-export-clients-csv').dispatchEvent({ type: 'click' });
+assert.ok(byId.get('audit-log-list').innerHTML.includes('KYC/KYB client directory CSV'), 'Clients CSV export must log to audit trail');
+
 byId.get('service-assign-client').value = cliIdMatch[1];
 byId.get('services-grid').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-contract-service': srvIdMatch[1] }) });
 assert.ok(

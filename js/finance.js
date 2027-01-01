@@ -704,6 +704,10 @@
     const c = getC();
     const eng = getEngine();
     const filtered = getFilteredRecords();
+    const countBadge = document.getElementById('ledger-count-badge');
+    if (countBadge) {
+      countBadge.textContent = `${filtered.length}/${records.length}`;
+    }
 
     if (!filtered.length) {
       ledgerTbody.innerHTML = `<tr><td colspan="7" class="ledger-empty">${escapeHtml(p.dashboard.ledger.empty)}</td></tr>`;
@@ -826,6 +830,7 @@
       chargeModal?.classList.contains('is-open') ||
       checkoutModal?.classList.contains('is-open') ||
       document.getElementById('country-modal')?.classList.contains('is-open') ||
+      document.getElementById('compare-modal')?.classList.contains('is-open') ||
       document.getElementById('executive-modal')?.classList.contains('is-open') ||
       document.getElementById('mobile-drawer')?.classList.contains('is-open');
     document.body.classList.toggle('is-locked', Boolean(anyOpen));
@@ -1342,11 +1347,12 @@
     showToast('ISO 20022 pain.001 XML exported.');
   };
 
-  const exportExecutiveDossier = () => {
+  const exportExecutiveDossier = async () => {
     const std = getStandards();
+    const sec = getSec();
     const active = getActiveRegime();
     const chain = std && typeof std.verifyAuditChain === 'function' ? std.verifyAuditChain(auditLog) : { valid: true, headHash: 'GENESIS', count: auditLog.length };
-    const payload = {
+    const bodyData = {
       schema: 'valmont.executive.dossier.v1',
       generatedAt: new Date().toISOString(),
       jurisdiction: active ? {
@@ -1368,6 +1374,17 @@
       ledger: records,
       auditTrail: auditLog.slice(0, 20)
     };
+    const canonicalStr = JSON.stringify(bodyData);
+    const sha256Digest = sec && typeof sec.computeSha256Hex === 'function' ? await sec.computeSha256Hex(canonicalStr) : '';
+    const payload = {
+      ...bodyData,
+      integrity: {
+        algorithm: sha256Digest ? 'SHA-256 (WebCrypto)' : 'DORA-FNV-CHAIN',
+        sha256Digest: sha256Digest || chain.headHash,
+        doraChainHead: chain.headHash,
+        chainValid: chain.valid
+      }
+    };
     const json = JSON.stringify(payload, null, 2);
     if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
       const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
@@ -1380,7 +1397,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
-    pushAudit(`Exported DORA Executive Compliance Dossier JSON (${records.length} ops · #${chain.headHash.slice(0, 8)})`, 'DORA · ISO 20022');
+    pushAudit(`Exported DORA Executive Compliance Dossier JSON (${records.length} ops · #${chain.headHash.slice(0, 8)})`, 'DORA · SHA-256');
     showToast(getJ().toastDossierExported || 'Executive Compliance Dossier JSON exported.');
   };
 
@@ -1464,7 +1481,13 @@
     }
   });
 
-  [chargeClient, chargeTaxId, chargeLei, chargeCity, chargeAmount, chargeCurrency, chargeMethod, chargeJurisdiction].forEach((el) => {
+  chargeJurisdiction?.addEventListener('change', () => {
+    const reg = getEngine()?.getRegime(chargeJurisdiction.value);
+    if (reg && chargeCurrency) chargeCurrency.value = reg.country.currency;
+    updateFeePreview();
+  });
+
+  [chargeClient, chargeTaxId, chargeLei, chargeCity, chargeAmount, chargeCurrency, chargeMethod].forEach((el) => {
     el?.addEventListener('input', updateFeePreview);
     el?.addEventListener('change', updateFeePreview);
   });

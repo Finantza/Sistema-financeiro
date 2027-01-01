@@ -4724,3 +4724,26 @@ html[dir="rtl"] .corridor-card__btn {
     grid-template-columns: 1fr;
   }
 }
+
+.ledger-count-pill {
+  padding: 0.16rem 0.5rem;
+  border: 1px solid rgba(197, 164, 103, 0.35);
+  color: var(--gold-light);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.equities-row--clickable {
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.equities-row--clickable:hover {
+  background-color: rgba(197, 164, 103, 0.08);
+}
+
+.currency-switch__btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
