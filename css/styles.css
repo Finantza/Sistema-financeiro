@@ -3910,3 +3910,420 @@ main,
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   GLOBAL JURISDICTION SELECTOR, 9-LANGUAGE SWITCHER, ACTIVE REGIME & RTL
+   ========================================================================== */
+body {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+}
+
+.country-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.78rem;
+  background: rgba(197, 164, 103, 0.1);
+  border: 1px solid rgba(197, 164, 103, 0.36);
+  color: #F6F4EF;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  white-space: nowrap;
+}
+
+.country-trigger:hover {
+  background: rgba(197, 164, 103, 0.22);
+  border-color: #DFC48E;
+  color: #DFC48E;
+}
+
+.country-trigger__code {
+  color: #DFC48E;
+  font-weight: 700;
+}
+
+.country-trigger__sep {
+  opacity: 0.45;
+}
+
+.lang-select-wrap {
+  position: relative;
+}
+
+.lang-select {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F6F4EF;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  padding: 0.45rem 1.45rem 0.45rem 0.65rem;
+  cursor: pointer;
+  font-family: inherit;
+  background-image: linear-gradient(45deg, transparent 50%, #C5A467 50%), linear-gradient(135deg, #C5A467 50%, transparent 50%);
+  background-position: calc(100% - 11px) 50%, calc(100% - 6px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.lang-select option {
+  background: #09101E;
+  color: #F6F4EF;
+}
+
+.drawer-global-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Active Jurisdiction Bar inside Treasury OS */
+.jurisdiction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 1.15rem;
+  background: linear-gradient(135deg, rgba(197, 164, 103, 0.11), rgba(9, 16, 30, 0.75));
+  border: 1px solid rgba(197, 164, 103, 0.3);
+}
+
+.jurisdiction-bar__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.jurisdiction-bar__tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #DFC48E;
+  border: 1px solid rgba(197, 164, 103, 0.4);
+  padding: 0.25rem 0.55rem;
+}
+
+.jurisdiction-bar__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.jurisdiction-bar__identity strong {
+  color: #FFFFFF;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.jurisdiction-bar__endonym {
+  color: #DFC48E;
+  font-size: 0.86rem;
+}
+
+.jurisdiction-bar__meta {
+  color: #B4BCC9;
+  font-size: 0.78rem;
+}
+
+.jurisdiction-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.fx-pill {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9DD6B2;
+  background: rgba(157, 214, 178, 0.08);
+  border: 1px solid rgba(157, 214, 178, 0.25);
+  padding: 0.28rem 0.55rem;
+}
+
+.lang-suggestion-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  margin-bottom: 1rem;
+  background: rgba(127, 166, 232, 0.08);
+  border: 1px solid rgba(127, 166, 232, 0.3);
+  color: #DCE7F8;
+  font-size: 0.8rem;
+}
+
+.lang-suggestion-bar[hidden],
+.sanction-banner[hidden],
+.sharia-badge[hidden] {
+  display: none !important;
+}
+
+.sanction-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.1rem;
+  background: rgba(217, 99, 99, 0.12);
+  border: 1px solid rgba(217, 99, 99, 0.45);
+  color: #FCD5D5;
+  font-size: 0.82rem;
+}
+
+.sanction-banner--enhanced {
+  background: rgba(197, 164, 103, 0.12);
+  border-color: rgba(197, 164, 103, 0.48);
+  color: #F5E6C4;
+}
+
+.sanction-banner strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Sharia Finance Toggle */
+.sharia-toggle-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.sharia-label {
+  font-size: 0.78rem;
+  color: #E2E6EE;
+}
+
+.sharia-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.65rem;
+  background: rgba(157, 214, 178, 0.14);
+  border: 1px solid rgba(157, 214, 178, 0.4);
+  color: #9DD6B2;
+}
+
+/* Active Regime Profile Panel in Compliance Section */
+.active-regime-panel {
+  background: #09101E;
+  color: #F6F4EF;
+  border: 1px solid rgba(197, 164, 103, 0.38);
+  padding: 1.65rem;
+  margin-bottom: 2rem;
+}
+
+.active-regime-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.active-regime-panel__title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  margin: 0.2rem 0 0;
+}
+
+.active-regime-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.regime-cell {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.8rem 0.9rem;
+}
+
+.regime-cell span {
+  display: block;
+  font-size: 0.67rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #C5A467;
+  margin-bottom: 0.3rem;
+}
+
+.regime-cell strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #F6F4EF;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* Searchable Country / Jurisdiction Modal */
+.country-modal__dialog {
+  max-width: 880px;
+}
+
+.country-modal__sub {
+  margin-top: -0.4rem;
+  margin-bottom: 1rem;
+}
+
+.country-modal__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.country-modal__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.country-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+
+.country-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: start;
+  padding: 0.85rem 0.95rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #F6F4EF;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.country-item:hover,
+.country-item.is-selected {
+  border-color: #C5A467;
+  background: rgba(197, 164, 103, 0.12);
+}
+
+.country-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.country-item__name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #FFFFFF;
+}
+
+.country-item__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.country-item__code {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #DFC48E;
+  padding: 0.12rem 0.38rem;
+  border: 1px solid rgba(197, 164, 103, 0.38);
+}
+
+.country-item__curr {
+  font-size: 0.68rem;
+  color: #9DD6B2;
+  padding: 0.12rem 0.35rem;
+  background: rgba(157, 214, 178, 0.09);
+}
+
+.country-item__endonym {
+  font-size: 0.78rem;
+  color: #DFC48E;
+}
+
+.country-item__meta {
+  font-size: 0.73rem;
+  color: #99A3B5;
+  line-height: 1.35;
+}
+
+.country-item__warn {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #F6A6A6;
+}
+
+/* RTL (Arabic & Right-to-Left Languages) Layout Support */
+[dir="rtl"] body,
+html[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .lang-select {
+  padding: 0.45rem 0.65rem 0.45rem 1.45rem;
+  background-position: 11px 50%, 6px 50%;
+}
+
+html[dir="rtl"] .btn__arrow,
+html[dir="rtl"] .text-action__arrow {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .ledger-table th,
+html[dir="rtl"] .ledger-table td {
+  text-align: right;
+}
+
+html[dir="rtl"] .ledger-table th.is-num,
+html[dir="rtl"] .ledger-table td.is-num {
+  text-align: left;
+}
+
+html[dir="rtl"] .sharia-toggle-wrap {
+  align-items: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .active-regime-panel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .country-list,
+  .active-regime-panel__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sharia-toggle-wrap {
+    align-items: flex-start;
+  }
+}

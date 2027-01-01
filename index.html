@@ -123,13 +123,40 @@
       </nav>
 
       <div class="header__actions">
-        <!-- Swiss-Style Minimalist Language Switcher -->
-        <div class="lang-switcher" role="group" data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
-          <button type="button" class="lang-switcher__btn is-active" data-lang="pt" aria-pressed="true">PT</button>
-          <span class="lang-switcher__sep" aria-hidden="true">/</span>
-          <button type="button" class="lang-switcher__btn" data-lang="en" aria-pressed="false">EN</button>
-          <span class="lang-switcher__sep" aria-hidden="true">/</span>
-          <button type="button" class="lang-switcher__btn" data-lang="es" aria-pressed="false">ES</button>
+        <!-- Global Country / Jurisdiction Selector Trigger -->
+        <button
+          type="button"
+          class="country-trigger"
+          data-open-country-modal
+          aria-label="Selecionar país e regras financeiras"
+          aria-haspopup="dialog"
+        >
+          <span class="country-trigger__code" data-active-country-code>BR</span>
+          <span class="country-trigger__sep" aria-hidden="true">·</span>
+          <span class="country-trigger__curr" data-active-country-curr>BRL</span>
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+        </button>
+
+        <!-- Global 9-Language Selector -->
+        <div class="lang-select-wrap">
+          <select
+            class="lang-select"
+            data-lang-select
+            data-i18n-aria="common.langSelectorLabel"
+            aria-label="Selecionar idioma"
+          >
+            <option value="pt">PT · Português</option>
+            <option value="en">EN · English</option>
+            <option value="es">ES · Español</option>
+            <option value="fr">FR · Français</option>
+            <option value="de">DE · Deutsch</option>
+            <option value="it">IT · Italiano</option>
+            <option value="zh">中文 · 简体</option>
+            <option value="ja">日本語</option>
+            <option value="ar">العربية (RTL)</option>
+          </select>
         </div>
 
         <a href="#contato" class="btn btn--header">
@@ -156,12 +183,23 @@
     <div class="mobile-drawer__backdrop" data-close-drawer></div>
     <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="mobile-drawer__header">
-        <div class="lang-switcher lang-switcher--drawer" role="group" data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
-          <button type="button" class="lang-switcher__btn is-active" data-lang="pt" aria-pressed="true">PT</button>
-          <span class="lang-switcher__sep" aria-hidden="true">/</span>
-          <button type="button" class="lang-switcher__btn" data-lang="en" aria-pressed="false">EN</button>
-          <span class="lang-switcher__sep" aria-hidden="true">/</span>
-          <button type="button" class="lang-switcher__btn" data-lang="es" aria-pressed="false">ES</button>
+        <div class="drawer-global-controls">
+          <button type="button" class="country-trigger" data-open-country-modal>
+            <span class="country-trigger__code" data-active-country-code>BR</span>
+            <span class="country-trigger__sep" aria-hidden="true">·</span>
+            <span class="country-trigger__curr" data-active-country-curr>BRL</span>
+          </button>
+          <select class="lang-select" data-lang-select data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="it">IT</option>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="ar">العربية</option>
+          </select>
         </div>
         <button type="button" class="icon-close" data-close-drawer data-i18n-aria="common.closeMenu" aria-label="Fechar menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
@@ -789,6 +827,36 @@
 
         <!-- Interactive Unified Financial Suite (Valmont Treasury OS) -->
         <div class="treasury-shell reveal" id="treasury-app" aria-label="Valmont Treasury OS">
+          <!-- Active Global Jurisdiction Bar -->
+          <div class="jurisdiction-bar" id="jurisdiction-bar">
+            <div class="jurisdiction-bar__main">
+              <span class="jurisdiction-bar__tag" data-i18n="jurisdiction.activeLabel">Jurisdição Ativa</span>
+              <div class="jurisdiction-bar__identity">
+                <strong id="jbar-country-name">Brasil</strong>
+                <span class="jurisdiction-bar__endonym" id="jbar-endonym">Brasil</span>
+                <span class="jurisdiction-bar__meta" id="jbar-meta">BRL · BACEN / CVM · COAF</span>
+              </div>
+            </div>
+            <div class="jurisdiction-bar__actions">
+              <span class="fx-pill" id="jbar-fx-badge">ISO 4217</span>
+              <button type="button" class="btn btn--outline-light btn--compact" data-open-country-modal>
+                <span data-i18n="jurisdiction.selectorBtnLabel">País / Regras</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Official Language Quick Suggestion Bar (shown when active country has another supported UI language) -->
+          <div class="lang-suggestion-bar" id="lang-suggestion-bar" hidden>
+            <span id="lang-suggestion-text"></span>
+            <button type="button" class="row-btn row-btn--gold" id="btn-accept-suggested-lang" data-i18n="jurisdiction.switchLangBtn">Usar idioma oficial</button>
+          </div>
+
+          <!-- Sanctions / Limited Recognition Alert Banner -->
+          <div class="sanction-banner" id="sanction-alert-banner" role="alert" hidden>
+            <strong id="sanction-banner-title"></strong>
+            <span id="sanction-banner-text"></span>
+          </div>
+
           <!-- Executive Suite Module Tabs -->
           <div class="suite-tabs" role="tablist" aria-label="Valmont Financial Modules">
             <button type="button" class="suite-tab is-active" data-suite-tab="treasury" role="tab" aria-selected="true" aria-controls="panel-treasury">
@@ -815,7 +883,7 @@
             </div>
 
             <div class="treasury-topbar__controls">
-              <div class="currency-switch" role="group" data-i18n-aria="platform.dashboard.currencyLabel" aria-label="Moeda de exibição">
+              <div class="currency-switch" id="currency-switch" role="group" data-i18n-aria="platform.dashboard.currencyLabel" aria-label="Moeda de exibição">
                 <button type="button" class="currency-switch__btn is-active" data-currency="BRL" aria-pressed="true">BRL</button>
                 <button type="button" class="currency-switch__btn" data-currency="USD" aria-pressed="false">USD</button>
                 <button type="button" class="currency-switch__btn" data-currency="EUR" aria-pressed="false">EUR</button>
@@ -939,9 +1007,16 @@
           <div class="suite-panel" id="panel-consignado" role="tabpanel" hidden>
             <div class="treasury-topbar">
               <div class="treasury-topbar__info">
-                <span class="eyebrow eyebrow--gold" data-i18n="modules.consignado.eyebrow">Averbação Digital · INSS · SIAPE · eConsignado CLT · Lombard</span>
+                <span class="eyebrow eyebrow--gold" id="consig-eyebrow-dynamic" data-i18n="modules.consignado.eyebrow">Averbação Digital · INSS · SIAPE · eConsignado CLT · Lombard</span>
                 <h3 class="treasury-topbar__title" data-i18n="modules.consignado.title">Simulador de Margem, Consignação &amp; Portabilidade</h3>
-                <p class="treasury-topbar__sub" data-i18n="modules.consignado.subtitle">Cálculo em tempo real de margem consignável, IOF, CET (Custo Efetivo Total — BACEN) e economia de portabilidade sob a Resolução CMN nº 5.057 / Open Finance.</p>
+                <p class="treasury-topbar__sub" id="consig-subtitle-dynamic" data-i18n="modules.consignado.subtitle">Cálculo em tempo real de margem consignável, IOF, CET (Custo Efetivo Total — BACEN) e economia de portabilidade sob a Resolução CMN nº 5.057 / Open Finance.</p>
+              </div>
+              <div class="sharia-toggle-wrap">
+                <label class="consent-label sharia-label">
+                  <input type="checkbox" id="consig-sharia-toggle" class="consent-checkbox">
+                  <span data-i18n="jurisdiction.shariaToggle">Modo Finanças Islâmicas (Sharia · Murabaha / Zero-Riba)</span>
+                </label>
+                <span class="sharia-badge" id="consig-sharia-badge" hidden data-i18n="jurisdiction.shariaActiveBadge">Sharia Compliant · Margem Murabaha (Zero-Riba)</span>
               </div>
             </div>
 
@@ -1240,6 +1315,11 @@
             <button type="button" class="filter-pill filter-pill--light" data-region-filter="europe" role="tab" aria-selected="false" data-i18n="compliance.filters.europe">Europa &amp; Suíça</button>
             <button type="button" class="filter-pill filter-pill--light" data-region-filter="usa" role="tab" aria-selected="false" data-i18n="compliance.filters.usa">Estados Unidos</button>
           </div>
+        </div>
+
+        <!-- Active Jurisdiction Live Regulatory Profile -->
+        <div class="active-regime-panel reveal" id="active-regime-panel" aria-live="polite">
+          <!-- Populated dynamically from VALMONT_ENGINE.getActiveRegime() -->
         </div>
 
         <div class="compliance-grid reveal" id="compliance-grid">
@@ -1846,14 +1926,58 @@
     </div>
   </aside>
 
+  <!-- Global Country / Jurisdiction Selector Modal (248 Countries & Territories) -->
+  <div class="modal" id="country-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="country-modal-title">
+    <div class="modal__backdrop" data-close-country></div>
+    <div class="modal__dialog modal__dialog--wide country-modal__dialog">
+      <div class="modal__header">
+        <span class="eyebrow eyebrow--gold" data-i18n="jurisdiction.modalEyebrow">Jurisdição Global · 248 Países &amp; Territórios (ISO 3166-1)</span>
+        <button type="button" class="icon-close" data-close-country data-i18n-aria="common.closeModal" aria-label="Fechar janela">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <line x1="4" y1="4" x2="20" y2="20"/>
+            <line x1="20" y1="4" x2="4" y2="20"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body country-modal__body">
+        <h3 class="modal__title" id="country-modal-title" data-i18n="jurisdiction.modalTitle">Selecionar País e Regras Financeiras</h3>
+        <p class="modal__prose country-modal__sub" data-i18n="jurisdiction.modalSub">Todas as regras de pagamentos, moeda, tributos, KYC/AML, crédito, bolsa e privacidade adaptam-se instantaneamente à jurisdição escolhida.</p>
+
+        <div class="country-modal__controls">
+          <input
+            type="search"
+            id="country-search-input"
+            class="form-input"
+            data-i18n-placeholder="jurisdiction.searchPlaceholder"
+            placeholder="Buscar país, endônimo nativo, capital, código ISO ou moeda..."
+            autocomplete="off"
+          >
+          <div class="country-modal__filters" role="tablist">
+            <button type="button" class="filter-pill is-active" data-country-filter="all" role="tab" aria-selected="true" data-i18n="jurisdiction.filterAll">Todas (248)</button>
+            <button type="button" class="filter-pill" data-country-filter="sovereign" role="tab" aria-selected="false" data-i18n="jurisdiction.filterSovereign">Estados Soberanos</button>
+            <button type="button" class="filter-pill" data-country-filter="territory" role="tab" aria-selected="false" data-i18n="jurisdiction.filterTerritory">Centros Financeiros / Territórios</button>
+            <button type="button" class="filter-pill" data-country-filter="restricted" role="tab" aria-selected="false" data-i18n="jurisdiction.filterRestricted">EDD / Sanções / Restritos</button>
+          </div>
+        </div>
+
+        <div class="country-list" id="country-list" role="listbox" aria-label="Countries and Jurisdictions">
+          <!-- Populated dynamically by js/main.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Discreet Executive Toast -->
   <div class="toast" id="treasury-toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Scripts: Dictionaries first, then Controllers -->
+  <!-- Scripts: Global Data & Regulatory Engine -> Dictionaries -> Controllers -->
+  <script src="js/jurisdictions-data.js" defer></script>
+  <script src="js/regimes-engine.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/i18n-platform.js" defer></script>
   <script src="js/i18n-compliance.js" defer></script>
   <script src="js/i18n-modules.js" defer></script>
+  <script src="js/i18n-global.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/finance.js" defer></script>
   <script src="js/markets.js" defer></script>

@@ -1,7 +1,8 @@
 /**
- * VALMONT PRIVATE — Institutional Experience & Multilingual Controller
- * Manages PT/EN/ES localization, cinematic scroll choreography, executive
- * modals (dossiers & articles), category filters, form validation & WhatsApp desk.
+ * VALMONT PRIVATE — Institutional Experience, 9-Language (+RTL) & Global Jurisdiction Controller
+ * Manages PT/EN/ES/FR/DE/IT/ZH/JA/AR localization, searchable 248-country jurisdiction selector,
+ * active regulatory profile rendering, dynamic privacy/legal modals, international phone DDI,
+ * scroll choreography, executive dossiers & WhatsApp concierge.
  */
 
 (() => {
@@ -9,8 +10,15 @@
 
   const WHATSAPP_NUMBER = '5511999998400';
   const STORAGE_KEY = 'valmont_lang';
-  const SUPPORTED_LANGS = ['pt', 'en', 'es'];
   const DICT = window.VALMONT_I18N || {};
+  const LANG_META = window.VALMONT_LANG_META || {
+    pt: { code: 'pt', short: 'PT', native: 'Português', htmlLang: 'pt-BR', dir: 'ltr' },
+    en: { code: 'en', short: 'EN', native: 'English', htmlLang: 'en-US', dir: 'ltr' },
+    es: { code: 'es', short: 'ES', native: 'Español', htmlLang: 'es-ES', dir: 'ltr' }
+  };
+  const SUPPORTED_LANGS = window.VALMONT_SUPPORTED_LANGS || ['pt', 'en', 'es'];
+
+  const getEngine = () => window.VALMONT_ENGINE;
 
   /* ==========================================================================
      DOM REFERENCES
@@ -22,7 +30,29 @@
   const whatsappDirectBtn = document.getElementById('whatsapp-direct-btn');
   const navLinks = document.querySelectorAll('.nav-link[data-section]');
   const sections = document.querySelectorAll('main section[id]');
-  const langButtons = document.querySelectorAll('.lang-switcher__btn[data-lang]');
+  const langSelects = document.querySelectorAll('[data-lang-select]');
+
+  // Country / Jurisdiction UI elements
+  const countryModal = document.getElementById('country-modal');
+  const countrySearchInput = document.getElementById('country-search-input');
+  const countryListEl = document.getElementById('country-list');
+  const countryFilterBtns = document.querySelectorAll('[data-country-filter]');
+  const countryOpenTriggers = document.querySelectorAll('[data-open-country-modal]');
+  const countryCloseTriggers = document.querySelectorAll('[data-close-country]');
+  const activeCountryCodeEls = document.querySelectorAll('[data-active-country-code]');
+  const activeCountryCurrEls = document.querySelectorAll('[data-active-country-curr]');
+
+  const jbarCountryName = document.getElementById('jbar-country-name');
+  const jbarEndonym = document.getElementById('jbar-endonym');
+  const jbarMeta = document.getElementById('jbar-meta');
+  const jbarFxBadge = document.getElementById('jbar-fx-badge');
+  const langSuggestionBar = document.getElementById('lang-suggestion-bar');
+  const langSuggestionText = document.getElementById('lang-suggestion-text');
+  const btnAcceptSuggestedLang = document.getElementById('btn-accept-suggested-lang');
+  const sanctionBanner = document.getElementById('sanction-alert-banner');
+  const sanctionBannerTitle = document.getElementById('sanction-banner-title');
+  const sanctionBannerText = document.getElementById('sanction-banner-text');
+  const activeRegimePanel = document.getElementById('active-regime-panel');
 
   // Dynamic list containers
   const heroCitiesEl = document.getElementById('hero-cities');
@@ -33,14 +63,14 @@
   const mobileDrawer = document.getElementById('mobile-drawer');
   const drawerCloseTriggers = document.querySelectorAll('[data-close-drawer]');
 
-  // Modal
+  // Executive Modal
   const modal = document.getElementById('executive-modal');
   const modalEyebrow = document.getElementById('modal-eyebrow');
   const modalBody = document.getElementById('modal-body');
   const modalCloseTriggers = document.querySelectorAll('[data-close-modal]');
 
   // Insights filter
-  const filterButtons = document.querySelectorAll('.filter-pill');
+  const filterButtons = document.querySelectorAll('.filter-pill[data-filter]');
   const insightCards = document.querySelectorAll('.insight-card');
 
   // Form
@@ -55,18 +85,37 @@
   const currentYearEl = document.getElementById('current-year');
 
   let currentLang = 'pt';
+  let activeCountryFilter = 'all';
+  let pendingSuggestedLang = null;
   let lastFocusedElement = null;
-  let activeModalContext = null; // { type: 'solution' | 'article', key: string }
-  let lastSubmission = null; // preserves confirmation rendering if user switches lang
+  let activeModalContext = null;
+  let lastSubmission = null;
   let countersAnimated = false;
 
+  const escapeHtml = (s) =>
+    String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
   /* ==========================================================================
-     I18N HELPER & ENGINE
+     I18N HELPER & ENGINE (9 LANGUAGES + RTL)
      ========================================================================== */
   const resolveKey = (obj, path) =>
     path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
 
-  const getDict = (lang = currentLang) => DICT[lang] || DICT.pt;
+  const getDict = (lang = currentLang) => DICT[lang] || DICT.en || DICT.pt;
+
+  const getJ = () => {
+    const d = getDict();
+    return d.jurisdiction || (DICT.en && DICT.en.jurisdiction) || (DICT.pt && DICT.pt.jurisdiction) || {};
+  };
+
+  const getCountryDisplayName = (country) => {
+    if (!country) return '';
+    return currentLang === 'pt' ? country.namePt : country.nameEn || country.namePt;
+  };
 
   const detectInitialLang = () => {
     try {
@@ -77,7 +126,7 @@
       const saved = (window.localStorage.getItem(STORAGE_KEY) || '').toLowerCase();
       if (SUPPORTED_LANGS.includes(saved)) return saved;
     } catch (_) {
-      // Ignore storage access errors in restricted contexts
+      // Ignore storage access errors
     }
     return 'pt';
   };
@@ -132,79 +181,63 @@
     if (!SUPPORTED_LANGS.includes(lang) || !DICT[lang]) return;
     currentLang = lang;
     const t = getDict(lang);
+    const meta = LANG_META[lang] || { htmlLang: t.htmlLang || 'en-US', dir: 'ltr' };
 
     const runUpdate = () => {
-      // Document metadata
-      document.documentElement.lang = t.htmlLang;
+      document.documentElement.lang = meta.htmlLang;
+      document.documentElement.dir = meta.dir;
       document.title = t.meta.title;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) metaDesc.setAttribute('content', t.meta.description);
 
-      // Text nodes
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const val = resolveKey(t, el.dataset.i18n);
         if (typeof val === 'string') el.textContent = val;
       });
 
-      // Rich HTML nodes
       document.querySelectorAll('[data-i18n-html]').forEach((el) => {
         const val = resolveKey(t, el.dataset.i18nHtml);
         if (typeof val === 'string') el.innerHTML = val;
       });
 
-      // Placeholders
       document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
         const val = resolveKey(t, el.dataset.i18nPlaceholder);
         if (typeof val === 'string') el.setAttribute('placeholder', val);
       });
 
-      // ARIA labels
       document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
         const val = resolveKey(t, el.dataset.i18nAria);
         if (typeof val === 'string') el.setAttribute('aria-label', val);
       });
 
-      // Hero cities list
       if (heroCitiesEl && Array.isArray(t.hero.cities)) {
         heroCitiesEl.innerHTML = t.hero.cities.map((city) => `<li>${city}</li>`).join('');
       }
 
-      // Footer offices list
       if (footerOfficesEl && Array.isArray(t.footer.offices)) {
         footerOfficesEl.innerHTML = t.footer.offices.map((office) => `<li>${office}</li>`).join('');
       }
 
-      // Update metric values formatting according to locale
       document.querySelectorAll('[data-metric-index]').forEach((el) => {
         const idx = parseInt(el.dataset.metricIndex, 10);
         const metric = t.about.metrics[idx];
-        if (metric) {
-          el.textContent = formatMetric(metric);
-        }
+        if (metric) el.textContent = formatMetric(metric);
       });
 
-      // Update language switcher buttons
-      langButtons.forEach((btn) => {
-        const active = btn.dataset.lang === lang;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
+      langSelects.forEach((sel) => {
+        sel.value = lang;
       });
 
-      // Update WhatsApp links
       updateWhatsappLinks(t);
 
-      // Clear active inline form validation messages so they re-render cleanly if triggered
       ['nome', 'email', 'telefone', 'empresa', 'objetivo'].forEach((id) => {
         const err = document.getElementById(`error-${id}`);
-        if (err && err.textContent) {
-          err.textContent = t.contact.errors[id] || '';
-        }
+        if (err && err.textContent) err.textContent = t.contact.errors[id] || '';
       });
 
-      // Re-render form confirmation state if visible
       renderSuccessState(t);
+      renderActiveJurisdictionUI();
 
-      // Re-render open executive modal if visible
       if (modal?.classList.contains('is-open') && activeModalContext) {
         if (activeModalContext.type === 'solution') {
           renderSolutionModal(activeModalContext.key, false);
@@ -231,20 +264,273 @@
       setTimeout(() => {
         runUpdate();
         body.classList.remove('is-lang-transition');
-      }, 140);
+      }, 120);
     } else {
       runUpdate();
     }
   };
 
-  langButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetLang = btn.dataset.lang;
+  langSelects.forEach((sel) => {
+    sel.addEventListener('change', (e) => {
+      const targetLang = e.target.value;
       if (targetLang && targetLang !== currentLang) {
         applyLanguage(targetLang, { animate: true, persist: true });
       }
     });
   });
+
+  /* ==========================================================================
+     GLOBAL JURISDICTION SELECTOR & ACTIVE REGULATORY PROFILE
+     ========================================================================== */
+  const showToast = (msg) => {
+    const toast = document.getElementById('treasury-toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(window.__valmontToastTimer);
+    window.__valmontToastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3400);
+  };
+
+  const renderActiveJurisdictionUI = () => {
+    const engine = getEngine();
+    if (!engine) return;
+    const regime = engine.getActiveRegime();
+    if (!regime) return;
+    const c = regime.country;
+    const j = getJ();
+    const displayName = getCountryDisplayName(c);
+    const primaryEndonym = (c.endonyms && c.endonyms[0]) || displayName;
+
+    // Header & Mobile trigger pills
+    activeCountryCodeEls.forEach((el) => {
+      el.textContent = c.code;
+    });
+    activeCountryCurrEls.forEach((el) => {
+      el.textContent = c.currency;
+    });
+
+    // Treasury Active Jurisdiction Bar
+    if (jbarCountryName) jbarCountryName.textContent = `${displayName} (${c.code})`;
+    if (jbarEndonym) jbarEndonym.textContent = primaryEndonym !== displayName ? primaryEndonym : '';
+    if (jbarMeta) {
+      jbarMeta.textContent = `${c.currency} · ${regime.centralBank} · ${regime.fiu}`;
+    }
+    if (jbarFxBadge) {
+      const fx = engine.getFxMeta();
+      jbarFxBadge.textContent = fx.source === 'offline-reference' ? (j.fxOffline || 'ISO 4217') : (j.fxLive || 'Live FX');
+    }
+
+    // Official Language Quick Suggestion Bar
+    if (langSuggestionBar && langSuggestionText) {
+      const suggested = (c.uiLangs || []).find((l) => SUPPORTED_LANGS.includes(l) && l !== currentLang);
+      if (suggested && LANG_META[suggested]) {
+        pendingSuggestedLang = suggested;
+        langSuggestionText.textContent = `${j.officialLangHint || 'Official language available:'} ${LANG_META[suggested].native} (${LANG_META[suggested].short})`;
+        langSuggestionBar.hidden = false;
+      } else {
+        pendingSuggestedLang = null;
+        langSuggestionBar.hidden = true;
+      }
+    }
+
+    // Sanctions / Limited Recognition / EDD Alert Banner
+    if (sanctionBanner && sanctionBannerTitle && sanctionBannerText) {
+      const s = regime.sanctions;
+      if (s && s.level !== 'standard') {
+        sanctionBanner.hidden = false;
+        sanctionBanner.classList.toggle('sanction-banner--enhanced', s.level === 'enhanced');
+        sanctionBannerTitle.textContent = `${j.sanctionBannerTitle || 'Compliance Alert'}: ${s.label}`;
+        sanctionBannerText.textContent = s.reason;
+      } else {
+        sanctionBanner.hidden = true;
+      }
+    }
+
+    // Dynamic Phone Input Placeholder based on Country Dial Code
+    if (phoneInput && c.dialCode) {
+      phoneInput.placeholder = c.code === 'BR' ? '(11) 99999-9999' : `${c.dialCode} 000 000 0000`;
+    }
+
+    // Dynamic Privacy Banner & Contact Consent referencing Active Country Privacy Law
+    const privacyBannerTitle = document.querySelector('.privacy-banner__title');
+    if (privacyBannerTitle) {
+      privacyBannerTitle.textContent = `${regime.privacyLaw.name} · ${displayName}`;
+    }
+    const contactConsentSpan = document.querySelector('[data-i18n-html="compliance.contactConsentHtml"]');
+    if (contactConsentSpan) {
+      const baseHtml = resolveKey(getDict(), 'compliance.contactConsentHtml');
+      if (typeof baseHtml === 'string') {
+        contactConsentSpan.innerHTML = baseHtml.replace(/LGPD \/ GDPR/g, escapeHtml(regime.privacyLaw.code));
+      }
+    }
+
+    // Active Jurisdiction Regulatory Profile Card in #compliance
+    if (activeRegimePanel) {
+      const caps = (c.capitals && c.capitals.length ? c.capitals.join(' · ') : '—');
+      const capEndos = c.capitalEndonyms && c.capitalEndonyms.length ? ` (${c.capitalEndonyms.slice(0, 2).join(' / ')})` : '';
+      const langsText = (c.languages && c.languages.length ? c.languages.slice(0, 5).join(', ') : '—') +
+        (c.scripts && c.scripts.length ? ` · ${c.scripts.slice(0, 2).join(', ')}` : '');
+      const amlFmt = engine.formatMoney(regime.aml.thresholdLocal, c.currency, currentLang);
+      const currMeta = engine.getCurrencyMeta(c.currency);
+
+      activeRegimePanel.innerHTML = `
+        <div class="active-regime-panel__head">
+          <div>
+            <span class="eyebrow eyebrow--gold">${escapeHtml(j.profileTitle || 'Active Regulatory Profile')} · Tier ${regime.tier}</span>
+            <h3 class="active-regime-panel__title">${escapeHtml(displayName)} <span style="color:#DFC48E;font-size:0.78em;">${primaryEndonym !== displayName ? `· ${escapeHtml(primaryEndonym)}` : ''}</span></h3>
+          </div>
+          <button type="button" class="btn btn--outline-light btn--compact" data-open-country-modal>${escapeHtml(j.selectorBtnLabel || 'Country / Rules')}</button>
+        </div>
+        <div class="active-regime-panel__grid">
+          <div class="regime-cell"><span>${escapeHtml(j.lblEndonym || 'Endonym')}</span><strong>${escapeHtml((c.endonyms || [displayName]).slice(0, 3).join(' · '))}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblCapital || 'Capital')}</span><strong>${escapeHtml(caps)}${escapeHtml(capEndos)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblLanguages || 'Official Languages')}</span><strong>${escapeHtml(langsText)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblCurrency || 'Currency')}</span><strong>${escapeHtml(c.currency)} (${escapeHtml(currMeta.symbol)} · ${currMeta.decimals} dec · ${escapeHtml(currMeta.name)})</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblCentralBank || 'Central Bank')}</span><strong>${escapeHtml(regime.centralBank)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblRegulator || 'Securities Regulator')}</span><strong>${escapeHtml(regime.securitiesRegulator)} · ${escapeHtml(regime.equities.suitabilityNorm)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblFiu || 'FIU / AML')}</span><strong>${escapeHtml(regime.fiu)} · ${escapeHtml(regime.aml.standard)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblPrivacy || 'Privacy Law')}</span><strong>${escapeHtml(regime.privacyLaw.name)} (${escapeHtml(regime.privacyLaw.consentModel.toUpperCase())})</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblTaxReporting || 'Tax Reporting')}</span><strong>${escapeHtml(regime.taxReporting)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblAmlThreshold || 'AML / EDD Threshold')}</span><strong>${escapeHtml(amlFmt)} · ${escapeHtml(regime.aml.scaProtocol)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblPaymentRails || 'Payment Rails')}</span><strong>${escapeHtml(regime.paymentRails.instant.name)} · ${escapeHtml(regime.paymentRails.bankClearing.name)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblCreditLaw || 'Credit & Usury Cap')}</span><strong>${escapeHtml(regime.credit.effectiveRateLabel)} · Max ${(regime.credit.usuryCapAnnualPct * 100).toFixed(1)}% · DTI ${Math.round(regime.credit.maxDtiRatio * 100)}%</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblExchange || 'Exchange & Clearing')}</span><strong>${escapeHtml(regime.equities.exchange)} · ${escapeHtml(regime.equities.settlementCycle)} · ${escapeHtml(regime.equities.benchmarkName)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblSanctions || 'FATF / Sanctions')}</span><strong style="color:${regime.sanctions.level === 'standard' ? '#9DD6B2' : regime.sanctions.level === 'enhanced' ? '#DFC48E' : '#F6A6A6'}">${escapeHtml(regime.sanctions.label)}</strong></div>
+          <div class="regime-cell"><span>Tax ID (KYC)</span><strong>${escapeHtml(regime.taxId.label)}</strong></div>
+          <div class="regime-cell"><span>DDI / ISO / Bloc</span><strong>${escapeHtml(c.dialCode)} · ${escapeHtml(c.code)} / ${escapeHtml(c.iso3)} · ${escapeHtml(c.bloc)}</strong></div>
+        </div>
+      `;
+    }
+  };
+
+  const renderCountryList = () => {
+    const engine = getEngine();
+    if (!engine || !countryListEl) return;
+    const j = getJ();
+    const activeCode = engine.getActiveCountryCode();
+    const query = countrySearchInput?.value || '';
+    const matches = engine.searchJurisdictions(query, activeCountryFilter);
+
+    if (!matches.length) {
+      countryListEl.innerHTML = `<p class="modal__prose" style="grid-column:1/-1;text-align:center;padding:1.5rem 0;">—</p>`;
+      return;
+    }
+
+    countryListEl.innerHTML = matches
+      .map((item) => {
+        const displayName = getCountryDisplayName(item);
+        const endonym = (item.endonyms && item.endonyms[0]) || '';
+        const cap = (item.capitals && item.capitals[0]) || '—';
+        const langs = (item.languages || []).slice(0, 3).join(', ');
+        const reg = engine.getRegime(item.code);
+        const statusLabel =
+          item.status === 'sovereign'
+            ? j.statusSovereign || 'Sovereign'
+            : item.status === 'territory'
+            ? j.statusTerritory || 'Territory'
+            : j.statusLimited || 'Limited';
+        const selected = item.code === activeCode;
+        const warnHtml =
+          reg && reg.sanctions.level !== 'standard'
+            ? `<span class="country-item__warn">${escapeHtml(reg.sanctions.label)}</span>`
+            : '';
+
+        return `
+          <button type="button" class="country-item ${selected ? 'is-selected' : ''}" data-select-country="${escapeHtml(item.code)}" role="option" aria-selected="${selected}">
+            <div class="country-item__top">
+              <span class="country-item__name">${escapeHtml(displayName)}</span>
+              <span class="country-item__badges">
+                <span class="country-item__code">${escapeHtml(item.code)}</span>
+                <span class="country-item__curr">${escapeHtml(item.currency)}</span>
+              </span>
+            </div>
+            ${endonym && endonym !== displayName ? `<span class="country-item__endonym">${escapeHtml(endonym)}</span>` : ''}
+            <span class="country-item__meta">${escapeHtml(cap)} · ${escapeHtml(langs || '—')} · ${escapeHtml(statusLabel)}</span>
+            ${warnHtml}
+          </button>`;
+      })
+      .join('');
+  };
+
+  const lockBodyIfAnyModal = () => {
+    const anyOpen =
+      countryModal?.classList.contains('is-open') ||
+      modal?.classList.contains('is-open') ||
+      mobileDrawer?.classList.contains('is-open') ||
+      document.getElementById('charge-modal')?.classList.contains('is-open') ||
+      document.getElementById('checkout-modal')?.classList.contains('is-open');
+    body.classList.toggle('is-locked', Boolean(anyOpen));
+  };
+
+  const openCountryModal = () => {
+    if (!countryModal) return;
+    lastFocusedElement = document.activeElement;
+    renderCountryList();
+    countryModal.classList.add('is-open');
+    countryModal.setAttribute('aria-hidden', 'false');
+    lockBodyIfAnyModal();
+    setTimeout(() => countrySearchInput?.focus(), 60);
+  };
+
+  const closeCountryModal = () => {
+    if (!countryModal) return;
+    countryModal.classList.remove('is-open');
+    countryModal.setAttribute('aria-hidden', 'true');
+    lockBodyIfAnyModal();
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-country-modal]')) {
+      e.preventDefault();
+      if (mobileDrawer?.classList.contains('is-open')) closeDrawer();
+      openCountryModal();
+    }
+  });
+
+  countryCloseTriggers.forEach((el) => el.addEventListener('click', closeCountryModal));
+
+  countrySearchInput?.addEventListener('input', renderCountryList);
+
+  countryFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCountryFilter = btn.dataset.countryFilter || 'all';
+      countryFilterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      renderCountryList();
+    });
+  });
+
+  countryListEl?.addEventListener('click', (e) => {
+    const itemBtn = e.target.closest('[data-select-country]');
+    if (!itemBtn) return;
+    const engine = getEngine();
+    if (!engine) return;
+    const code = itemBtn.dataset.selectCountry;
+    const regime = engine.setActiveCountry(code);
+    closeCountryModal();
+    if (regime) {
+      renderActiveJurisdictionUI();
+      const j = getJ();
+      showToast(`${j.toastCountryChanged || 'Rules updated for:'} ${getCountryDisplayName(regime.country)} (${regime.country.currency})`);
+    }
+  });
+
+  btnAcceptSuggestedLang?.addEventListener('click', () => {
+    if (pendingSuggestedLang) {
+      applyLanguage(pendingSuggestedLang, { animate: true, persist: true });
+    }
+  });
+
+  document.addEventListener('valmont:countrychange', renderActiveJurisdictionUI);
+  document.addEventListener('valmont:fxupdated', renderActiveJurisdictionUI);
 
   /* ==========================================================================
      INITIALIZATION & PRELOADER
@@ -253,7 +539,6 @@
     currentYearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Apply initial language before preloader lifts
   applyLanguage(detectInitialLang(), { animate: false, persist: false });
 
   const finishPreloader = () => {
@@ -275,12 +560,8 @@
      ========================================================================== */
   const handleScroll = () => {
     const scrollY = window.scrollY;
-    if (header) {
-      header.classList.toggle('is-scrolled', scrollY > 40);
-    }
-    if (floatingWhatsapp) {
-      floatingWhatsapp.classList.toggle('is-visible', scrollY > 480);
-    }
+    if (header) header.classList.toggle('is-scrolled', scrollY > 40);
+    if (floatingWhatsapp) floatingWhatsapp.classList.toggle('is-visible', scrollY > 480);
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });
@@ -329,15 +610,12 @@
       if (parentGrid) {
         const siblings = Array.from(parentGrid.children);
         const pos = siblings.indexOf(el);
-        if (pos >= 0) {
-          el.style.transitionDelay = `${(pos % 3) * 90}ms`;
-        }
+        if (pos >= 0) el.style.transitionDelay = `${(pos % 3) * 90}ms`;
       }
       revealObserver.observe(el);
     });
   }
 
-  // Locale-aware Animated Counters
   const counters = document.querySelectorAll('[data-metric-index]');
   const animateCounter = (el) => {
     const idx = parseInt(el.dataset.metricIndex, 10);
@@ -350,11 +628,8 @@
       const progress = Math.min((now - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       el.textContent = formatMetric(metric, metric.value * eased);
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        countersAnimated = true;
-      }
+      if (progress < 1) requestAnimationFrame(step);
+      else countersAnimated = true;
     };
     requestAnimationFrame(step);
   };
@@ -382,7 +657,7 @@
     mobileDrawer.classList.add('is-open');
     mobileDrawer.setAttribute('aria-hidden', 'false');
     menuToggle?.setAttribute('aria-expanded', 'true');
-    body.classList.add('is-locked');
+    lockBodyIfAnyModal();
   };
 
   const closeDrawer = () => {
@@ -390,28 +665,24 @@
     mobileDrawer.classList.remove('is-open');
     mobileDrawer.setAttribute('aria-hidden', 'true');
     menuToggle?.setAttribute('aria-expanded', 'false');
-    if (!modal?.classList.contains('is-open')) {
-      body.classList.remove('is-locked');
-    }
+    lockBodyIfAnyModal();
   };
 
   menuToggle?.addEventListener('click', openDrawer);
   drawerCloseTriggers.forEach((btn) => btn.addEventListener('click', closeDrawer));
 
   /* ==========================================================================
-     EXECUTIVE MODAL (SOLUTIONS DOSSIER & INSIGHTS READER)
+     EXECUTIVE MODAL (SOLUTIONS, INSIGHTS & DYNAMIC JURISDICTION LEGAL DOCS)
      ========================================================================== */
   const openModal = (eyebrow, htmlContent, shouldFocus = true) => {
     if (!modal || !modalBody || !modalEyebrow) return;
-    if (shouldFocus) {
-      lastFocusedElement = document.activeElement;
-    }
+    if (shouldFocus) lastFocusedElement = document.activeElement;
     modalEyebrow.textContent = eyebrow;
     modalBody.innerHTML = htmlContent;
     modalBody.scrollTop = 0;
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
-    body.classList.add('is-locked');
+    lockBodyIfAnyModal();
 
     if (shouldFocus) {
       const closeBtn = modal.querySelector('[data-close-modal].icon-close');
@@ -424,9 +695,7 @@
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     activeModalContext = null;
-    if (!mobileDrawer?.classList.contains('is-open')) {
-      body.classList.remove('is-locked');
-    }
+    lockBodyIfAnyModal();
     if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
       lastFocusedElement.focus();
     }
@@ -461,9 +730,7 @@
     if (!article) return;
 
     activeModalContext = { type: 'article', key };
-    const paragraphsHtml = article.paragraphs
-      .map((p) => `<p class="modal__prose">${p}</p>`)
-      .join('');
+    const paragraphsHtml = article.paragraphs.map((p) => `<p class="modal__prose">${p}</p>`).join('');
     const takeawaysHtml = article.takeaways.map((item) => `<li>${item}</li>`).join('');
 
     const html = `
@@ -487,20 +754,30 @@
     const t = getDict();
     const doc = t.compliance && t.compliance.legalDocs && t.compliance.legalDocs[key];
     if (!doc) return;
+    const engine = getEngine();
+    const regime = engine ? engine.getActiveRegime() : null;
 
     activeModalContext = { type: 'legal', key };
+    const countrySummary = regime
+      ? `<p class="modal__prose" style="padding:0.9rem;border:1px solid rgba(197,164,103,0.35);background:rgba(197,164,103,0.07);">
+          <strong>${escapeHtml(getCountryDisplayName(regime.country))} (${escapeHtml(regime.country.code)})</strong> ·
+          ${escapeHtml(regime.centralBank)} · ${escapeHtml(regime.securitiesRegulator)} · ${escapeHtml(regime.fiu)} ·
+          ${escapeHtml(regime.privacyLaw.name)} · ${escapeHtml(regime.taxReporting)}
+        </p>`
+      : '';
     const sectionsHtml = doc.sections.map((s) => `<p class="modal__prose">${s}</p>`).join('');
     const html = `
       <h3 class="modal__title" id="modal-title">${doc.title}</h3>
       <p class="modal__lead">${doc.lead}</p>
+      ${countrySummary}
       ${sectionsHtml}
     `;
-    openModal(doc.eyebrow, html, shouldFocus);
+    const eyebrow = regime ? `${regime.privacyLaw.code} · ${regime.fiu} · ${regime.country.code}` : doc.eyebrow;
+    openModal(eyebrow, html, shouldFocus);
   };
 
   modalCloseTriggers.forEach((el) => el.addEventListener('click', closeModal));
 
-  // Delegated Legal Document modal triggers (footer, contact consent, privacy banner)
   document.addEventListener('click', (event) => {
     const legalTrigger = event.target.closest('[data-open-legal]');
     if (!legalTrigger) return;
@@ -508,7 +785,7 @@
     renderLegalModal(legalTrigger.dataset.openLegal, true);
   });
 
-  // Discreet LGPD / GDPR Privacy Banner Controller
+  // Discreet Adaptive Privacy Banner Controller
   const privacyBanner = document.getElementById('privacy-banner');
   const privacyEssentialBtn = document.getElementById('privacy-essential-btn');
   const privacyAcceptBtn = document.getElementById('privacy-accept-btn');
@@ -520,7 +797,7 @@
     try {
       window.localStorage.setItem(PRIVACY_KEY, choice);
     } catch (_) {
-      // Ignore storage write errors
+      // Ignore
     }
   };
 
@@ -531,7 +808,7 @@
       }, 900);
     }
   } catch (_) {
-    // Ignore storage read errors
+    // Ignore
   }
 
   privacyEssentialBtn?.addEventListener('click', () => hidePrivacyBanner('essential'));
@@ -542,12 +819,12 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (countryModal?.classList.contains('is-open')) closeCountryModal();
       if (modal?.classList.contains('is-open')) closeModal();
       if (mobileDrawer?.classList.contains('is-open')) closeDrawer();
     }
   });
 
-  // Solution Dossier triggers
   document.querySelectorAll('[data-open-solution]').forEach((trigger) => {
     trigger.addEventListener('click', (event) => {
       event.preventDefault();
@@ -555,26 +832,20 @@
     });
   });
 
-  // Editorial Article Reader triggers
   document.querySelectorAll('[data-open-article]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       renderArticleModal(trigger.dataset.openArticle, true);
     });
   });
 
-  // Delegated CTA inside Modal -> pre-fill Contact Form and scroll smoothly
   modalBody?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-schedule-objective]');
     if (!btn) return;
     const objective = btn.dataset.scheduleObjective;
     closeModal();
 
-    if (objectiveSelect && objective) {
-      objectiveSelect.value = objective;
-    }
-
-    const contactSection = document.getElementById('contato');
-    contactSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (objectiveSelect && objective) objectiveSelect.value = objective;
+    document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById('nome')?.focus(), 650);
   });
 
@@ -584,13 +855,11 @@
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const category = button.dataset.filter;
-
       filterButtons.forEach((btn) => {
         const active = btn === button;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-selected', String(active));
       });
-
       insightCards.forEach((card) => {
         const match = category === 'all' || card.dataset.category === category;
         card.classList.toggle('is-hidden', !match);
@@ -599,23 +868,31 @@
   });
 
   /* ==========================================================================
-     PHONE FORMATTING & EXCLUSIVE CONTACT FORM VALIDATION
+     INTERNATIONAL PHONE FORMATTING & EXCLUSIVE CONTACT FORM VALIDATION
      ========================================================================== */
   const formatBrazilianPhone = (raw) => {
     const digits = raw.replace(/\D/g, '').slice(0, 11);
     if (digits.length <= 2) return digits.length ? `(${digits}` : '';
     if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    if (digits.length <= 10) {
-      return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-    }
+    if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
   };
 
   phoneInput?.addEventListener('input', (event) => {
+    const engine = getEngine();
+    const activeCode = engine ? engine.getActiveCountryCode() : 'BR';
     const value = event.target.value;
-    // Apply BR mask in Portuguese mode (unless user enters international '+' format)
-    if (currentLang === 'pt' && !value.trim().startsWith('+')) {
+    if (activeCode === 'BR' && !value.trim().startsWith('+')) {
       event.target.value = formatBrazilianPhone(value);
+    }
+  });
+
+  phoneInput?.addEventListener('focus', () => {
+    const engine = getEngine();
+    if (!engine || !phoneInput) return;
+    const active = engine.getJurisdiction();
+    if (active && active.code !== 'BR' && !phoneInput.value.trim()) {
+      phoneInput.value = `${active.dialCode} `;
     }
   });
 
@@ -638,39 +915,27 @@
     if (nome.length < 3) {
       setFieldError('nome', t.contact.errors.nome);
       valid = false;
-    } else {
-      setFieldError('nome', '');
-    }
+    } else setFieldError('nome', '');
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!emailRegex.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       setFieldError('email', t.contact.errors.email);
       valid = false;
-    } else {
-      setFieldError('email', '');
-    }
+    } else setFieldError('email', '');
 
-    const phoneDigits = telefone.replace(/\D/g, '');
-    if (phoneDigits.length < 8) {
+    if (telefone.replace(/\D/g, '').length < 8) {
       setFieldError('telefone', t.contact.errors.telefone);
       valid = false;
-    } else {
-      setFieldError('telefone', '');
-    }
+    } else setFieldError('telefone', '');
 
     if (empresa.length < 2) {
       setFieldError('empresa', t.contact.errors.empresa);
       valid = false;
-    } else {
-      setFieldError('empresa', '');
-    }
+    } else setFieldError('empresa', '');
 
     if (!objetivo) {
       setFieldError('objetivo', t.contact.errors.objetivo);
       valid = false;
-    } else {
-      setFieldError('objetivo', '');
-    }
+    } else setFieldError('objetivo', '');
 
     const consentCheckbox = document.getElementById('consent-lgpd');
     const consentErr = document.getElementById('error-consent');
@@ -704,13 +969,9 @@
     const empresa = document.getElementById('empresa').value.trim();
     const objetivo = objectiveSelect.value;
     const mensagem = document.getElementById('mensagem').value.trim();
-
-    const protocolCode = `VP-${new Date().getFullYear()}-${String(
-      Math.floor(1000 + Math.random() * 9000)
-    )}`;
+    const protocolCode = `VP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
     lastSubmission = { nome, empresa, objetivo, mensagem, protocolCode };
-
     contactForm.hidden = true;
     if (formSuccess) formSuccess.hidden = false;
     renderSuccessState(t);
