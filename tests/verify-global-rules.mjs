@@ -7,6 +7,7 @@ const ROOT = path.resolve('d:/Nova pasta/GitHub/sistemafinanceiro/Sistema financ
 
 const JS_FILES = [
   'js/jurisdictions-data.js',
+  'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',
   'js/i18n.js',
   'js/i18n-platform.js',
@@ -57,7 +58,7 @@ sandbox.localStorage = {
 sandbox.location = { search: '' };
 
 const ctx = vm.createContext(sandbox);
-for (const rel of JS_FILES.slice(0, 8)) {
+for (const rel of JS_FILES.slice(0, 9)) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   vm.runInContext(src, ctx, { filename: rel });
 }
@@ -82,6 +83,7 @@ for (const item of LIST) {
   const reg = ENG.getRegime(item.code);
   assert.ok(reg, `Failed to resolve regime for ${item.code}`);
   assert.ok(reg.centralBank && reg.fiu && reg.privacyLaw?.name, `Incomplete regime for ${item.code}`);
+  assert.ok(reg.macro && reg.macro.fiscalYear && reg.macro.bankingWeek && reg.macro.depositInsurance && reg.macro.fxRegime && reg.macro.policyRateLabel, `Missing macro metadata for ${item.code}`);
   assert.ok(reg.paymentRails.instant?.name && reg.paymentRails.bankClearing?.name, `Missing payment rails for ${item.code}`);
   assert.ok(reg.credit.facilities.length >= 4, `Missing credit facilities for ${item.code}`);
   assert.ok(reg.credit.usuryCapAnnualPct > 0 && reg.credit.maxDtiRatio > 0, `Invalid credit limits for ${item.code}`);
@@ -146,7 +148,26 @@ assert.equal(kp.sanctions.blockWire, true);
 const xt = ENG.getRegime('XT');
 assert.equal(xt.country.status, 'limited');
 assert.equal(xt.sanctions.blockWire, true);
-console.log('✓ 3. Country-specific rule assertions passed (BR, US, JP, SA/Sharia, GB, CH, IT, KY, KP/Sanctions, XT/Limited).');
+
+// Verify 48 Tier 1 profiles & banking calendar logic
+const tier1Count = LIST.filter((j) => ENG.getRegime(j.code).tier === 1).length;
+assert.ok(tier1Count >= 40, `Expected >=40 Tier 1 profiles, got ${tier1Count}`);
+for (const code of ['NL', 'LU', 'IE', 'SE', 'NO', 'DK', 'PL', 'TR', 'IL', 'TW', 'ID', 'MY', 'TH', 'VN', 'NZ', 'QA', 'PE', 'UY', 'PA', 'BM', 'VG', 'NG', 'EG']) {
+  const r = ENG.getRegime(code);
+  assert.equal(r.tier, 1, `Expected ${code} to be Tier 1`);
+  assert.ok(r.taxId.validate(r.taxId.example), `Invalid Tax ID example for ${code}`);
+}
+for (const code of ['SA', 'IL', 'EG', 'QA']) {
+  const iso = ENG.nextBusinessDateISO(5, code);
+  const d = new Date(`${iso}T12:00:00Z`).getUTCDay();
+  assert.ok(d !== 5 && d !== 6, `${code} Sun-Thu banking date landed on Fri/Sat: ${iso}`);
+}
+for (const code of ['BR', 'US', 'CH', 'AE']) {
+  const iso = ENG.nextBusinessDateISO(5, code);
+  const d = new Date(`${iso}T12:00:00Z`).getUTCDay();
+  assert.ok(d !== 0 && d !== 6, `${code} Mon-Fri banking date landed on Sat/Sun: ${iso}`);
+}
+console.log(`✓ 3. Country-specific rule assertions passed (${tier1Count} Tier 1 profiles, Sun-Thu vs Mon-Fri banking calendars, Sharia, sanctions & territories).`);
 
 // 5. Multilingual / endonym / capital / alias / Intl.DisplayNames search assertions
 assert.ok(ENG.searchJurisdictions('Deutschland', 'all', 'de').some((x) => x.code === 'DE'));

@@ -1832,7 +1832,10 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="charge-taxid" class="form-label" data-i18n="compliance.treasuryExtras.taxIdLabel">CPF / CNPJ / Tax ID (KYC) *</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <label for="charge-taxid" class="form-label" data-i18n="compliance.treasuryExtras.taxIdLabel" style="margin-bottom:0;">CPF / CNPJ / Tax ID (KYC) *</label>
+                <button type="button" id="btn-fill-taxid-example" class="footer-legal-btn" style="font-size:0.68rem;letter-spacing:0.06em;">Ex.</button>
+              </div>
               <input type="text" id="charge-taxid" class="form-input" data-i18n-placeholder="compliance.treasuryExtras.taxIdPlaceholder" placeholder="Ex.: 12.345.678/0001-90 ou EIN/TIN" required>
             </div>
             <div class="form-group">
@@ -1975,6 +1978,7 @@
 
   <!-- Scripts: Global Data & Regulatory Engine -> Dictionaries -> Controllers -->
   <script src="js/jurisdictions-data.js" defer></script>
+  <script src="js/regimes-tier1-extra.js" defer></script>
   <script src="js/regimes-engine.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/i18n-platform.js" defer></script>

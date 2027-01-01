@@ -323,7 +323,8 @@
     if (jbarCountryName) jbarCountryName.textContent = `${displayName} (${c.code})`;
     if (jbarEndonym) jbarEndonym.textContent = primaryEndonym !== displayName ? primaryEndonym : '';
     if (jbarMeta) {
-      jbarMeta.textContent = `${c.currency} · ${regime.centralBank} · ${regime.fiu}`;
+      const m = regime.macro || {};
+      jbarMeta.textContent = `${c.currency} · ${regime.centralBank} · ${m.policyRateLabel || regime.fiu} · ${m.bankingWeek || 'Mon–Fri'}`;
     }
     if (jbarFxBadge) {
       const fx = engine.getFxMeta();
@@ -406,8 +407,12 @@
           <div class="regime-cell"><span>${escapeHtml(j.lblCreditLaw || 'Credit & Usury Cap')}</span><strong>${escapeHtml(regime.credit.effectiveRateLabel)} · Max ${(regime.credit.usuryCapAnnualPct * 100).toFixed(1)}% · DTI ${Math.round(regime.credit.maxDtiRatio * 100)}%</strong></div>
           <div class="regime-cell"><span>${escapeHtml(j.lblExchange || 'Exchange & Clearing')}</span><strong>${escapeHtml(regime.equities.exchange)} · ${escapeHtml(regime.equities.settlementCycle)} · ${escapeHtml(regime.equities.benchmarkName)}</strong></div>
           <div class="regime-cell"><span>${escapeHtml(j.lblSanctions || 'FATF / Sanctions')}</span><strong style="color:${regime.sanctions.level === 'standard' ? '#9DD6B2' : regime.sanctions.level === 'enhanced' ? '#DFC48E' : '#F6A6A6'}">${escapeHtml(regime.sanctions.label)}</strong></div>
-          <div class="regime-cell"><span>Tax ID (KYC)</span><strong>${escapeHtml(regime.taxId.label)}</strong></div>
+          <div class="regime-cell"><span>Tax ID (KYC)</span><strong>${escapeHtml(regime.taxId.label)} (${escapeHtml(regime.taxId.example)})</strong></div>
           <div class="regime-cell"><span>DDI / ISO / Bloc</span><strong>${escapeHtml(c.dialCode)} · ${escapeHtml(c.code)} / ${escapeHtml(c.iso3)} · ${escapeHtml(c.bloc)}</strong></div>
+          <div class="regime-cell"><span>Deposit &amp; Investor Guarantee</span><strong>${escapeHtml((regime.macro && regime.macro.depositInsurance) || '—')}</strong></div>
+          <div class="regime-cell"><span>Policy Rate &amp; FX Regime</span><strong>${escapeHtml((regime.macro && regime.macro.policyRateLabel) || '—')} · ${escapeHtml((regime.macro && regime.macro.fxRegime) || '—')}</strong></div>
+          <div class="regime-cell"><span>Fiscal Year &amp; Banking Week</span><strong>${escapeHtml((regime.macro && regime.macro.fiscalYear) || 'Jan–Dec')} · ${escapeHtml((regime.macro && regime.macro.bankingWeek) || 'Mon–Fri')}</strong></div>
+          <div class="regime-cell"><span>Capital Gains / Dividend WHT</span><strong>CGT ${((regime.equities.capitalGainsTaxPct || 0) * 100).toFixed(1)}% · WHT ${((regime.equities.dividendWhtPct || 0) * 100).toFixed(1)}% · ${escapeHtml(regime.equities.exchangeFeeLabel)}</strong></div>
         </div>
       `;
     }

@@ -160,6 +160,7 @@ const regEl = (tag, id, attrs = {}) => {
   ['select', 'ledger-status-filter', { value: 'all' }], ['select', 'ledger-method-filter', { value: 'all' }],
   ['tbody', 'ledger-tbody'], ['ul', 'audit-log-list'],
   ['div', 'charge-modal'], ['form', 'new-charge-form'], ['input', 'charge-client'], ['input', 'charge-desc'],
+  ['button', 'btn-fill-taxid-example'],
   ['input', 'charge-taxid'], ['select', 'charge-jurisdiction'], ['input', 'charge-amount'],
   ['select', 'charge-currency'], ['select', 'charge-method', { value: 'pix' }], ['input', 'charge-due'],
   ['span', 'charge-form-error'], ['strong', 'preview-gross'], ['strong', 'preview-fee'],
@@ -254,6 +255,7 @@ const ctx = vm.createContext(sandbox);
 
 const ALL_SCRIPTS = [
   'js/jurisdictions-data.js',
+  'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',
   'js/i18n.js',
   'js/i18n-platform.js',
@@ -283,8 +285,9 @@ byId.get('charge-method').value = 'pix';
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('charge-form-error').textContent.length > 0, 'Invalid BR Tax ID must be rejected');
 
-// Fix Tax ID -> succeeds & opens checkout modal
-byId.get('charge-taxid').value = '18.420.915/0001-32';
+// One-click Tax ID helper button fills valid Tax ID -> succeeds & opens checkout modal
+byId.get('btn-fill-taxid-example').dispatchEvent({ type: 'click' });
+assert.equal(byId.get('charge-taxid').value, '18.420.915/0001-32', 'Tax ID helper must fill BR example');
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('checkout-modal').classList.contains('is-open'), 'Checkout modal must open on valid charge');
 assert.ok(byId.get('ledger-tbody').innerHTML.includes('Teste E2E Ltda'), 'New charge must appear in ledger');

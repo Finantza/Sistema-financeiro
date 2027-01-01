@@ -21,6 +21,9 @@
 
   const JURISDICTIONS = window.VALMONT_JURISDICTIONS || [];
   const CURRENCIES = window.VALMONT_CURRENCIES || { USD: ['$', 2, 1, 'US Dollar'] };
+  const EXTRA_TIER1 = window.VALMONT_EXTRA_TIER1 || {};
+  const COUNTRY_META = window.VALMONT_COUNTRY_FINANCE_META || {};
+  const SUN_THU_SET = window.VALMONT_SUN_THU_BANKING || new Set();
 
   const BY_CODE = new Map();
   JURISDICTIONS.forEach((j) => BY_CODE.set(j.code, j));
@@ -1541,11 +1544,61 @@
     };
   };
 
+  const resolveMacroMeta = (j) => {
+    const m = COUNTRY_META[j.code];
+    if (m) {
+      return {
+        fiscalYear: m[0],
+        bankingWeek: m[1],
+        depositInsurance: m[2],
+        fxRegime: m[3],
+        policyRateLabel: m[4]
+      };
+    }
+    const isSunThu = SUN_THU_SET.has(j.code);
+    const isEu = j.bloc === 'EU_EURO' || j.bloc === 'EU_NON_EURO' || j.bloc === 'EEA';
+    const isCfa = j.bloc === 'WAEMU' || j.bloc === 'CEMAC';
+    const isUsdPeg = j.currency === 'USD' || j.bloc === 'ECCU' || j.bloc === 'GCC';
+    return {
+      fiscalYear: j.region === 'OCEANIA' ? 'Jul–Jun' : 'Jan–Dec',
+      bankingWeek: isSunThu ? 'Sun–Thu' : 'Mon–Fri',
+      depositInsurance: isEu
+        ? 'EU DGS · €100,000'
+        : j.status === 'territory'
+        ? `${j.nameEn} Ring-Fenced Custody`
+        : `${j.nameEn} Deposit Protection Scheme`,
+      fxRegime: isCfa
+        ? 'EUR Pegged (CFA Franc Zone)'
+        : isUsdPeg
+        ? 'USD Pegged / Dollarized'
+        : isEu
+        ? 'Free-Floating · Open Capital'
+        : 'Managed / Central Bank Regulated',
+      policyRateLabel: isEu ? 'ECB / National Policy Rate' : `${j.code} Central Bank Policy Rate`
+    };
+  };
+
+  // Compute next valid banking business date respecting Sun-Thu vs Mon-Fri calendar
+  const nextBusinessDateISO = (businessDaysAhead = 5, code) => {
+    const reg = getRegime(code);
+    const isSunThu = reg && reg.macro && reg.macro.bankingWeek === 'Sun–Thu';
+    const dt = new Date();
+    let added = 0;
+    while (added < businessDaysAhead) {
+      dt.setDate(dt.getDate() + 1);
+      const day = dt.getDay(); // 0=Sun, 5=Fri, 6=Sat
+      const isWeekend = isSunThu ? (day === 5 || day === 6) : (day === 0 || day === 6);
+      if (!isWeekend) added++;
+    }
+    return dt.toISOString().slice(0, 10);
+  };
+
   const buildUniversalRegime = (j) => {
-    const t1 = TIER1_PROFILES[j.code];
-    const parentT1 = j.parentCode ? TIER1_PROFILES[j.parentCode] : null;
+    const t1 = TIER1_PROFILES[j.code] || EXTRA_TIER1[j.code];
+    const parentT1 = j.parentCode ? (TIER1_PROFILES[j.parentCode] || EXTRA_TIER1[j.parentCode]) : null;
     const bloc = BLOC_PRESETS[j.bloc] || null;
     const sanctions = resolveSanctions(j);
+    const macro = resolveMacroMeta(j);
     const shariaDefault = SHARIA_COUNTRIES.has(j.code);
     const curr = j.currency;
     const capitalStr = (j.capitals && j.capitals[0]) || j.nameEn;
@@ -1555,6 +1608,7 @@
         code: j.code,
         tier: 1,
         country: j,
+        macro,
         centralBank: t1.centralBank,
         securitiesRegulator: t1.securitiesRegulator,
         fiu: t1.fiu,
@@ -1671,6 +1725,7 @@
       code: j.code,
       tier: parentT1 || bloc ? 2 : 3,
       country: j,
+      macro,
       centralBank,
       securitiesRegulator,
       fiu,
@@ -1866,6 +1921,7 @@
     convertAmount,
     formatMoney,
     formatShortMoney,
+    nextBusinessDateISO,
     getUiLocale,
     syncLiveFxRates,
     getFxMeta: () => ({ source: fxSource, updatedAt: fxUpdatedAt })

@@ -387,9 +387,15 @@
       const rule = getRailRule(key, regime);
       const badgeEl = card.querySelector('.method-card__badge');
       const titleEl = card.querySelector('.method-card__title');
+      const descEl = card.querySelector('.method-card__desc');
       const feeEl = card.querySelector('.method-card__fee');
       if (badgeEl) badgeEl.textContent = rule.badge;
       if (titleEl) titleEl.textContent = rule.name;
+      if (descEl && (key === 'pix' || key === 'boleto')) {
+        const bFmt = regime.paymentRails.bankAccountFormat;
+        const wk = (regime.macro && regime.macro.bankingWeek) || 'Mon–Fri';
+        descEl.textContent = `${rule.settlement} · ${regime.centralBank} · ${bFmt.label} (${wk}).`;
+      }
       if (feeEl) {
         if (rule.feePct > 0) {
           feeEl.textContent = `${(rule.feePct * 100).toFixed(2)}%`;
@@ -410,10 +416,12 @@
       });
     });
 
-    // Update Tax ID label & placeholder in New Charge modal
+    // Update Tax ID label, placeholder & one-click example button in New Charge modal
     const taxIdLabel = document.querySelector('label[for="charge-taxid"]');
     if (taxIdLabel) taxIdLabel.textContent = `${regime.taxId.label} *`;
     if (chargeTaxId) chargeTaxId.placeholder = regime.taxId.placeholder;
+    const taxExBtn = document.getElementById('btn-fill-taxid-example');
+    if (taxExBtn) taxExBtn.textContent = `Ex: ${regime.taxId.example}`;
 
     // Update tax summary label in Charge modal
     const taxLabelEl = document.querySelector('[data-i18n="compliance.treasuryExtras.summaryTax"]');
@@ -737,6 +745,11 @@
 
   const setDefaultDueDate = () => {
     if (!chargeDue) return;
+    const eng = getEngine();
+    if (eng && typeof eng.nextBusinessDateISO === 'function') {
+      chargeDue.value = eng.nextBusinessDateISO(5);
+      return;
+    }
     const dt = new Date();
     dt.setDate(dt.getDate() + 5);
     chargeDue.value = dt.toISOString().slice(0, 10);
@@ -762,11 +775,13 @@
     if (previewSettlement) previewSettlement.textContent = rule.settlement;
     if (previewNet) previewNet.textContent = formatMoney(net, currency);
 
-    // Sync Tax ID hint with selected charge jurisdiction
+    // Sync Tax ID hint & example helper with selected charge jurisdiction
     if (targetRegime) {
       const taxIdLabel = document.querySelector('label[for="charge-taxid"]');
       if (taxIdLabel) taxIdLabel.textContent = `${targetRegime.taxId.label} *`;
       if (chargeTaxId) chargeTaxId.placeholder = targetRegime.taxId.placeholder;
+      const taxExBtn = document.getElementById('btn-fill-taxid-example');
+      if (taxExBtn) taxExBtn.textContent = `Ex: ${targetRegime.taxId.example}`;
     }
   };
 
@@ -1202,6 +1217,16 @@
   chargeCloseTriggers.forEach((el) => el.addEventListener('click', closeChargeModal));
   checkoutCloseTriggers.forEach((el) => el.addEventListener('click', closeCheckoutModal));
 
+  document.getElementById('btn-fill-taxid-example')?.addEventListener('click', () => {
+    const eng = getEngine();
+    const jCode = chargeJurisdiction?.value || (eng ? eng.getActiveCountryCode() : 'BR');
+    const reg = eng ? eng.getRegime(jCode) : getActiveRegime();
+    if (reg && chargeTaxId) {
+      chargeTaxId.value = reg.taxId.example;
+      if (chargeFormError) chargeFormError.textContent = '';
+    }
+  });
+
   [chargeAmount, chargeCurrency, chargeMethod, chargeJurisdiction].forEach((el) => {
     el?.addEventListener('input', updateFeePreview);
     el?.addEventListener('change', updateFeePreview);
@@ -1329,6 +1354,7 @@
     if (regime) {
       displayCurrency = regime.country.currency;
       populateGlobalSelects();
+      setDefaultDueDate();
       pushAudit(
         `Switched active jurisdiction to ${regime.country.nameEn} (${regime.code} · ${regime.country.currency})`,
         `${regime.centralBank} · ${regime.fiu}`

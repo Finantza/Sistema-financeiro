@@ -672,9 +672,9 @@
       orderSub.textContent = `${eq.suitabilityNorm} · ${eq.settlementCycle} · ${eq.exchangeFeeLabel}`;
     }
     const h1 = document.getElementById('eq-hint-1');
-    if (h1) h1.textContent = `${eq.exchange} · Global`;
+    if (h1) h1.textContent = `${eq.exchange} · ${eq.settlementCycle}`;
     const h3 = document.getElementById('eq-hint-3');
-    if (h3) h3.textContent = eq.hasJcp ? 'Dividendos + JCP (BR)' : `WHT ${(eq.dividendWhtPct * 100).toFixed(0)}% · ${eq.settlementCycle}`;
+    if (h3) h3.textContent = eq.hasJcp ? 'Dividendos + JCP (BR) · CGT 15%' : `WHT ${(eq.dividendWhtPct * 100).toFixed(0)}% · CGT ${((eq.capitalGainsTaxPct || 0) * 100).toFixed(1)}%`;
     const h4 = document.getElementById('eq-hint-4');
     if (h4) h4.textContent = `${eq.benchmarkName} · ${eq.riskFreeName}`;
     if (benchmarkLegend) {
