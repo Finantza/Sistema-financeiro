@@ -19,6 +19,10 @@
   const ALLOWED_METHODS = new Set(['pix', 'card', 'boleto', 'swift', 'recurring', 'escrow']);
   const ALLOWED_RECORD_STATUS = new Set(['paid', 'pending', 'processing']);
   const ALLOWED_CONTRACT_STATUS = new Set(['averbado', 'portabilidade', 'quitado']);
+  const ALLOWED_ENTITY_TYPES = new Set(['pf', 'pj', 'trust']);
+  const ALLOWED_RISK_PROFILES = new Set(['conservative', 'moderate', 'qualified', 'institutional']);
+  const ALLOWED_SERVICE_CATEGORIES = new Set(['wealth', 'corporate', 'credit', 'markets', 'compliance', 'escrow']);
+  const ALLOWED_BILLING_CYCLES = new Set(['monthly', 'quarterly', 'one_time', 'success_fee']);
   const ALLOWED_LEGAL_KEYS = new Set(['privacy', 'aml', 'regulatory']);
 
   // Strip ASCII control chars (except \n when explicitly allowed) & Unicode BiDi override chars
@@ -257,6 +261,58 @@
     return out.length ? out : null;
   };
 
+  const sanitizeStoredClients = (arr, maxItems = 200) => {
+    if (!Array.isArray(arr)) return null;
+    const out = [];
+    for (const c of arr.slice(0, maxItems)) {
+      if (!c || typeof c !== 'object') continue;
+      const id = sanitizeText(c.id, 32);
+      const name = sanitizeText(c.name, 140);
+      if (!id || !name) continue;
+      const jur = sanitizeText(c.country || 'BR', 4).toUpperCase();
+      const email = sanitizeText(c.email || '', 120);
+      out.push({
+        id,
+        name,
+        type: ALLOWED_ENTITY_TYPES.has(c.type) ? c.type : 'pj',
+        country: /^[A-Z]{2,4}$/.test(jur) ? jur : 'BR',
+        taxId: sanitizeText(c.taxId || '', 40),
+        lei: sanitizeText(c.lei || '', 20).toUpperCase(),
+        city: sanitizeText(c.city || '', 35),
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : '',
+        phone: sanitizeText(c.phone || '', 32),
+        riskProfile: ALLOWED_RISK_PROFILES.has(c.riskProfile) ? c.riskProfile : 'qualified',
+        createdAt: /^\d{4}-\d{2}-\d{2}$/.test(String(c.createdAt || '')) ? String(c.createdAt) : '2027-01-01'
+      });
+    }
+    return out.length ? out : null;
+  };
+
+  const sanitizeStoredServices = (arr, maxItems = 100) => {
+    if (!Array.isArray(arr)) return null;
+    const out = [];
+    for (const s of arr.slice(0, maxItems)) {
+      if (!s || typeof s !== 'object') continue;
+      const id = sanitizeText(s.id, 32);
+      const name = sanitizeText(s.name, 120);
+      if (!id || !name) continue;
+      const curr = sanitizeText(s.currency || 'USD', 3).toUpperCase();
+      out.push({
+        id,
+        name,
+        category: ALLOWED_SERVICE_CATEGORIES.has(s.category) ? s.category : 'wealth',
+        billingCycle: ALLOWED_BILLING_CYCLES.has(s.billingCycle) ? s.billingCycle : 'monthly',
+        price: clampAmount(s.price, 1, 1e12),
+        currency: /^[A-Z]{3}$/.test(curr) ? curr : 'USD',
+        defaultMethod: ALLOWED_METHODS.has(s.defaultMethod) ? s.defaultMethod : 'pix',
+        desc: sanitizeText(s.desc || '', 220),
+        active: s.active !== false,
+        contractsCount: Math.max(0, Math.min(10000, Math.floor(Number(s.contractsCount) || 0)))
+      });
+    }
+    return out.length ? out : null;
+  };
+
   // Async Web Crypto SHA-256 helper for audit/dossier fingerprinting
   const computeSha256Hex = async (text) => {
     const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
@@ -286,6 +342,8 @@
     sanitizeStoredAudit,
     sanitizeStoredContracts,
     sanitizeStoredHoldings,
+    sanitizeStoredClients,
+    sanitizeStoredServices,
     computeSha256Hex
   });
 

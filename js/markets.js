@@ -202,7 +202,8 @@
   const suitePanels = {
     treasury: document.getElementById('panel-treasury'),
     consignado: document.getElementById('panel-consignado'),
-    equities: document.getElementById('panel-equities')
+    equities: document.getElementById('panel-equities'),
+    registry: document.getElementById('panel-registry')
   };
 
   // Credit / Consignado elements

@@ -172,7 +172,19 @@ const regEl = (tag, id, attrs = {}) => {
   ['strong', 'preview-tax'], ['strong', 'preview-settlement'], ['strong', 'preview-net'],
   ['div', 'checkout-modal'], ['span', 'checkout-eyebrow'], ['div', 'checkout-modal-body'],
   // Tab 02 Credit
-  ['div', 'panel-treasury'], ['div', 'panel-consignado'], ['div', 'panel-equities'],
+  ['div', 'panel-treasury'], ['div', 'panel-consignado'], ['div', 'panel-equities'], ['div', 'panel-registry'],
+  // Tab 04 Clients Registry & Services Catalog
+  ['strong', 'reg-kpi-clients'], ['span', 'reg-kpi-clients-hint'], ['strong', 'reg-kpi-kyc'], ['span', 'reg-kpi-kyc-hint'],
+  ['strong', 'reg-kpi-services'], ['strong', 'reg-kpi-mrr'],
+  ['form', 'client-reg-form'], ['input', 'reg-edit-id'], ['input', 'reg-client-name'], ['select', 'reg-client-type', { value: 'pj' }],
+  ['select', 'reg-client-country', { value: 'BR' }], ['input', 'reg-client-taxid'], ['input', 'reg-client-lei'],
+  ['input', 'reg-client-city'], ['input', 'reg-client-email'], ['input', 'reg-client-phone'], ['select', 'reg-client-risk', { value: 'qualified' }],
+  ['span', 'reg-client-error'], ['button', 'btn-reg-cancel-edit'], ['button', 'btn-reg-fill-taxid'], ['button', 'btn-reg-fill-lei'],
+  ['input', 'reg-client-search'], ['select', 'reg-client-type-filter', { value: 'all' }], ['tbody', 'clients-tbody'],
+  ['form', 'service-reg-form'], ['input', 'srv-name'], ['select', 'srv-category', { value: 'wealth' }],
+  ['select', 'srv-cycle', { value: 'monthly' }], ['input', 'srv-price'], ['select', 'srv-method', { value: 'pix' }],
+  ['input', 'srv-desc'], ['span', 'srv-error'], ['select', 'service-assign-client'],
+  ['select', 'service-category-filter', { value: 'all' }], ['div', 'services-grid'],
   ['span', 'consig-eyebrow-dynamic'], ['p', 'consig-subtitle-dynamic'],
   ['input', 'consig-sharia-toggle'], ['span', 'consig-sharia-badge'],
   ['strong', 'consig-kpi-margin'], ['strong', 'consig-kpi-volume'], ['strong', 'consig-kpi-rate'], ['strong', 'consig-kpi-savings'],
@@ -286,7 +298,8 @@ const ALL_SCRIPTS = [
   'js/i18n-global-intl.js',
   'js/main.js',
   'js/finance.js',
-  'js/markets.js'
+  'js/markets.js',
+  'js/registry.js'
 ];
 
 for (const rel of ALL_SCRIPTS) {
@@ -517,5 +530,57 @@ byId.get('compare-table-wrap').dispatchEvent({ type: 'click', target: actSgBtn }
 assert.equal(ENG.getActiveCountryCode(), 'SG', 'Clicking Activate in compare modal must switch active country to SG');
 assert.equal(byId.get('compare-modal').classList.contains('is-open'), false, 'Compare modal must close after activation');
 console.log('✓ E2E Flow 6 PASSED: DORA hash chain, Executive Dossier, Corridor action, PRICE/SAC amortization, FX Stress/CGT & Compare Matrix.');
+
+/* ==========================================================================
+   FLOW 7: TAB 04 — CLIENT KYC/KYB REGISTRY, SERVICES CATALOG & TREASURY BILLING
+   ========================================================================== */
+ENG.setActiveCountry('JP');
+byId.get('reg-client-name').value = 'Sakura Holdings K.K.';
+byId.get('reg-client-type').value = 'pj';
+byId.get('reg-client-country').value = 'JP';
+byId.get('reg-client-taxid').value = '123'; // Invalid JP Tax ID
+byId.get('client-reg-form').dispatchEvent({ type: 'submit' });
+assert.ok(byId.get('reg-client-error').textContent.length > 0, 'Invalid JP Tax ID must be blocked in client onboarding');
+
+// Fill valid JP Tax ID + vLEI and register client
+byId.get('btn-reg-fill-taxid').dispatchEvent({ type: 'click' });
+byId.get('btn-reg-fill-lei').dispatchEvent({ type: 'click' });
+byId.get('reg-client-email').value = 'ir@sakura-holdings.jp';
+byId.get('client-reg-form').dispatchEvent({ type: 'submit' });
+assert.ok(byId.get('clients-tbody').innerHTML.includes('Sakura Holdings K.K.'), 'New JP client must appear in clients directory');
+assert.ok(byId.get('audit-log-list').innerHTML.includes('Sakura Holdings K.K.'), 'Onboarding must log to DORA audit trail');
+
+// 1-click Bill Client -> pre-fills Tab 01 Charge Modal
+const cliIdMatch = byId.get('clients-tbody').innerHTML.match(/data-bill-client="(CLI-[^"]+)"/);
+assert.ok(cliIdMatch, 'Bill button must exist for onboarded client');
+byId.get('clients-tbody').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-bill-client': cliIdMatch[1] }) });
+assert.ok(byId.get('charge-modal').classList.contains('is-open'), 'Billing a registered client must open Charge modal');
+assert.equal(byId.get('charge-client').value, 'Sakura Holdings K.K.', 'Charge modal must pre-fill client name');
+
+// Register a custom financial service
+byId.get('srv-name').value = 'Tokyo Cross-Border Trust Mandate';
+byId.get('srv-category').value = 'wealth';
+byId.get('srv-cycle').value = 'quarterly';
+byId.get('srv-price').value = '1800000';
+byId.get('srv-method').value = 'swift';
+byId.get('srv-desc').value = 'Quarterly family governance and custody';
+byId.get('service-reg-form').dispatchEvent({ type: 'submit' });
+assert.ok(byId.get('services-grid').innerHTML.includes('Tokyo Cross-Border Trust Mandate'), 'Custom service must appear in catalog');
+
+// Contract custom service -> generates pending receivable in Tab 01 Treasury Ledger
+const srvIdMatch = byId.get('services-grid').innerHTML.match(/data-contract-service="(SRV-[^"]+)"/);
+assert.ok(srvIdMatch, 'Contract button must exist on custom service');
+byId.get('service-assign-client').value = cliIdMatch[1];
+byId.get('services-grid').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-contract-service': srvIdMatch[1] }) });
+assert.ok(
+  byId.get('ledger-tbody').innerHTML.includes('Sakura Holdings K.K.') && byId.get('ledger-tbody').innerHTML.includes('E2E-JP-SRV'),
+  'Contracting service must create a receivable in Tab 01 Treasury'
+);
+
+// Reset Demo restores Tab 04 cleanly
+byId.get('btn-reset-demo').dispatchEvent({ type: 'click' });
+assert.ok(!byId.get('clients-tbody').innerHTML.includes('Sakura Holdings K.K.'), 'Reset Demo must restore default client registry');
+assert.ok(!byId.get('services-grid').innerHTML.includes('Tokyo Cross-Border Trust Mandate'), 'Reset Demo must restore default services catalog');
+console.log('✓ E2E Flow 7 PASSED: Tab 04 KYC/KYB client onboarding, 1-click billing bridge, custom service catalog, contracting to Treasury & reset.');
 
 console.log('\nALL E2E SYSTEM BEHAVIORAL FLOWS PASSED WITH ZERO ERRORS!');

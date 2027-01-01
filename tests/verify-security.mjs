@@ -27,7 +27,8 @@ const JS_FILES = [
   'js/i18n-global-intl.js',
   'js/main.js',
   'js/finance.js',
-  'js/markets.js'
+  'js/markets.js',
+  'js/registry.js'
 ];
 
 /* ==========================================================================
@@ -179,6 +180,25 @@ const badHoldings = SEC.sanitizeStoredHoldings([
 ]);
 assert.equal(badHoldings.length, 1);
 assert.equal(badHoldings[0].ticker, 'MSFT');
+
+const badClients = SEC.sanitizeStoredClients([
+  { id: 'CLI-1', name: 'Bad\u202EClient', type: 'evil', country: '999', email: 'not-an-email', riskProfile: 'admin' },
+  { id: '', name: '' }
+]);
+assert.equal(badClients.length, 1);
+assert.equal(badClients[0].type, 'pj');
+assert.equal(badClients[0].country, 'BR');
+assert.equal(badClients[0].email, '');
+assert.equal(badClients[0].riskProfile, 'qualified');
+
+const badServices = SEC.sanitizeStoredServices([
+  { id: 'SRV-1', name: 'Good Service', category: 'hacked', billingCycle: 'daily', price: -100, currency: '!!!', defaultMethod: 'cash' }
+]);
+assert.equal(badServices.length, 1);
+assert.equal(badServices[0].category, 'wealth');
+assert.equal(badServices[0].billingCycle, 'monthly');
+assert.equal(badServices[0].price, 1);
+assert.equal(badServices[0].defaultMethod, 'pix');
 console.log('✓ S4. Prototype pollution & localStorage schema tampering defenses passed.');
 
 // 2E. FX Oracle Poisoning & Outbound URL Allowlist

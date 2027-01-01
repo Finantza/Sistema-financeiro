@@ -19,7 +19,8 @@ const JS_FILES = [
   'js/i18n-global-intl.js',
   'js/main.js',
   'js/finance.js',
-  'js/markets.js'
+  'js/markets.js',
+  'js/registry.js'
 ];
 
 // 1. Verify syntax of every JS file via vm.Script
@@ -318,7 +319,12 @@ const requiredIds = [
   'net-after-tax-pnl',
   'ledger-tbody',
   'consig-tbody',
-  'equities-tbody'
+  'equities-tbody',
+  'panel-registry',
+  'client-reg-form',
+  'service-reg-form',
+  'clients-tbody',
+  'services-grid'
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes(`id="${id}"`), `index.html missing required id="${id}"`);

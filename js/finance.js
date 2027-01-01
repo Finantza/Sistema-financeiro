@@ -1628,6 +1628,20 @@
     if (d.msg) pushAudit(d.msg, d.norm || 'DORA Audit');
   });
 
+  document.addEventListener('valmont:prefillcharge', (event) => {
+    const d = event.detail || {};
+    openChargeModal(d.method || 'pix');
+    if (chargeClient && d.client) chargeClient.value = d.client;
+    if (chargeDesc && d.desc) chargeDesc.value = d.desc;
+    if (chargeTaxId && d.taxId) chargeTaxId.value = d.taxId;
+    if (chargeJurisdiction && d.jurisdiction) chargeJurisdiction.value = d.jurisdiction;
+    if (chargeCity && d.city) chargeCity.value = d.city;
+    if (chargeLei && d.lei) chargeLei.value = d.lei;
+    if (chargeCurrency && d.currency) chargeCurrency.value = d.currency;
+    if (chargeAmount && d.amount) chargeAmount.value = String(d.amount);
+    updateFeePreview();
+  });
+
   document.addEventListener('valmont:treasurycredit', (event) => {
     const d = event.detail || {};
     if (!d.amount || d.amount <= 0) return;
@@ -1636,21 +1650,28 @@
     const today = new Date().toISOString().slice(0, 10);
     const id = `VLM-${new Date().getFullYear()}-${seq}`;
     const jCode = d.jurisdiction || (getActiveRegime() ? getActiveRegime().code : 'BR');
+    const recStatus = d.status === 'pending' || d.status === 'processing' ? d.status : 'paid';
+    const prefix = recStatus === 'paid' ? 'DIV' : 'SRV';
     records.unshift({
       id,
-      isoId: `E2E-${jCode}-DIV${today.replace(/-/g, '')}-${seq}`,
+      isoId: `E2E-${jCode}-${prefix}${today.replace(/-/g, '')}-${seq}`,
       client: d.client || 'Exchange Clearing · Dividends',
       taxId: d.taxId || 'CLEARING-01',
+      city: d.city || '',
+      lei: d.lei || '',
       jurisdiction: jCode,
       desc: d.desc || 'Dividend Distribution',
       method: d.method || 'pix',
       currency: d.currency || displayCurrency,
       amount: d.amount,
-      dueDate: today,
-      status: 'paid'
+      dueDate: d.dueDate || today,
+      status: recStatus
     });
     saveState();
-    pushAudit(`${id} · ${d.client} · Settled (+${formatMoney(d.amount, d.currency || displayCurrency)})`, d.norm || 'Dividends Clearing');
+    pushAudit(
+      `${id} · ${d.client} · ${recStatus === 'paid' ? 'Settled' : 'Contracted'} (${formatMoney(d.amount, d.currency || displayCurrency)})`,
+      d.norm || 'Dividends Clearing'
+    );
     renderAll();
   });
 

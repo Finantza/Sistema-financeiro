@@ -879,6 +879,10 @@
               <span class="suite-tab__num">03</span>
               <span data-i18n="modules.tabs.equities">Ações &amp; Investimentos</span>
             </button>
+            <button type="button" class="suite-tab" data-suite-tab="registry" role="tab" aria-selected="false" aria-controls="panel-registry">
+              <span class="suite-tab__num">04</span>
+              <span data-i18n="registry.tabLabel">Cadastros &amp; Serviços</span>
+            </button>
           </div>
 
           <!-- TAB 01: TREASURY & RECEIVABLES -->
@@ -1403,6 +1407,243 @@
               <div class="dividends-strip" id="dividends-strip"></div>
             </div>
           </div><!-- /#panel-equities -->
+
+          <!-- TAB 04: CLIENTS REGISTRY (KYC/KYB/vLEI) & FINANCIAL SERVICES CATALOG -->
+          <div class="suite-panel" id="panel-registry" role="tabpanel" hidden>
+            <div class="treasury-topbar">
+              <div class="treasury-topbar__info">
+                <span class="eyebrow eyebrow--gold" data-i18n="registry.eyebrow">KYC / KYB · ISO 17442 vLEI · Catálogo de Mandatos</span>
+                <h3 class="treasury-topbar__title" data-i18n="registry.title">Cadastros de Clientes, Entidades &amp; Serviços Financeiros</h3>
+                <p class="treasury-topbar__sub" data-i18n="registry.subtitle">Cadastre pessoas físicas, empresas e family offices com validação fiscal por país, gerencie serviços financeiros e fature diretamente na Tesouraria.</p>
+              </div>
+            </div>
+
+            <!-- Registry & Services KPIs -->
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-card--highlight">
+                <span class="kpi-card__label" data-i18n="registry.kpiClients">Clientes &amp; Entidades</span>
+                <strong class="kpi-card__value" id="reg-kpi-clients">0</strong>
+                <span class="kpi-card__hint" id="reg-kpi-clients-hint">PJ · PF · Family Office</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="registry.kpiKyc">Conformidade KYC / vLEI</span>
+                <strong class="kpi-card__value kpi-card__value--positive" id="reg-kpi-kyc">100%</strong>
+                <span class="kpi-card__hint" id="reg-kpi-kyc-hint">Tax ID · ISO 17442</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="registry.kpiServices">Serviços Ativos</span>
+                <strong class="kpi-card__value kpi-card__value--gold" id="reg-kpi-services">0/0</strong>
+                <span class="kpi-card__hint" data-i18n="registry.kpiServicesHint">Catálogo multimoeda ISO 4217</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-card__label" data-i18n="registry.kpiMrr">Receita Mensal Recorrente (MRR)</span>
+                <strong class="kpi-card__value kpi-card__value--positive" id="reg-kpi-mrr">R$ 0,00</strong>
+                <span class="kpi-card__hint" data-i18n="registry.kpiMrrHint">Convertida na moeda ativa</span>
+              </div>
+            </div>
+
+            <!-- Split Forms: Client Onboarding (KYC/KYB) + New Financial Service -->
+            <div class="module-split registry-forms-split">
+              <!-- Client Onboarding Form -->
+              <form id="client-reg-form" class="module-card" novalidate>
+                <input type="hidden" id="reg-edit-id" value="">
+                <h4 class="module-card__title" data-i18n="registry.clientFormTitle">Novo Cadastro de Cliente / Entidade (KYC / KYB)</h4>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="reg-client-name" class="form-label" data-i18n="registry.lblClientName">Nome Completo / Razão Social *</label>
+                    <input type="text" id="reg-client-name" class="form-input" maxlength="140" data-i18n-placeholder="registry.phClientName" placeholder="Ex.: Grupo Atlântico Holding S.A." required>
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-client-type" class="form-label" data-i18n="registry.lblClientType">Tipo de Entidade *</label>
+                    <div class="select-wrapper">
+                      <select id="reg-client-type" class="form-input form-select">
+                        <option value="pj" data-i18n="registry.types.pj">Pessoa Jurídica (PJ / Empresa)</option>
+                        <option value="pf" data-i18n="registry.types.pf">Pessoa Física (PF / HNWI)</option>
+                        <option value="trust" data-i18n="registry.types.trust">Family Office / Trust / Holding</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="reg-client-country" class="form-label" data-i18n="registry.lblClientCountry">País / Residência Fiscal *</label>
+                    <div class="select-wrapper">
+                      <select id="reg-client-country" class="form-input form-select"></select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                      <label for="reg-client-taxid" class="form-label" style="margin-bottom:0;" data-i18n="registry.lblClientTaxId">Documento Fiscal (Tax ID) *</label>
+                      <button type="button" id="btn-reg-fill-taxid" class="footer-legal-btn" style="font-size:0.68rem;">Ex.</button>
+                    </div>
+                    <input type="text" id="reg-client-taxid" class="form-input" maxlength="40" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                      <label for="reg-client-lei" class="form-label" style="margin-bottom:0;" data-i18n="jurisdiction.leiLabel">LEI / vLEI (ISO 17442 · Opcional)</label>
+                      <button type="button" id="btn-reg-fill-lei" class="footer-legal-btn" style="font-size:0.68rem;">vLEI Ex.</button>
+                    </div>
+                    <input type="text" id="reg-client-lei" class="form-input" maxlength="20" placeholder="20-char ISO 17442 LEI">
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-client-city" class="form-label" data-i18n="registry.lblClientCity">Cidade</label>
+                    <input type="text" id="reg-client-city" class="form-input" maxlength="35" placeholder="São Paulo / Zurich">
+                  </div>
+                </div>
+
+                <div class="form-row form-row--three">
+                  <div class="form-group">
+                    <label for="reg-client-email" class="form-label" data-i18n="registry.lblClientEmail">E-mail</label>
+                    <input type="email" id="reg-client-email" class="form-input" maxlength="120" placeholder="contato@empresa.com">
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-client-phone" class="form-label" data-i18n="registry.lblClientPhone">Telefone</label>
+                    <input type="tel" id="reg-client-phone" class="form-input" maxlength="32" placeholder="+55 11 99999-9999">
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-client-risk" class="form-label" data-i18n="registry.lblClientRisk">Perfil Suitability</label>
+                    <div class="select-wrapper">
+                      <select id="reg-client-risk" class="form-input form-select">
+                        <option value="conservative" data-i18n="registry.risks.conservative">Conservador</option>
+                        <option value="moderate" data-i18n="registry.risks.moderate">Moderado</option>
+                        <option value="qualified" selected data-i18n="registry.risks.qualified">Qualificado</option>
+                        <option value="institutional" data-i18n="registry.risks.institutional">Institucional</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <span class="form-error" id="reg-client-error" role="alert"></span>
+
+                <div class="module-actions">
+                  <button type="submit" class="btn btn--primary btn--compact" data-i18n="registry.btnSaveClient">Salvar Cadastro KYC</button>
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-reg-cancel-edit" hidden data-i18n="registry.btnCancelEdit">Cancelar Edição</button>
+                </div>
+              </form>
+
+              <!-- New Financial Service Registration Form -->
+              <form id="service-reg-form" class="module-card" novalidate>
+                <h4 class="module-card__title" data-i18n="registry.serviceFormTitle">Cadastrar Novo Serviço Financeiro</h4>
+
+                <div class="form-group">
+                  <label for="srv-name" class="form-label" data-i18n="registry.lblSrvName">Nome do Serviço / Mandato *</label>
+                  <input type="text" id="srv-name" class="form-input" maxlength="120" data-i18n-placeholder="registry.phSrvName" placeholder="Ex.: Consultoria Tributária Internacional" required>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="srv-category" class="form-label" data-i18n="registry.lblSrvCategory">Categoria *</label>
+                    <div class="select-wrapper">
+                      <select id="srv-category" class="form-input form-select">
+                        <option value="wealth" data-i18n="registry.categories.wealth">Gestão Patrimonial &amp; MFO</option>
+                        <option value="corporate" data-i18n="registry.categories.corporate">Tesouraria Corporativa</option>
+                        <option value="credit" data-i18n="registry.categories.credit">Crédito &amp; Sharia</option>
+                        <option value="markets" data-i18n="registry.categories.markets">Ações &amp; Custódia</option>
+                        <option value="compliance" data-i18n="registry.categories.compliance">Tributário &amp; CARF</option>
+                        <option value="escrow" data-i18n="registry.categories.escrow">M&amp;A &amp; Escrow</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="srv-cycle" class="form-label" data-i18n="registry.lblSrvCycle">Ciclo de Cobrança *</label>
+                    <div class="select-wrapper">
+                      <select id="srv-cycle" class="form-input form-select">
+                        <option value="monthly" data-i18n="registry.cycles.monthly">Mensal</option>
+                        <option value="quarterly" data-i18n="registry.cycles.quarterly">Trimestral</option>
+                        <option value="one_time" data-i18n="registry.cycles.one_time">Pontual / Projeto</option>
+                        <option value="success_fee" data-i18n="registry.cycles.success_fee">Success Fee</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="srv-price" class="form-label" data-i18n="registry.lblSrvPrice">Honorário Base (BRL) *</label>
+                    <input type="number" id="srv-price" class="form-input" min="1" max="1000000000000" step="any" placeholder="15000" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="srv-method" class="form-label" data-i18n="registry.lblSrvMethod">Trilho de Pagamento Padrão</label>
+                    <div class="select-wrapper">
+                      <select id="srv-method" class="form-input form-select">
+                        <option value="pix" data-i18n="platform.methods.pix.name">PIX Institucional</option>
+                        <option value="recurring" data-i18n="platform.methods.recurring.name">Recorrência &amp; Débito</option>
+                        <option value="swift" data-i18n="platform.methods.swift.name">Wire / SWIFT Internacional</option>
+                        <option value="boleto" data-i18n="platform.methods.boleto.name">Boleto Registrado</option>
+                        <option value="card" data-i18n="platform.methods.card.name">Cartão Corporate &amp; Link</option>
+                        <option value="escrow" data-i18n="platform.methods.escrow.name">Conta Escrow &amp; M&amp;A</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="srv-desc" class="form-label" data-i18n="registry.lblSrvDesc">Escopo / Entregáveis</label>
+                  <input type="text" id="srv-desc" class="form-input" maxlength="220" data-i18n-placeholder="registry.phSrvDesc" placeholder="Resumo das entregas e SLA do serviço">
+                </div>
+
+                <span class="form-error" id="srv-error" role="alert"></span>
+
+                <button type="submit" class="btn btn--primary btn--compact" data-i18n="registry.btnAddService">Adicionar Serviço ao Catálogo</button>
+              </form>
+            </div>
+
+            <!-- Registered Clients Directory Table -->
+            <div class="ledger-panel">
+              <div class="ledger-toolbar">
+                <h4 class="ledger-toolbar__title" data-i18n="registry.clientsListTitle">Base de Clientes &amp; Entidades Cadastradas</h4>
+                <div class="ledger-filters">
+                  <input type="search" id="reg-client-search" class="ledger-input" data-i18n-placeholder="registry.searchClientsPh" placeholder="Buscar por nome, Tax ID, país ou e-mail...">
+                  <select id="reg-client-type-filter" class="ledger-select" aria-label="Entity type filter">
+                    <option value="all" data-i18n="registry.filterAllTypes">Todos os tipos</option>
+                    <option value="pj" data-i18n="registry.types.pj">Pessoa Jurídica (PJ / Empresa)</option>
+                    <option value="pf" data-i18n="registry.types.pf">Pessoa Física (PF / HNWI)</option>
+                    <option value="trust" data-i18n="registry.types.trust">Family Office / Trust / Holding</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ledger-table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="registry.colClient">Cliente / Contato</th>
+                      <th scope="col" data-i18n="registry.colType">Tipo / Perfil</th>
+                      <th scope="col" data-i18n="registry.colCountry">Jurisdição</th>
+                      <th scope="col" data-i18n="registry.colTaxLei">Tax ID / vLEI</th>
+                      <th scope="col" data-i18n="registry.colKyc">Status KYC / AML</th>
+                      <th scope="col" class="is-actions" data-i18n="registry.colActions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clients-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Financial Services Catalog Grid with 1-Click Client Assignment & Billing -->
+            <div class="ledger-panel services-catalog-panel">
+              <div class="ledger-toolbar">
+                <h4 class="ledger-toolbar__title" data-i18n="registry.servicesCatalogTitle">Catálogo de Serviços Financeiros &amp; Contratação Direta</h4>
+                <div class="ledger-filters">
+                  <select id="service-assign-client" class="ledger-select" aria-label="Client for service contracting"></select>
+                  <select id="service-category-filter" class="ledger-select" aria-label="Service category filter">
+                    <option value="all" data-i18n="registry.filterAllCategories">Todas as categorias</option>
+                    <option value="wealth" data-i18n="registry.categories.wealth">Gestão Patrimonial &amp; MFO</option>
+                    <option value="corporate" data-i18n="registry.categories.corporate">Tesouraria Corporativa</option>
+                    <option value="credit" data-i18n="registry.categories.credit">Crédito &amp; Sharia</option>
+                    <option value="markets" data-i18n="registry.categories.markets">Ações &amp; Custódia</option>
+                    <option value="compliance" data-i18n="registry.categories.compliance">Tributário &amp; CARF</option>
+                    <option value="escrow" data-i18n="registry.categories.escrow">M&amp;A &amp; Escrow</option>
+                  </select>
+                </div>
+              </div>
+              <div class="services-catalog-grid" id="services-grid"></div>
+            </div>
+          </div><!-- /#panel-registry -->
         </div>
       </div>
     </section>
@@ -2158,5 +2399,6 @@
   <script src="js/main.js" defer></script>
   <script src="js/finance.js" defer></script>
   <script src="js/markets.js" defer></script>
+  <script src="js/registry.js" defer></script>
 </body>
 </html>
