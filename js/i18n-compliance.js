@@ -21,17 +21,17 @@
       cards: [
         {
           region: 'global',
-          code: 'FATF / GAFI · COAF · BSA',
-          title: 'Prevenção à Lavagem de Dinheiro (PLD/AML & KYC)',
-          laws: '40 Recomendações FATF · Lei nº 9.613/1998 (Brasil) · USA PATRIOT / OFAC',
-          desc: 'Identificação rigorosa do beneficiário final (KYC/UBO), triagem contra listas restritivas internacionais, monitoramento de atipicidades e diligência reforçada (EDD) para operações de alto valor.'
+          code: 'FATF · AMLA / AMLR 2027 · COAF',
+          title: 'Prevenção à Lavagem de Dinheiro (PLD/AML, vLEI & Travel Rule)',
+          laws: '40 Recomendações FATF · EU AMLA/AMLR (Jul 2027) · Lei nº 9.613/98 · OFAC',
+          desc: 'Identificação do beneficiário final (UBO), validação ISO 17442 LEI/vLEI, Travel Rule para ativos digitais e diligência reforçada (EDD).'
         },
         {
           region: 'brazil',
-          code: 'BACEN · ISO 20022 · PSD2',
-          title: 'Arranjos de Pagamento, PIX & Marco do Câmbio',
-          laws: 'Lei nº 12.865/2013 · Res. BCB nº 1/2020 (PIX) · Lei nº 14.286/2021 · PSD2 SCA',
-          desc: 'Conformidade integral para liquidação instantânea PIX, boletos registrados, câmbio cross-border estruturado em ISO 20022 e Autenticação Forte do Cliente (SCA) em transações eletrônicas.'
+          code: 'ISO 20022 CBPR+ · PSD3/PSR · VoP · BIS Nexus',
+          title: 'Arranjos de Pagamento, VoP Anti-Fraude & Interligação Global',
+          laws: 'ISO 20022 (pain.001 / pacs.008 / camt.053) · EU PSD3/PSR VoP · BIS Nexus & Agorá',
+          desc: 'Verificação de Titularidade (VoP/CoP) anti-fraude APP/BEC, endereços estruturados ISO 20022, liquidação instantânea local e roteamento atômico PvP.'
         },
         {
           region: 'europe',
@@ -49,10 +49,10 @@
         },
         {
           region: 'usa',
-          code: 'FATCA · CRS / OCDE',
-          title: 'Transparência Fiscal Internacional',
-          laws: 'FATCA (IRS / EUA) · Common Reporting Standard (OCDE) · e-Financeira',
-          desc: 'Classificação de residência fiscal (TIN/CPF/CNPJ) na emissão de recebíveis internacionais, aderência à troca automática de informações fiscais e relatórios auditáveis.'
+          code: 'FATCA · OECD CRS 2.0 · CARF · DAC8 · MiCA',
+          title: 'Transparência Fiscal Global & Ativos Digitais (2026–2027)',
+          laws: 'OECD CARF & CRS 2.0 (2026) · EU DAC8 · MiCA (EMT/ART) · FATCA / Form 1099-DA',
+          desc: 'Captura de residência fiscal, LEI e reporte por transação para ativos financeiros, e-money, CBDCs, depósitos tokenizados e stablecoins reguladas.'
         },
         {
           region: 'europe',
@@ -150,17 +150,17 @@
       cards: [
         {
           region: 'global',
-          code: 'FATF · COAF · BSA / OFAC',
-          title: 'Anti-Money Laundering & KYC (AML/CFT)',
-          laws: 'FATF 40 Recommendations · Brazil Law 9.613/1998 · USA PATRIOT Act · OFAC',
-          desc: 'Strict ultimate beneficial owner (KYC/UBO) verification, global sanctions screening, transaction anomaly monitoring, and Enhanced Due Diligence (EDD) for high-value flows.'
+          code: 'FATF · AMLA / AMLR 2027 · OFAC',
+          title: 'Anti-Money Laundering, vLEI & Travel Rule',
+          laws: 'FATF 40 Recs · EU AMLA/AMLR (Jul 2027) · BSA / FinCEN · OFAC',
+          desc: 'UBO verification, ISO 17442 LEI/vLEI digital corporate identity, crypto Travel Rule, and Enhanced Due Diligence (EDD).'
         },
         {
           region: 'brazil',
-          code: 'BACEN · ISO 20022 · PSD2',
-          title: 'Payment Rails, Instant PIX & FX Framework',
-          laws: 'Brazil Law 12.865/2013 · BCB Res. 1/2020 (PIX) · FX Law 14.286/2021 · PSD2 SCA',
-          desc: 'Full alignment with regulated instant payments, registered clearing, ISO 20022 cross-border structured messaging, and Strong Customer Authentication (SCA) for electronic settlements.'
+          code: 'ISO 20022 CBPR+ · PSD3/PSR · VoP · BIS Nexus',
+          title: 'Payment Rails, Verification of Payee & Global Interlinking',
+          laws: 'ISO 20022 (pain.001 / pacs.008 / camt.053) · EU PSD3/PSR VoP · BIS Nexus & Agorá',
+          desc: 'Pre-settlement Verification of Payee (VoP/CoP) anti-APP fraud controls, structured ISO 20022 addresses, and tokenized atomic PvP cross-border routing.'
         },
         {
           region: 'europe',
@@ -178,10 +178,10 @@
         },
         {
           region: 'usa',
-          code: 'FATCA · OECD CRS',
-          title: 'Cross-Border Tax Transparency',
-          laws: 'U.S. FATCA (IRS) · OECD Common Reporting Standard · Automatic Exchange (AEOI)',
-          desc: 'Tax-residency and Tax ID (TIN/CPF/CNPJ) capture at receivable issuance, cross-border reporting readiness, and auditable tax-withholding estimates.'
+          code: 'FATCA · OECD CRS 2.0 · CARF · DAC8 · MiCA',
+          title: 'Global Tax Transparency & Regulated Digital Assets (2026–2027)',
+          laws: 'OECD CARF & CRS 2.0 (2026) · EU DAC8 · MiCA (EMT/ART) · IRS 1099-DA',
+          desc: 'Tax ID & LEI capture with transaction-level reporting readiness for securities, e-money, CBDCs, tokenized deposits, and regulated stablecoins.'
         },
         {
           region: 'europe',

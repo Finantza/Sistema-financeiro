@@ -9,6 +9,7 @@ const JS_FILES = [
   'js/jurisdictions-data.js',
   'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',
+  'js/intl-standards.js',
   'js/i18n.js',
   'js/i18n-platform.js',
   'js/i18n-compliance.js',
@@ -58,7 +59,7 @@ sandbox.localStorage = {
 sandbox.location = { search: '' };
 
 const ctx = vm.createContext(sandbox);
-for (const rel of JS_FILES.slice(0, 9)) {
+for (const rel of JS_FILES.slice(0, 10)) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   vm.runInContext(src, ctx, { filename: rel });
 }
@@ -168,6 +169,35 @@ for (const code of ['BR', 'US', 'CH', 'AE']) {
   assert.ok(d !== 0 && d !== 6, `${code} Mon-Fri banking date landed on Sat/Sun: ${iso}`);
 }
 console.log(`✓ 3. Country-specific rule assertions passed (${tier1Count} Tier 1 profiles, Sun-Thu vs Mon-Fri banking calendars, Sharia, sanctions & territories).`);
+
+// 3B. Next-Gen International Standards (ISO 17442 LEI, VoP, ISO 20022 XML, BIS Nexus/Agorá, CARF, T+1)
+const STD = sandbox.VALMONT_STANDARDS;
+assert.ok(STD, 'VALMONT_STANDARDS must be loaded');
+const sampleBrLei = STD.getSampleLeiForCountry('BR');
+assert.equal(STD.validateLei(sampleBrLei), true, `Generated LEI must pass MOD 97-10: ${sampleBrLei}`);
+assert.equal(STD.validateLei('5493001KJTIIGC8Y1R12'), true, 'Real GLEIF LEI must pass MOD 97-10');
+assert.equal(STD.validateLei('5493001KJTIIGC8Y1R99'), false, 'Tampered LEI check digits must fail MOD 97-10');
+
+assert.equal(STD.verifyPayee('Holding Alvorada SA', '18.420.915/0001-32', 'BR', sampleBrLei).status, 'MATCH');
+assert.equal(STD.verifyPayee('Alvorada', '18.420.915/0001-32', 'BR').status, 'CLOSE_MATCH');
+assert.equal(STD.verifyPayee('Holding Alvorada', '123', 'BR').status, 'NO_MATCH');
+
+const nexus = STD.evaluateCorridor('SG', 'IN', 50000);
+assert.equal(nexus.recommended.id, 'BIS_NEXUS', 'SG -> IN must route via BIS Project Nexus');
+const agora = STD.evaluateCorridor('US', 'CH', 100000);
+assert.equal(agora.recommended.id, 'BIS_AGORA', 'US -> CH must route via BIS Project Agorá Atomic PvP');
+const blocked = STD.evaluateCorridor('US', 'KP', 50000);
+assert.equal(blocked.blocked, true, 'US -> KP must be blocked by OFAC sanctions');
+
+const painXml = STD.generatePain001Xml({ id: 'VLM-2027-9001', isoId: 'E2E-BR-9001', client: 'Test Corp', taxId: '18.420.915/0001-32', city: 'São Paulo', lei: sampleBrLei, jurisdiction: 'BR', desc: 'Advisory', currency: 'BRL', amount: 10000, dueDate: '2027-01-15' });
+assert.ok(painXml.includes('pain.001.001.09') && painXml.includes(`<LEI>${sampleBrLei}</LEI>`) && painXml.includes('<TwnNm>São Paulo</TwnNm>'), 'pain.001 XML invalid');
+const camtXml = STD.generateCamt053Xml([{ id: 'VLM-2027-9001', isoId: 'E2E-BR-9001', client: 'Test Corp', taxId: '18.420.915/0001-32', city: 'São Paulo', lei: sampleBrLei, jurisdiction: 'BR', desc: 'Advisory', currency: 'BRL', amount: 10000, dueDate: '2027-01-15', status: 'paid' }], 'BRL');
+assert.ok(camtXml.includes('camt.053.001.08') && camtXml.includes('<Cd>BOOK</Cd>'), 'camt.053 XML invalid');
+
+assert.equal(STD.getSettlementTransition('GB').cycle, 'T+2 → T+1 (Oct 2027)');
+assert.equal(STD.getSettlementTransition('US').cycle, 'T+1');
+assert.match(STD.getCarfStatus('DE').code, /CARF \+ CRS 2\.0 Active/);
+console.log('✓ 3B. Next-Gen International Standards passed (LEI MOD 97-10, VoP, pain.001/camt.053 XML, BIS Nexus & Agorá, CARF/CRS 2.0, T+1 Oct 2027).');
 
 // 5. Multilingual / endonym / capital / alias / Intl.DisplayNames search assertions
 assert.ok(ENG.searchJurisdictions('Deutschland', 'all', 'de').some((x) => x.code === 'DE'));

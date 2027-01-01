@@ -123,6 +123,12 @@
       const sym = s.ticker || k;
       allStocksCatalog[sym] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy };
     });
+    const std = window.VALMONT_STANDARDS;
+    if (std && Array.isArray(std.DIGITAL_REGULATED_ASSETS)) {
+      std.DIGITAL_REGULATED_ASSETS.forEach((s) => {
+        allStocksCatalog[s.ticker] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy, carf: true };
+      });
+    }
     const eng = getEngine();
     if (eng) {
       eng.getAllJurisdictions().forEach((j) => {
@@ -642,6 +648,15 @@
         map[sym] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy, local: false };
       }
     });
+    // Regulated Tokenized Assets & MiCA EMT Stablecoins (CARF / CRS 2.0 Tracked)
+    const std = window.VALMONT_STANDARDS;
+    if (std && Array.isArray(std.DIGITAL_REGULATED_ASSETS)) {
+      std.DIGITAL_REGULATED_ASSETS.forEach((s) => {
+        if (!map[s.ticker]) {
+          map[s.ticker] = { name: s.name, market: s.market, currency: s.currency, price: s.price, dy: s.dy, local: false, carf: true };
+        }
+      });
+    }
     activeMarketUniverse = map;
   };
 
@@ -677,6 +692,21 @@
     if (h3) h3.textContent = eq.hasJcp ? 'Dividendos + JCP (BR) · CGT 15%' : `WHT ${(eq.dividendWhtPct * 100).toFixed(0)}% · CGT ${((eq.capitalGainsTaxPct || 0) * 100).toFixed(1)}%`;
     const h4 = document.getElementById('eq-hint-4');
     if (h4) h4.textContent = `${eq.benchmarkName} · ${eq.riskFreeName}`;
+
+    // Update T+1 Settlement Readiness & OECD CARF / CRS 2.0 Strip
+    const std = window.VALMONT_STANDARDS;
+    if (std) {
+      const t1 = std.getSettlementTransition(regime.code);
+      const carf = std.getCarfStatus(regime.code);
+      const t1B = document.getElementById('t1-readiness-badge');
+      const t1D = document.getElementById('t1-readiness-detail');
+      const cB = document.getElementById('carf-status-badge');
+      const cD = document.getElementById('carf-status-detail');
+      if (t1B) t1B.textContent = t1.badge;
+      if (t1D) t1D.textContent = t1.detail;
+      if (cB) cB.textContent = carf.code;
+      if (cD) cD.textContent = carf.detail;
+    }
     if (benchmarkLegend) {
       benchmarkLegend.innerHTML = `
         <span><i style="background:#DFC48E"></i>Valmont Global (+21.8%)</span>
@@ -825,7 +855,7 @@
           <tr>
             <td data-label="${escapeHtml(m.colAsset)}">
               <div class="ledger-client">
-                <span class="ledger-client__name">${escapeHtml(h.ticker)} · ${escapeHtml(info.name)}</span>
+                <span class="ledger-client__name">${escapeHtml(h.ticker)} · ${escapeHtml(info.name)}${info.carf ? '<span class="carf-pill">CARF · CRS 2.0</span>' : ''}</span>
                 <span class="ledger-client__ref">${escapeHtml(info.market)} · ${escapeHtml(info.currency)}</span>
               </div>
             </td>
@@ -913,8 +943,8 @@
       document.dispatchEvent(
         new CustomEvent('valmont:audit', {
           detail: {
-            msg: `BUY ${qty} ${sym} @ ${fmtMoney(info.price, info.currency)} (${info.market} · ${regime ? regime.equities.settlementCycle : 'T+2'})`,
-            norm: regime ? regime.equities.suitabilityNorm : 'Suitability'
+            msg: `BUY ${qty} ${sym} @ ${fmtMoney(info.price, info.currency)} (${info.market} · ${regime ? regime.equities.settlementCycle : 'T+2'})${info.carf ? ' [CARF/DAC8 Logged]' : ''}`,
+            norm: info.carf ? 'OECD CARF · MiCA · CRS 2.0' : (regime ? regime.equities.suitabilityNorm : 'Suitability')
           }
         })
       );

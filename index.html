@@ -896,6 +896,7 @@
                 <span data-i18n="platform.dashboard.btnNewCharge">Nova Cobrança</span>
               </button>
               <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-csv" data-i18n="platform.dashboard.btnExportCsv">Exportar CSV</button>
+              <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-camt053" title="ISO 20022 camt.053.001.08 XML">XML camt.053</button>
               <button type="button" class="btn btn--ghost-subtle" id="btn-reset-demo" data-i18n="platform.dashboard.btnResetDemo">Restaurar Demo</button>
             </div>
           </div>
@@ -941,6 +942,21 @@
               </div>
               <div class="mix-bars" id="mix-bars"></div>
             </div>
+          </div>
+
+          <!-- Next-Gen Cross-Border Corridor Router (BIS Project Agorá · Project Nexus · SWIFT CBPR+) -->
+          <div class="corridor-panel" id="corridor-router-panel">
+            <div class="corridor-panel__head">
+              <div>
+                <span class="eyebrow eyebrow--gold">BIS Project Agorá · Project Nexus (NGP) · SWIFT CBPR+ (pacs.008)</span>
+                <h4 class="corridor-panel__title">Cross-Border Intelligent Settlement Router</h4>
+              </div>
+              <div class="corridor-panel__controls">
+                <select id="corridor-dest-country" name="corridor_dest" class="ledger-select" aria-label="Destination country"></select>
+                <input type="number" id="corridor-amount" name="corridor_amount" class="ledger-input" value="50000" min="1" step="any" style="max-width:140px;" aria-label="Transfer amount">
+              </div>
+            </div>
+            <div class="corridor-result-grid" id="corridor-result-grid"></div>
           </div>
 
           <!-- Receivables Ledger -->
@@ -1174,6 +1190,20 @@
                 <span class="eyebrow eyebrow--gold" data-i18n="modules.equities.eyebrow">B3 · NYSE · NASDAQ · Benchmarks &amp; Proventos</span>
                 <h3 class="treasury-topbar__title" data-i18n="modules.equities.title">Mesa de Ações, Carteira Global &amp; Dividendos</h3>
                 <p class="treasury-topbar__sub" data-i18n="modules.equities.subtitle">Acompanhe posições em tempo real, compare rentabilidade com Ibovespa, CDI e S&amp;P 500, execute ordens com cálculo automático de preço médio e gerencie dividendos.</p>
+              </div>
+            </div>
+
+            <!-- T+1 Global Settlement & OECD CARF / CRS 2.0 / MiCA Readiness Strip -->
+            <div class="t1-carf-strip" id="t1-carf-strip">
+              <div class="t1-carf-cell">
+                <span class="t1-carf-cell__label">Settlement Cycle Readiness</span>
+                <strong id="t1-readiness-badge">T+2</strong>
+                <small id="t1-readiness-detail"></small>
+              </div>
+              <div class="t1-carf-cell">
+                <span class="t1-carf-cell__label">OECD CARF · CRS 2.0 · MiCA / DAC8</span>
+                <strong id="carf-status-badge">CARF + CRS 2.0</strong>
+                <small id="carf-status-detail"></small>
               </div>
             </div>
 
@@ -1852,6 +1882,26 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label for="charge-city" class="form-label">City / Town (&lt;TwnNm&gt; ISO 20022 Structured Address)</label>
+              <input type="text" id="charge-city" class="form-input" placeholder="e.g., São Paulo / Zurich / Tokyo">
+            </div>
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <label for="charge-lei" class="form-label" style="margin-bottom:0;">LEI / vLEI (ISO 17442 · Optional)</label>
+                <button type="button" id="btn-fill-lei-example" class="footer-legal-btn" style="font-size:0.68rem;letter-spacing:0.06em;">vLEI Ex.</button>
+              </div>
+              <input type="text" id="charge-lei" class="form-input" maxlength="20" placeholder="20-char ISO 17442 LEI (MOD 97-10)">
+            </div>
+          </div>
+
+          <!-- Pre-Settlement Verification of Payee (VoP / CoP · EU PSD3 / PSR) -->
+          <div class="vop-bar" id="vop-preview-bar" role="status">
+            <strong id="vop-preview-badge">VoP: Pending</strong>
+            <span id="vop-preview-detail">Verification of Payee (PSD3/PSR / UK CoP) validates legal name against account &amp; vLEI directory.</span>
+          </div>
+
           <div class="form-group">
             <label for="charge-method" class="form-label" data-i18n="platform.chargeModal.methodLabel">Forma de recebimento *</label>
             <div class="select-wrapper">
@@ -1980,6 +2030,7 @@
   <script src="js/jurisdictions-data.js" defer></script>
   <script src="js/regimes-tier1-extra.js" defer></script>
   <script src="js/regimes-engine.js" defer></script>
+  <script src="js/intl-standards.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/i18n-platform.js" defer></script>
   <script src="js/i18n-compliance.js" defer></script>

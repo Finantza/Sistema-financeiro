@@ -154,14 +154,17 @@ const regEl = (tag, id, attrs = {}) => {
   ['button', 'privacy-essential-btn'], ['button', 'privacy-accept-btn'], ['button', 'reopen-privacy-banner'],
   ['div', 'treasury-toast'], ['span', 'current-year'],
   // Tab 01 Treasury
-  ['div', 'currency-switch'], ['button', 'btn-new-charge'], ['button', 'btn-export-csv'], ['button', 'btn-reset-demo'],
+  ['div', 'currency-switch'], ['button', 'btn-new-charge'], ['button', 'btn-export-csv'], ['button', 'btn-export-camt053'], ['button', 'btn-reset-demo'],
+  ['select', 'corridor-dest-country'], ['input', 'corridor-amount', { value: '50000' }], ['div', 'corridor-result-grid'],
   ['strong', 'kpi-balance'], ['strong', 'kpi-received'], ['strong', 'kpi-pending'], ['strong', 'kpi-rate'],
   ['div', 'cashflow-chart'], ['div', 'mix-bars'], ['input', 'ledger-search'],
   ['select', 'ledger-status-filter', { value: 'all' }], ['select', 'ledger-method-filter', { value: 'all' }],
   ['tbody', 'ledger-tbody'], ['ul', 'audit-log-list'],
   ['div', 'charge-modal'], ['form', 'new-charge-form'], ['input', 'charge-client'], ['input', 'charge-desc'],
-  ['button', 'btn-fill-taxid-example'],
-  ['input', 'charge-taxid'], ['select', 'charge-jurisdiction'], ['input', 'charge-amount'],
+  ['button', 'btn-fill-taxid-example'], ['button', 'btn-fill-lei-example'],
+  ['input', 'charge-taxid'], ['input', 'charge-city'], ['input', 'charge-lei'],
+  ['div', 'vop-preview-bar'], ['strong', 'vop-preview-badge'], ['span', 'vop-preview-detail'],
+  ['select', 'charge-jurisdiction'], ['input', 'charge-amount'],
   ['select', 'charge-currency'], ['select', 'charge-method', { value: 'pix' }], ['input', 'charge-due'],
   ['span', 'charge-form-error'], ['strong', 'preview-gross'], ['strong', 'preview-fee'],
   ['strong', 'preview-tax'], ['strong', 'preview-settlement'], ['strong', 'preview-net'],
@@ -180,6 +183,8 @@ const regEl = (tag, id, attrs = {}) => {
   ['strong', 'sim-installment'], ['strong', 'sim-rate'], ['strong', 'sim-cet'], ['strong', 'sim-iof'],
   ['strong', 'sim-margin-status'], ['strong', 'sim-port-economy'],
   // Tab 03 Equities
+  ['strong', 't1-readiness-badge'], ['small', 't1-readiness-detail'],
+  ['strong', 'carf-status-badge'], ['small', 'carf-status-detail'],
   ['strong', 'eq-kpi-value'], ['strong', 'eq-kpi-pnl'], ['span', 'eq-kpi-pnl-pct'],
   ['strong', 'eq-kpi-divs'], ['strong', 'eq-kpi-dy'],
   ['span', 'eq-hint-1'], ['span', 'eq-hint-3'], ['span', 'eq-hint-4'],
@@ -257,6 +262,7 @@ const ALL_SCRIPTS = [
   'js/jurisdictions-data.js',
   'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',
+  'js/intl-standards.js',
   'js/i18n.js',
   'js/i18n-platform.js',
   'js/i18n-compliance.js',
@@ -285,9 +291,11 @@ byId.get('charge-method').value = 'pix';
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('charge-form-error').textContent.length > 0, 'Invalid BR Tax ID must be rejected');
 
-// One-click Tax ID helper button fills valid Tax ID -> succeeds & opens checkout modal
+// One-click Tax ID + vLEI helper buttons -> live VoP MATCH -> succeeds & opens checkout modal
 byId.get('btn-fill-taxid-example').dispatchEvent({ type: 'click' });
+byId.get('btn-fill-lei-example').dispatchEvent({ type: 'click' });
 assert.equal(byId.get('charge-taxid').value, '18.420.915/0001-32', 'Tax ID helper must fill BR example');
+assert.ok(byId.get('vop-preview-badge').textContent.includes('vLEI Verified'), 'VoP must confirm vLEI Verified match');
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('checkout-modal').classList.contains('is-open'), 'Checkout modal must open on valid charge');
 assert.ok(byId.get('ledger-tbody').innerHTML.includes('Teste E2E Ltda'), 'New charge must appear in ledger');
@@ -361,10 +369,20 @@ byId.get('order-qty').value = '100';
 byId.get('equity-order-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('equities-tbody').innerHTML.includes('7203.T'), 'Purchased 7203.T must appear in holdings');
 
-// Switch country JP -> DE: 7203.T MUST STILL APPEAR in holdings!
+// Switch country JP -> DE: 7203.T MUST STILL APPEAR in holdings, T+1 Oct 2027 & CARF active!
 ENG.setActiveCountry('DE');
 assert.equal(byId.get('order-ticker').value, 'SAP.DE', 'DE must default order ticker to SAP.DE');
 assert.ok(byId.get('equities-tbody').innerHTML.includes('7203.T'), '7203.T holding MUST persist after switching from JP to DE!');
+assert.ok(byId.get('t1-readiness-badge').textContent.includes('Oct 2027'), 'DE must show T+2 -> T+1 Oct 2027 transition');
+assert.ok(byId.get('carf-status-badge').textContent.includes('CARF'), 'DE must show CARF + CRS 2.0 Active');
+assert.ok(byId.get('corridor-result-grid').innerHTML.includes('BIS Project Agor'), 'DE -> CH corridor must surface BIS Project Agorá');
+
+// Buy MiCA regulated stablecoin EURC.MICA -> must show CARF badge & log CARF/MiCA in audit
+byId.get('order-ticker').value = 'EURC.MICA';
+byId.get('order-qty').value = '5000';
+byId.get('equity-order-form').dispatchEvent({ type: 'submit' });
+assert.ok(byId.get('equities-tbody').innerHTML.includes('CARF · CRS 2.0'), 'MiCA digital asset must display CARF/CRS 2.0 badge');
+assert.ok(byId.get('audit-log-list').innerHTML.includes('CARF/DAC8'), 'Buying MiCA digital asset must log CARF/DAC8 in audit trail');
 
 // Oversell guard
 sellBtn.dispatchEvent({ type: 'click' });

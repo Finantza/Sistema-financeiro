@@ -136,6 +136,7 @@
   let toastTimer = null;
 
   const getEngine = () => window.VALMONT_ENGINE;
+  const getStandards = () => window.VALMONT_STANDARDS;
 
   const getLang = () => {
     const htmlLang = (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
@@ -195,7 +196,11 @@
   const currencySwitchEl = document.getElementById('currency-switch');
   const btnNewCharge = document.getElementById('btn-new-charge');
   const btnExportCsv = document.getElementById('btn-export-csv');
+  const btnExportCamt053 = document.getElementById('btn-export-camt053');
   const btnResetDemo = document.getElementById('btn-reset-demo');
+  const corridorDestSelect = document.getElementById('corridor-dest-country');
+  const corridorAmountInput = document.getElementById('corridor-amount');
+  const corridorResultGrid = document.getElementById('corridor-result-grid');
   const quickMethodCards = document.querySelectorAll('[data-quick-method]');
 
   const kpiBalance = document.getElementById('kpi-balance');
@@ -221,6 +226,10 @@
   const chargeDesc = document.getElementById('charge-desc');
   const chargeTaxId = document.getElementById('charge-taxid');
   const chargeJurisdiction = document.getElementById('charge-jurisdiction');
+  const chargeCity = document.getElementById('charge-city');
+  const chargeLei = document.getElementById('charge-lei');
+  const vopPreviewBadge = document.getElementById('vop-preview-badge');
+  const vopPreviewDetail = document.getElementById('vop-preview-detail');
   const chargeAmount = document.getElementById('charge-amount');
   const chargeCurrency = document.getElementById('charge-currency');
   const chargeMethod = document.getElementById('charge-method');
@@ -449,18 +458,58 @@
       chargeCurrency.value = localCurr;
     }
 
-    // Populate all 248 jurisdictions in Charge modal
+    // Populate all 248 jurisdictions in Charge modal & Corridor Router
+    const lang = getLang();
+    const list = eng.getAllJurisdictions();
+    const optionsHtml = list
+      .map((j) => {
+        const name = eng.getLocalizedCountryName ? eng.getLocalizedCountryName(j, lang) : (lang === 'pt' ? j.namePt : j.nameEn);
+        return `<option value="${escapeHtml(j.code)}">${escapeHtml(name)} (${escapeHtml(j.code)} · ${escapeHtml(j.currency)})</option>`;
+      })
+      .join('');
+
     if (chargeJurisdiction) {
-      const lang = getLang();
-      const list = eng.getAllJurisdictions();
-      chargeJurisdiction.innerHTML = list
-        .map((j) => {
-          const name = eng.getLocalizedCountryName ? eng.getLocalizedCountryName(j, lang) : (lang === 'pt' ? j.namePt : j.nameEn);
-          return `<option value="${escapeHtml(j.code)}">${escapeHtml(name)} (${escapeHtml(j.code)} · ${escapeHtml(j.currency)})</option>`;
-        })
-        .join('');
+      chargeJurisdiction.innerHTML = optionsHtml;
       if (active) chargeJurisdiction.value = active.code;
     }
+
+    if (corridorDestSelect) {
+      const prevDest = corridorDestSelect.value;
+      corridorDestSelect.innerHTML = optionsHtml;
+      const smartDefault = active && active.code === 'SG' ? 'IN' : active && active.code === 'US' ? 'CH' : 'CH';
+      corridorDestSelect.value = prevDest || smartDefault;
+    }
+  };
+
+  /* ==========================================================================
+     CROSS-BORDER CORRIDOR ROUTER (BIS PROJECT AGORÁ · NEXUS · SWIFT CBPR+)
+     ========================================================================== */
+  const renderCorridorRouter = () => {
+    const std = getStandards();
+    const eng = getEngine();
+    if (!std || !eng || !corridorResultGrid) return;
+    const fromCode = eng.getActiveCountryCode();
+    const toCode = corridorDestSelect?.value || (fromCode === 'CH' ? 'US' : 'CH');
+    const amount = parseFloat(corridorAmountInput?.value || '50000') || 50000;
+    const res = std.evaluateCorridor(fromCode, toCode, amount);
+    if (!res) return;
+
+    const allCards = [res.recommended, ...res.alternatives];
+    corridorResultGrid.innerHTML = allCards
+      .map((opt, idx) => {
+        const bestClass = res.blocked ? 'corridor-card--blocked' : idx === 0 ? 'corridor-card--best' : '';
+        const tag = res.blocked ? 'SANCTIONS BLOCK' : idx === 0 ? `OPTIMAL · ${res.corridor}` : 'ALTERNATIVE RAIL';
+        const totalCostPct = ((opt.feePct + opt.fxSpreadPct) * 100).toFixed(2);
+        return `
+          <div class="corridor-card ${bestClass}">
+            <span class="corridor-card__tag">${escapeHtml(tag)}</span>
+            <strong class="corridor-card__name">${escapeHtml(opt.name)}</strong>
+            <span class="corridor-card__net">${res.blocked ? '—' : formatMoney(opt.netReceive, res.toCurr)}</span>
+            <span class="corridor-card__meta">${escapeHtml(opt.speed)} · Cost ${totalCostPct}% ${opt.atomic ? '· Atomic PvP' : ''}</span>
+            <span class="corridor-card__meta">${escapeHtml(opt.standard)}</span>
+          </div>`;
+      })
+      .join('');
   };
 
   /* ==========================================================================
@@ -721,6 +770,7 @@
     renderKpis();
     renderCashflowChart();
     renderMixBars();
+    renderCorridorRouter();
     renderLedger();
     renderAuditLog();
     renderComplianceGrid();
@@ -775,13 +825,24 @@
     if (previewSettlement) previewSettlement.textContent = rule.settlement;
     if (previewNet) previewNet.textContent = formatMoney(net, currency);
 
-    // Sync Tax ID hint & example helper with selected charge jurisdiction
+    // Sync Tax ID hint, Structured Address City & live VoP/vLEI check
     if (targetRegime) {
       const taxIdLabel = document.querySelector('label[for="charge-taxid"]');
       if (taxIdLabel) taxIdLabel.textContent = `${targetRegime.taxId.label} *`;
       if (chargeTaxId) chargeTaxId.placeholder = targetRegime.taxId.placeholder;
       const taxExBtn = document.getElementById('btn-fill-taxid-example');
       if (taxExBtn) taxExBtn.textContent = `Ex: ${targetRegime.taxId.example}`;
+      if (chargeCity && !chargeCity.value && targetRegime.country.capitals && targetRegime.country.capitals[0]) {
+        chargeCity.placeholder = targetRegime.country.capitals[0];
+      }
+    }
+
+    const std = getStandards();
+    if (std && vopPreviewBadge && vopPreviewDetail) {
+      const vop = std.verifyPayee(chargeClient?.value || '', chargeTaxId?.value || '', jurisdiction, chargeLei?.value || '');
+      vopPreviewBadge.textContent = vop.label;
+      vopPreviewBadge.style.color = vop.color;
+      vopPreviewDetail.textContent = vop.detail;
     }
   };
 
@@ -962,10 +1023,15 @@
     const methodName = getRailRule(r.method, regime).name;
     const edd = isEddRequired(r);
 
+    const std = getStandards();
+    const vopResult = std ? std.verifyPayee(r.client, r.taxId, r.jurisdiction, r.lei || '') : null;
+    const leiVerified = Boolean(std && r.lei && std.validateLei(r.lei));
+
     checkoutEyebrow.textContent = r.status === 'paid' ? cm.eyebrowPaid : cm.eyebrowOpen;
     checkoutBody.innerHTML = `
       <h3 class="modal__title" id="checkout-modal-title">${escapeHtml(r.client)}</h3>
-      <p class="modal__prose" style="margin-top:-0.4rem;">${escapeHtml(r.desc)} · <strong>${escapeHtml(r.taxId || 'KYC')}</strong> (${escapeHtml(regime.country.code)} · ${escapeHtml((regime.country.endonyms && regime.country.endonyms[0]) || regime.country.nameEn)})</p>
+      <p class="modal__prose" style="margin-top:-0.4rem;">${escapeHtml(r.desc)} · <strong>${escapeHtml(r.taxId || 'KYC')}</strong> (${escapeHtml(regime.country.code)}${r.city ? ` · ${escapeHtml(r.city)}` : ''})${leiVerified ? ` · <span style="color:#9DD6B2;">vLEI ${escapeHtml(r.lei)}</span>` : ''}</p>
+      ${vopResult ? `<div class="vop-bar" style="margin-bottom:1rem;"><strong style="color:${vopResult.color}">${escapeHtml(vopResult.label)}</strong><span>${escapeHtml(vopResult.detail)}</span></div>` : ''}
 
       ${
         r.status === 'paid'
@@ -1002,6 +1068,7 @@
 
       <div class="checkout-actions">
         <button type="button" class="btn btn--outline-light btn--compact" data-print-receipt="${escapeHtml(r.id)}">${escapeHtml(cm.printBtn)}</button>
+        <button type="button" class="btn btn--outline-light btn--compact" data-export-pain001="${escapeHtml(r.id)}">ISO 20022 pain.001 XML</button>
         ${
           r.status !== 'paid'
             ? `<button type="button" class="btn btn--primary btn--compact" data-confirm-settle="${escapeHtml(r.id)}">${escapeHtml(cm.simulateBtn)}</button>`
@@ -1182,8 +1249,45 @@
     card.addEventListener('click', () => openChargeModal(card.dataset.quickMethod));
   });
 
+  const downloadXmlFile = (xmlContent, filename) => {
+    const blob = new Blob([xmlContent], { type: 'application/xml;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportCamt053 = () => {
+    const std = getStandards();
+    if (!std) return;
+    const active = getActiveRegime();
+    const filtered = getFilteredRecords();
+    const xml = std.generateCamt053Xml(filtered, displayCurrency, active);
+    const fname = `valmont-camt053-${active ? active.code.toLowerCase() : 'global'}-${new Date().toISOString().slice(0, 10)}.xml`;
+    downloadXmlFile(xml, fname);
+    pushAudit(`Exported ISO 20022 camt.053.001.08 XML (${filtered.length} entries · ${displayCurrency})`, 'ISO 20022 · CBPR+');
+    showToast('ISO 20022 camt.053 XML exported.');
+  };
+
+  const exportPain001 = (id) => {
+    const std = getStandards();
+    const r = records.find((item) => item.id === id);
+    if (!std || !r) return;
+    const xml = std.generatePain001Xml(r);
+    downloadXmlFile(xml, `valmont-pain001-${r.id}.xml`);
+    pushAudit(`Exported ISO 20022 pain.001.001.09 XML (${r.id})`, 'ISO 20022 · vLEI');
+    showToast('ISO 20022 pain.001 XML exported.');
+  };
+
   btnNewCharge?.addEventListener('click', () => openChargeModal());
   btnExportCsv?.addEventListener('click', exportCsv);
+  btnExportCamt053?.addEventListener('click', exportCamt053);
+  corridorDestSelect?.addEventListener('change', renderCorridorRouter);
+  corridorAmountInput?.addEventListener('input', renderCorridorRouter);
   btnResetDemo?.addEventListener('click', () => {
     records = DEFAULT_RECORDS.map((r) => ({ ...r }));
     auditLog = DEFAULT_AUDIT.map((a) => ({ ...a }));
@@ -1227,7 +1331,17 @@
     }
   });
 
-  [chargeAmount, chargeCurrency, chargeMethod, chargeJurisdiction].forEach((el) => {
+  document.getElementById('btn-fill-lei-example')?.addEventListener('click', () => {
+    const std = getStandards();
+    const eng = getEngine();
+    const jCode = chargeJurisdiction?.value || (eng ? eng.getActiveCountryCode() : 'BR');
+    if (std && chargeLei) {
+      chargeLei.value = std.getSampleLeiForCountry(jCode);
+      updateFeePreview();
+    }
+  });
+
+  [chargeClient, chargeTaxId, chargeLei, chargeCity, chargeAmount, chargeCurrency, chargeMethod, chargeJurisdiction].forEach((el) => {
     el?.addEventListener('input', updateFeePreview);
     el?.addEventListener('change', updateFeePreview);
   });
@@ -1240,6 +1354,8 @@
     const client = (chargeClient?.value || '').trim();
     const desc = (chargeDesc?.value || '').trim();
     const taxId = (chargeTaxId?.value || '').trim();
+    const city = (chargeCity?.value || '').trim();
+    const lei = (chargeLei?.value || '').replace(/\s+/g, '').toUpperCase();
     const jurisdiction = chargeJurisdiction?.value || (eng ? eng.getActiveCountryCode() : 'BR');
     const targetRegime = eng ? eng.getRegime(jurisdiction) : getActiveRegime();
     const amount = parseFloat(chargeAmount?.value || '0');
@@ -1249,6 +1365,14 @@
 
     if (client.length < 2 || desc.length < 2 || !Number.isFinite(amount) || amount <= 0) {
       if (chargeFormError) chargeFormError.textContent = p.chargeModal.validationError;
+      return;
+    }
+
+    const std = getStandards();
+    if (lei && std && !std.validateLei(lei)) {
+      if (chargeFormError) {
+        chargeFormError.textContent = `Invalid ISO 17442 LEI (MOD 97-10 check failed). Example: ${std.getSampleLeiForCountry(jurisdiction)}`;
+      }
       return;
     }
 
@@ -1277,6 +1401,8 @@
       isoId: `E2E-${jurisdiction}-VLM${compactDate}-${seq}`,
       client,
       taxId,
+      city: city || (targetRegime && targetRegime.country.capitals && targetRegime.country.capitals[0]) || '',
+      lei: lei || '',
       jurisdiction,
       desc,
       method,
@@ -1334,7 +1460,13 @@
     }
 
     const printBtn = event.target.closest('[data-print-receipt]');
-    if (printBtn) printReceipt(printBtn.dataset.printReceipt);
+    if (printBtn) {
+      printReceipt(printBtn.dataset.printReceipt);
+      return;
+    }
+
+    const painBtn = event.target.closest('[data-export-pain001]');
+    if (painBtn) exportPain001(painBtn.dataset.exportPain001);
   });
 
   document.addEventListener('keydown', (event) => {
