@@ -57,7 +57,7 @@
       privacyLaw: { name: 'LGPD (Lei nº 13.709/2018)', code: 'LGPD', consentModel: 'opt-in' },
       taxReporting: 'CRS (OCDE) · e-Financeira · FATCA IGA',
       aml: { thresholdLocal: 50000, authority: 'COAF / Res. BCB 119', standard: 'Lei nº 9.613/1998 · FATF', scaProtocol: 'BACEN · Res. CMN 4.893 (2FA/Open Finance)', scaMandatory: true },
-      taxId: { label: 'CPF / CNPJ (Receita Federal)', placeholder: '000.000.000-00 ou 00.000.000/0001-00', regex: '^(\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}|\\d{2}\\.?\\d{3}\\.?\\d{3}/?\\d{4}-?\\d{2})$', example: '18.420.915/0001-32' },
+      taxId: { label: 'CPF / CNPJ (Receita Federal)', placeholder: '000.000.000-00 / 00.000.000/0001-00', regex: '^(\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}|\\d{2}\\.?\\d{3}\\.?\\d{3}/?\\d{4}-?\\d{2})$', example: '18.420.915/0001-32' },
       paymentRails: {
         instant: { name: 'PIX Institucional', badge: 'D+0 · 24/7 BACEN', feePct: 0.0025, fixedUSD: 0, settlement: 'D+0 (Instantâneo)', railCode: 'PIX-SPI' },
         bankClearing: { name: 'Boleto Registrado (CIP)', badge: 'D+1 · FEBRABAN', feePct: 0, fixedUSD: 0.72, settlement: 'D+1 (CIP)', railCode: 'BOLETO-CIP' },
@@ -106,7 +106,7 @@
       privacyLaw: { name: 'GLBA · CCPA / CPRA', code: 'GLBA / CCPA', consentModel: 'opt-out' },
       taxReporting: 'FATCA (IRS Form W-9 / W-8BEN) · 1099',
       aml: { thresholdLocal: 10000, authority: 'FinCEN / BSA · OFAC', standard: 'Bank Secrecy Act · USA PATRIOT Act', scaProtocol: 'FFIEC MFA · NACHA Verification', scaMandatory: true },
-      taxId: { label: 'SSN / EIN / ITIN (IRS)', placeholder: '12-3456789 (EIN) ou 123-45-6789 (SSN)', regex: '^(\\d{2}-?\\d{7}|\\d{3}-?\\d{2}-?\\d{4}|EIN\\s*\\d{2}-?\\d{7})$', example: '98-7412055' },
+      taxId: { label: 'SSN / EIN / ITIN (IRS)', placeholder: '12-3456789 (EIN) / 123-45-6789 (SSN)', regex: '^(\\d{2}-?\\d{7}|\\d{3}-?\\d{2}-?\\d{4}|EIN\\s*\\d{2}-?\\d{7})$', example: '98-7412055' },
       paymentRails: {
         instant: { name: 'FedNow / RTP Instant', badge: 'T+0 · 24/7 Fed', feePct: 0.0015, fixedUSD: 0.45, settlement: 'T+0 (FedNow/TCH)', railCode: 'FEDNOW' },
         bankClearing: { name: 'ACH / Fedwire Transfer', badge: 'T+1 · NACHA', feePct: 0.001, fixedUSD: 1.5, settlement: 'T+1 (NACHA ACH)', railCode: 'ACH-FEDWIRE' },
@@ -154,7 +154,7 @@
       privacyLaw: { name: 'Swiss FADP (revDSG 2023)', code: 'Swiss FADP', consentModel: 'opt-in' },
       taxReporting: 'OECD CRS (AEOI) · FATCA Model 2',
       aml: { thresholdLocal: 15000, authority: 'FINMA / MROS (AMLA)', standard: 'Swiss AMLA (GwG) · CDB 20', scaProtocol: 'FINMA Strong Authentication (2FA)', scaMandatory: true },
-      taxId: { label: 'UID / AHV-Nr. (Swiss Tax ID)', placeholder: 'CHE-123.456.789 ou 756.1234.5678.90', regex: '^(CHE-?\\d{3}\\.?\\d{3}\\.?\\d{3}|756\\.?\\d{4}\\.?\\d{4}\\.?\\d{2})$', example: 'CHE-419.820.311' },
+      taxId: { label: 'UID / AHV-Nr. (Swiss Tax ID)', placeholder: 'CHE-123.456.789 / 756.1234.5678.90', regex: '^(CHE-?\\d{3}\\.?\\d{3}\\.?\\d{3}|756\\.?\\d{4}\\.?\\d{4}\\.?\\d{2})$', example: 'CHE-419.820.311' },
       paymentRails: {
         instant: { name: 'SIC Instant / TWINT', badge: 'T+0 · 24/7 SNB', feePct: 0.0018, fixedUSD: 0, settlement: 'T+0 (SIC5 ISO 20022)', railCode: 'SIC-INST' },
         bankClearing: { name: 'Swiss QR-Bill (ISO 20022)', badge: 'T+1 · SIX Interbank', feePct: 0, fixedUSD: 0.50, settlement: 'T+1 (SIX SIC)', railCode: 'CH-QRBILL' },
@@ -201,7 +201,7 @@
       privacyLaw: { name: 'UK GDPR & Data Protection Act 2018', code: 'UK GDPR', consentModel: 'opt-in' },
       taxReporting: 'HMRC CRS · UK-US FATCA IGA',
       aml: { thresholdLocal: 10000, authority: 'FCA / NCA (MLR 2017)', standard: 'Money Laundering Regs 2017 · POCA', scaProtocol: 'FCA Strong Customer Authentication (SCA)', scaMandatory: true },
-      taxId: { label: 'UTR / NINO / Company No. (HMRC)', placeholder: '10-digit UTR ou AB123456C (NINO)', regex: '^(\\d{10}|[A-Z]{2}\\d{6}[A-D]|GB\\d{9}|[A-Z0-9]{8})$', example: '4829104752' },
+      taxId: { label: 'UTR / NINO / Company No. (HMRC)', placeholder: '10-digit UTR / AB123456C (NINO)', regex: '^(\\d{10}|[A-Z]{2}\\d{6}[A-D]|GB\\d{9}|[A-Z0-9]{8})$', example: '4829104752' },
       paymentRails: {
         instant: { name: 'Faster Payments (FPS)', badge: 'T+0 · 24/7 Pay.UK', feePct: 0.0018, fixedUSD: 0, settlement: 'T+0 (FPS Real-Time)', railCode: 'UK-FPS' },
         bankClearing: { name: 'BACS / CHAPS Clearing', badge: 'T+1 · Bank of England', feePct: 0, fixedUSD: 1.0, settlement: 'T+1 (CHAPS ISO 20022)', railCode: 'UK-CHAPS' },
@@ -248,7 +248,7 @@
       privacyLaw: { name: 'GDPR (EU 2016/679) · BDSG', code: 'GDPR / BDSG', consentModel: 'opt-in' },
       taxReporting: 'EU DAC8 · OECD CRS · FATCA IGA',
       aml: { thresholdLocal: 10000, authority: 'BaFin / FIU · EU AMLA', standard: 'GwG · EU AMLD6 / AMLR', scaProtocol: 'EU PSD2 Strong Customer Auth (SCA)', scaMandatory: true },
-      taxId: { label: 'Steuer-ID / USt-IdNr.', placeholder: 'DE123456789 ou 11-digit Steuer-ID', regex: '^(DE\\d{9}|\\d{11})$', example: 'DE294810221' },
+      taxId: { label: 'Steuer-ID / USt-IdNr.', placeholder: 'DE123456789 / 11-digit Steuer-ID', regex: '^(DE\\d{9}|\\d{11})$', example: 'DE294810221' },
       paymentRails: {
         instant: { name: 'SEPA Instant (SCT Inst)', badge: 'T+0 · 10s ECB', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (<10s TIPS)', railCode: 'SEPA-INST' },
         bankClearing: { name: 'SEPA Credit / Direct Debit (SDD)', badge: 'T+1 · EPC', feePct: 0, fixedUSD: 0.40, settlement: 'T+1 (TARGET2)', railCode: 'SEPA-SCT' },
@@ -295,7 +295,7 @@
       privacyLaw: { name: 'GDPR (EU 2016/679) · Loi Informatique (CNIL)', code: 'GDPR / CNIL', consentModel: 'opt-in' },
       taxReporting: 'EU DAC8 · OECD CRS · FATCA IGA',
       aml: { thresholdLocal: 10000, authority: 'TRACFIN / ACPR · EU AMLA', standard: 'Code Monétaire et Financier · AMLD6', scaProtocol: 'EU PSD2 SCA (DSP2)', scaMandatory: true },
-      taxId: { label: 'SIREN / SIRET / NIF', placeholder: 'FR12345678901 ou 9-digit SIREN', regex: '^(FR[A-Z0-9]{2}\\d{9}|\\d{9}|\\d{13}|\\d{14})$', example: 'FR42819204512' },
+      taxId: { label: 'SIREN / SIRET / NIF', placeholder: 'FR12345678901 / 9-digit SIREN', regex: '^(FR[A-Z0-9]{2}\\d{9}|\\d{9}|\\d{13}|\\d{14})$', example: 'FR42819204512' },
       paymentRails: {
         instant: { name: 'SEPA Instant (Virement Instantané)', badge: 'T+0 · 10s ECB', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (<10s TIPS)', railCode: 'SEPA-INST' },
         bankClearing: { name: 'SEPA SCT / Prélèvement SDD', badge: 'T+1 · EPC', feePct: 0, fixedUSD: 0.40, settlement: 'T+1 (SEPA)', railCode: 'SEPA-SCT' },
@@ -342,7 +342,7 @@
       privacyLaw: { name: 'GDPR (EU 2016/679) · Garante Privacy', code: 'GDPR / Garante', consentModel: 'opt-in' },
       taxReporting: 'EU DAC8 · OECD CRS · FATCA IGA',
       aml: { thresholdLocal: 10000, authority: 'UIF Banca d\'Italia', standard: 'D.Lgs. 231/2007 · EU AMLD6', scaProtocol: 'EU PSD2 SCA', scaMandatory: true },
-      taxId: { label: 'Codice Fiscale / Partita IVA', placeholder: 'IT12345678901 ou RSSMRA85M01H501Z', regex: '^(IT\\d{11}|\\d{11}|[A-Z]{6}\\d{2}[A-Z]\\d{2}[A-Z]\\d{3}[A-Z])$', example: 'IT08419200961' },
+      taxId: { label: 'Codice Fiscale / Partita IVA', placeholder: 'IT12345678901 / RSSMRA85M01H501Z', regex: '^(IT\\d{11}|\\d{11}|[A-Z]{6}\\d{2}[A-Z]\\d{2}[A-Z]\\d{3}[A-Z])$', example: 'IT08419200961' },
       paymentRails: {
         instant: { name: 'SEPA Instant (Bonifico Istantaneo)', badge: 'T+0 · 10s ECB', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (<10s TIPS)', railCode: 'SEPA-INST' },
         bankClearing: { name: 'SEPA / PagoPA / SDD', badge: 'T+1 · ABI', feePct: 0, fixedUSD: 0.45, settlement: 'T+1 (SEPA)', railCode: 'SEPA-IT' },
@@ -389,7 +389,7 @@
       privacyLaw: { name: 'APPI (Act on Protection of Personal Information)', code: 'APPI', consentModel: 'opt-in' },
       taxReporting: 'OECD CRS · NTA FATCA IGA',
       aml: { thresholdLocal: 2000000, authority: 'JFSA / JAFIC', standard: 'Act on Prevention of Transfer of Criminal Proceeds', scaProtocol: 'JFSA 2FA · EMV 3DS2', scaMandatory: true },
-      taxId: { label: 'My Number / Corporate Number (法人番号)', placeholder: '12-digit My Number ou 13-digit Corporate No.', regex: '^(\\d{12}|\\d{13})$', example: '1010001084123' },
+      taxId: { label: 'My Number / Corporate Number (法人番号)', placeholder: '12-digit My Number / 13-digit Corporate No.', regex: '^(\\d{12}|\\d{13})$', example: '1010001084123' },
       paymentRails: {
         instant: { name: 'Zengin Instant / Kotora', badge: 'T+0 · 24/7 BOJ', feePct: 0.0012, fixedUSD: 0, settlement: 'T+0 (Zengin Core)', railCode: 'JP-ZENGIN' },
         bankClearing: { name: 'Furikomi / BOJ-NET', badge: 'T+1 · Zengin', feePct: 0, fixedUSD: 1.2, settlement: 'T+1 (BOJ-NET)', railCode: 'JP-FURIKOMI' },
@@ -436,7 +436,7 @@
       privacyLaw: { name: 'PIPL (Personal Information Protection Law)', code: 'PIPL', consentModel: 'opt-in' },
       taxReporting: 'OECD CRS · STA Reporting · SAFE FX Quota',
       aml: { thresholdLocal: 50000, authority: 'PBOC / CAMLMAC', standard: 'PRC Anti-Money Laundering Law (2025)', scaProtocol: 'PBOC Real-Name + SMS/Biometric 2FA', scaMandatory: true },
-      taxId: { label: 'USCC / Resident ID (统一社会信用代码)', placeholder: '18-char USCC ou Resident ID', regex: '^[0-9A-HJ-NPQRTUWXY]{18}$', example: '91310000MA1K38412X' },
+      taxId: { label: 'USCC / Resident ID (统一社会信用代码)', placeholder: '18-char USCC / Resident ID', regex: '^[0-9A-HJ-NPQRTUWXY]{18}$', example: '91310000MA1K38412X' },
       paymentRails: {
         instant: { name: 'CNAPS IBPS / e-CNY / Alipay', badge: 'T+0 · 24/7 PBOC', feePct: 0.002, fixedUSD: 0, settlement: 'T+0 (IBPS / e-CNY)', railCode: 'CN-IBPS' },
         bankClearing: { name: 'CIPS / HVPS Wire', badge: 'T+1 · PBOC/SAFE', feePct: 0.001, fixedUSD: 1.0, settlement: 'T+1 (CIPS ISO 20022)', railCode: 'CN-CIPS' },
@@ -483,7 +483,7 @@
       privacyLaw: { name: 'DPDP Act 2023 (Digital Personal Data Protection)', code: 'DPDP Act', consentModel: 'opt-in' },
       taxReporting: 'OECD CRS · FEMA · FATCA IGA',
       aml: { thresholdLocal: 1000000, authority: 'FIU-IND / RBI (PMLA)', standard: 'PMLA 2002 · RBI KYC Master Direction', scaProtocol: 'RBI Mandatory 2FA (AFA / OTP)', scaMandatory: true },
-      taxId: { label: 'PAN / GSTIN (Income Tax Dept.)', placeholder: 'ABCDE1234F (PAN) ou 15-char GSTIN', regex: '^([A-Z]{5}\\d{4}[A-Z]|\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])$', example: 'AAACV8410K' },
+      taxId: { label: 'PAN / GSTIN (Income Tax Dept.)', placeholder: 'ABCDE1234F (PAN) / 15-char GSTIN', regex: '^([A-Z]{5}\\d{4}[A-Z]|\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])$', example: 'AAACV8410K' },
       paymentRails: {
         instant: { name: 'UPI Institutional / IMPS', badge: 'T+0 · 24/7 NPCI', feePct: 0.001, fixedUSD: 0, settlement: 'T+0 (NPCI UPI)', railCode: 'IN-UPI' },
         bankClearing: { name: 'RTGS / NEFT Clearing', badge: 'T+0/T+1 · RBI', feePct: 0, fixedUSD: 0.30, settlement: 'T+0 (RBI RTGS)', railCode: 'IN-RTGS' },
@@ -530,7 +530,7 @@
       privacyLaw: { name: 'PDPA (Personal Data Protection Act)', code: 'PDPA SG', consentModel: 'opt-in' },
       taxReporting: 'IRAS OECD CRS · FATCA Model 1',
       aml: { thresholdLocal: 20000, authority: 'MAS / STRO (Notice 626)', standard: 'MAS Notice 626 · CDSA', scaProtocol: 'MAS TRM Guidelines (Singpass / 2FA)', scaMandatory: true },
-      taxId: { label: 'UEN / NRIC / FIN (IRAS)', placeholder: '201812345A (UEN) ou S1234567A', regex: '^([0-9]{8,9}[A-Z]|[TS]\\d{2}[A-Z]{2}\\d{4}[A-Z]|[STFGM]\\d{7}[A-Z])$', example: '201948102K' },
+      taxId: { label: 'UEN / NRIC / FIN (IRAS)', placeholder: '201812345A (UEN) / S1234567A', regex: '^([0-9]{8,9}[A-Z]|[TS]\\d{2}[A-Z]{2}\\d{4}[A-Z]|[STFGM]\\d{7}[A-Z])$', example: '201948102K' },
       paymentRails: {
         instant: { name: 'PayNow Corporate / FAST', badge: 'T+0 · 24/7 MAS', feePct: 0.0012, fixedUSD: 0, settlement: 'T+0 (FAST ISO 20022)', railCode: 'SG-PAYNOW' },
         bankClearing: { name: 'MEPS+ / GIRO Clearing', badge: 'T+0 · MAS', feePct: 0, fixedUSD: 0.40, settlement: 'T+0 (MEPS+)', railCode: 'SG-MEPS' },
@@ -577,7 +577,7 @@
       privacyLaw: { name: 'PDPO (Personal Data Privacy Ordinance)', code: 'PDPO HK', consentModel: 'opt-in' },
       taxReporting: 'IRD OECD CRS · FATCA Model 2',
       aml: { thresholdLocal: 120000, authority: 'HKMA / SFC / JFIU', standard: 'AMLO (Cap. 615)', scaProtocol: 'HKMA e-Banking 2FA', scaMandatory: true },
-      taxId: { label: 'BRN / HKID (IRD)', placeholder: '8-digit BRN ou A123456(7)', regex: '^(\\d{8}|[A-Z]{1,2}\\d{6}\\(?[0-9A]\\)?)$', example: '68410294' },
+      taxId: { label: 'BRN / HKID (IRD)', placeholder: '8-digit BRN / A123456(7)', regex: '^(\\d{8}|[A-Z]{1,2}\\d{6}\\(?[0-9A]\\)?)$', example: '68410294' },
       paymentRails: {
         instant: { name: 'FPS (Faster Payment System)', badge: 'T+0 · 24/7 HKMA', feePct: 0.0012, fixedUSD: 0, settlement: 'T+0 (HKMA FPS)', railCode: 'HK-FPS' },
         bankClearing: { name: 'CHATS (HKD / USD / CNH)', badge: 'T+0 · HKICL', feePct: 0, fixedUSD: 0.50, settlement: 'T+0 (CHATS)', railCode: 'HK-CHATS' },
@@ -624,7 +624,7 @@
       privacyLaw: { name: 'PDPL (Saudi Personal Data Protection Law)', code: 'Saudi PDPL', consentModel: 'opt-in' },
       taxReporting: 'ZATCA · OECD CRS · FATCA Model 1',
       aml: { thresholdLocal: 60000, authority: 'SAMA / SAFIU', standard: 'Saudi AML Law (M/20) · FATF', scaProtocol: 'SAMA Nafath / Absher 2FA', scaMandatory: true },
-      taxId: { label: 'ZATCA VAT / CR / Iqama / National ID', placeholder: '10-digit ID/CR ou 15-digit ZATCA VAT', regex: '^(\\d{10}|3\\d{14})$', example: '310482910400003' },
+      taxId: { label: 'ZATCA VAT / CR / Iqama / National ID', placeholder: '10-digit ID/CR / 15-digit ZATCA VAT', regex: '^(\\d{10}|3\\d{14})$', example: '310482910400003' },
       paymentRails: {
         instant: { name: 'Sarie Instant Payments', badge: 'T+0 · 24/7 SAMA', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (SAMA Sarie)', railCode: 'SA-SARIE' },
         bankClearing: { name: 'SADAD / SAMA Wire', badge: 'T+0 · SAMA', feePct: 0, fixedUSD: 0.50, settlement: 'T+0 (SADAD)', railCode: 'SA-SADAD' },
@@ -672,7 +672,7 @@
       privacyLaw: { name: 'UAE PDPL (Federal Decree-Law 45/2021) · DIFC/ADGM', code: 'UAE PDPL', consentModel: 'opt-in' },
       taxReporting: 'FTA · OECD CRS · FATCA Model 1',
       aml: { thresholdLocal: 55000, authority: 'CBUAE / UAE FIU (goAML)', standard: 'Federal Decree-Law 20/2018 · FATF', scaProtocol: 'UAE Pass / CBUAE Strong 2FA', scaMandatory: true },
-      taxId: { label: 'TRN / Emirates ID (FTA)', placeholder: '15-digit TRN ou 784-YYYY-NNNNNNN-N', regex: '^(\\d{15}|784-?\\d{4}-?\\d{7}-?\\d)$', example: '100482910400003' },
+      taxId: { label: 'TRN / Emirates ID (FTA)', placeholder: '15-digit TRN / 784-YYYY-NNNNNNN-N', regex: '^(\\d{15}|784-?\\d{4}-?\\d{7}-?\\d)$', example: '100482910400003' },
       paymentRails: {
         instant: { name: 'Aani Instant Payments (IPP)', badge: 'T+0 · 24/7 CBUAE', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (Al Etihad Aani)', railCode: 'AE-AANI' },
         bankClearing: { name: 'UAEFTS / Direct Debit (UAEDDS)', badge: 'T+0 · CBUAE', feePct: 0, fixedUSD: 0.50, settlement: 'T+0 (UAEFTS)', railCode: 'AE-FTS' },
@@ -767,7 +767,7 @@
       privacyLaw: { name: 'PIPEDA · Québec Law 25', code: 'PIPEDA', consentModel: 'opt-in' },
       taxReporting: 'CRA OECD CRS · FATCA Model 1',
       aml: { thresholdLocal: 10000, authority: 'FINTRAC (PCMLTFA)', standard: 'PCMLTFA · FATF', scaProtocol: 'OSFI MFA · Interac Auth', scaMandatory: true },
-      taxId: { label: 'BN / SIN (CRA)', placeholder: '123456789RC0001 (BN) ou 123-456-789', regex: '^(\\d{9}([A-Z]{2}\\d{4})?|\\d{3}-?\\d{3}-?\\d{3})$', example: '841029415RC0001' },
+      taxId: { label: 'BN / SIN (CRA)', placeholder: '123456789RC0001 (BN) / 123-456-789', regex: '^(\\d{9}([A-Z]{2}\\d{4})?|\\d{3}-?\\d{3}-?\\d{3})$', example: '841029415RC0001' },
       paymentRails: {
         instant: { name: 'Interac e-Transfer / RTR', badge: 'T+0 · Payments Canada', feePct: 0.0015, fixedUSD: 0.35, settlement: 'T+0 (Interac)', railCode: 'CA-INTERAC' },
         bankClearing: { name: 'EFT / Lynx Wire / PAD', badge: 'T+1 · Payments Canada', feePct: 0, fixedUSD: 0.80, settlement: 'T+1 (Lynx)', railCode: 'CA-EFT' },
@@ -814,7 +814,7 @@
       privacyLaw: { name: 'Australian Privacy Act 1988 (APPs)', code: 'Privacy Act AU', consentModel: 'opt-in' },
       taxReporting: 'ATO OECD CRS · FATCA Model 1',
       aml: { thresholdLocal: 10000, authority: 'AUSTRAC (AML/CTF Act)', standard: 'AML/CTF Act 2006 · FATF', scaProtocol: 'APRA CPS 234 · CDR MFA', scaMandatory: true },
-      taxId: { label: 'ABN / ACN / TFN (ATO)', placeholder: '11-digit ABN ou 9-digit TFN', regex: '^(\\d{9}|\\d{11})$', example: '51824753556' },
+      taxId: { label: 'ABN / ACN / TFN (ATO)', placeholder: '11-digit ABN / 9-digit TFN', regex: '^(\\d{9}|\\d{11})$', example: '51824753556' },
       paymentRails: {
         instant: { name: 'NPP / PayID / Osko', badge: 'T+0 · 24/7 RBA', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (NPP ISO 20022)', railCode: 'AU-NPP' },
         bankClearing: { name: 'BPAY / BECS Direct Entry', badge: 'T+1 · AusPayNet', feePct: 0, fixedUSD: 0.45, settlement: 'T+1 (BECS)', railCode: 'AU-BPAY' },
@@ -861,7 +861,7 @@
       privacyLaw: { name: 'GDPR (UE 2016/679) · LOPDGDD (AEPD)', code: 'GDPR / LOPDGDD', consentModel: 'opt-in' },
       taxReporting: 'AEAT · EU DAC8 · OECD CRS · FATCA',
       aml: { thresholdLocal: 10000, authority: 'SEPBLAC / Banco de España', standard: 'Ley 10/2010 PBC/FT · EU AMLD6', scaProtocol: 'EU PSD2 SCA', scaMandatory: true },
-      taxId: { label: 'NIF / CIF / NIE (AEAT)', placeholder: 'B12345678 ou 12345678A', regex: '^([A-Z]\\d{7}[A-Z0-9]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z]|ES[A-Z0-9]{9})$', example: 'B84102945' },
+      taxId: { label: 'NIF / CIF / NIE (AEAT)', placeholder: 'B12345678 / 12345678A', regex: '^([A-Z]\\d{7}[A-Z0-9]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z]|ES[A-Z0-9]{9})$', example: 'B84102945' },
       paymentRails: {
         instant: { name: 'SEPA Instant / Bizum Pro', badge: 'T+0 · 10s ECB', feePct: 0.0015, fixedUSD: 0, settlement: 'T+0 (<10s Iberpay)', railCode: 'SEPA-INST' },
         bankClearing: { name: 'SEPA SCT / Adeudo SDD', badge: 'T+1 · Iberpay', feePct: 0, fixedUSD: 0.40, settlement: 'T+1 (SEPA)', railCode: 'SEPA-SCT' },
@@ -955,7 +955,7 @@
       privacyLaw: { name: 'Cayman Data Protection Act (DPA 2021)', code: 'Cayman DPA', consentModel: 'opt-in' },
       taxReporting: 'DITC OECD CRS · US FATCA Model 1 · Economic Substance',
       aml: { thresholdLocal: 10000, authority: 'CIMA / FRA', standard: 'Proceeds of Crime Act · AMLR 2023', scaProtocol: 'CIMA Cybersecurity Rule 2FA', scaMandatory: true },
-      taxId: { label: 'CIMA Entity ID / GIIN / Entity No.', placeholder: 'CR-123456 ou FATCA GIIN', regex: '^[A-Z0-9.-]{6,22}$', example: 'CR-384102' },
+      taxId: { label: 'CIMA Entity ID / GIIN / Entity No.', placeholder: 'CR-123456 / FATCA GIIN', regex: '^[A-Z0-9.-]{6,22}$', example: 'CR-384102' },
       paymentRails: {
         instant: { name: 'Cayman Domestic Wire / USD Fedwire', badge: 'T+0 · KYD / USD', feePct: 0.002, fixedUSD: 2.0, settlement: 'T+0 (Correspondent)', railCode: 'KY-WIRE' },
         bankClearing: { name: 'Local ACH / Offshore Settlement', badge: 'T+1 · CIMA', feePct: 0.001, fixedUSD: 2.5, settlement: 'T+1 (KYD/USD)', railCode: 'KY-ACH' },
@@ -1001,7 +1001,7 @@
       privacyLaw: { name: 'POPIA (Protection of Personal Information Act)', code: 'POPIA', consentModel: 'opt-in' },
       taxReporting: 'SARS OECD CRS · FATCA Model 1 · ExCon',
       aml: { thresholdLocal: 49999, authority: 'FIC / SARB (FICA)', standard: 'FICA Act 38/2001 · FATF', scaProtocol: 'SARB 3DS2 · DebiCheck Auth', scaMandatory: true },
-      taxId: { label: 'SARS Tax Ref / CIPC Reg / SA ID', placeholder: '10-digit Tax Ref ou 13-digit SA ID', regex: '^(\\d{10}|\\d{13}|\\d{4}/\\d{6}/\\d{2})$', example: '2018/481029/07' },
+      taxId: { label: 'SARS Tax Ref / CIPC Reg / SA ID', placeholder: '10-digit Tax Ref / 13-digit SA ID', regex: '^(\\d{10}|\\d{13}|\\d{4}/\\d{6}/\\d{2})$', example: '2018/481029/07' },
       paymentRails: {
         instant: { name: 'PayShap / RTC Instant', badge: 'T+0 · BankservAfrica', feePct: 0.002, fixedUSD: 0, settlement: 'T+0 (PayShap)', railCode: 'ZA-PAYSHAP' },
         bankClearing: { name: 'EFT / DebiCheck', badge: 'T+1 · SARB SAMOS', feePct: 0, fixedUSD: 0.40, settlement: 'T+1 (SAMOS)', railCode: 'ZA-EFT' },

@@ -792,6 +792,7 @@
 
   const closeChargeModal = () => {
     if (!chargeModal) return;
+    if (chargeModal.contains(document.activeElement)) document.activeElement.blur();
     chargeModal.classList.remove('is-open');
     chargeModal.setAttribute('aria-hidden', 'true');
     lockBodyIfNeeded();
@@ -1005,6 +1006,7 @@
 
   const closeCheckoutModal = () => {
     if (!checkoutModal) return;
+    if (checkoutModal.contains(document.activeElement)) document.activeElement.blur();
     checkoutModal.classList.remove('is-open');
     checkoutModal.setAttribute('aria-hidden', 'true');
     activeCheckoutId = null;

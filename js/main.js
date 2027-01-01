@@ -484,6 +484,7 @@
 
   const closeCountryModal = () => {
     if (!countryModal) return;
+    if (countryModal.contains(document.activeElement)) document.activeElement.blur();
     countryModal.classList.remove('is-open');
     countryModal.setAttribute('aria-hidden', 'true');
     lockBodyIfAnyModal();
@@ -670,6 +671,7 @@
 
   const closeDrawer = () => {
     if (!mobileDrawer) return;
+    if (mobileDrawer.contains(document.activeElement)) document.activeElement.blur();
     mobileDrawer.classList.remove('is-open');
     mobileDrawer.setAttribute('aria-hidden', 'true');
     menuToggle?.setAttribute('aria-expanded', 'false');
@@ -700,6 +702,7 @@
 
   const closeModal = () => {
     if (!modal) return;
+    if (modal.contains(document.activeElement)) document.activeElement.blur();
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     activeModalContext = null;

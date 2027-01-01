@@ -128,6 +128,7 @@
           type="button"
           class="country-trigger"
           data-open-country-modal
+          data-i18n-aria="jurisdiction.selectorBtnLabel"
           aria-label="Selecionar país e regras financeiras"
           aria-haspopup="dialog"
         >
@@ -142,20 +143,22 @@
         <!-- Global 9-Language Selector -->
         <div class="lang-select-wrap">
           <select
+            id="header-lang-select"
+            name="lang"
             class="lang-select"
             data-lang-select
             data-i18n-aria="common.langSelectorLabel"
             aria-label="Selecionar idioma"
           >
-            <option value="pt">PT · Português</option>
-            <option value="en">EN · English</option>
-            <option value="es">ES · Español</option>
-            <option value="fr">FR · Français</option>
-            <option value="de">DE · Deutsch</option>
-            <option value="it">IT · Italiano</option>
-            <option value="zh">中文 · 简体</option>
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="it">IT</option>
+            <option value="zh">中文</option>
             <option value="ja">日本語</option>
-            <option value="ar">العربية (RTL)</option>
+            <option value="ar">العربية</option>
           </select>
         </div>
 
@@ -184,12 +187,12 @@
     <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="mobile-drawer__header">
         <div class="drawer-global-controls">
-          <button type="button" class="country-trigger" data-open-country-modal>
+          <button type="button" class="country-trigger" data-open-country-modal data-i18n-aria="jurisdiction.selectorBtnLabel" aria-label="Selecionar país e regras financeiras">
             <span class="country-trigger__code" data-active-country-code>BR</span>
             <span class="country-trigger__sep" aria-hidden="true">·</span>
             <span class="country-trigger__curr" data-active-country-curr>BRL</span>
           </button>
-          <select class="lang-select" data-lang-select data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
+          <select id="drawer-lang-select" name="drawer_lang" class="lang-select" data-lang-select data-i18n-aria="common.langSelectorLabel" aria-label="Selecionar idioma">
             <option value="pt">PT</option>
             <option value="en">EN</option>
             <option value="es">ES</option>
@@ -1025,22 +1028,22 @@
               <div class="kpi-card kpi-card--highlight">
                 <span class="kpi-card__label" data-i18n="modules.consignado.kpis.marginTotal">Margem Consignável Livre</span>
                 <strong class="kpi-card__value kpi-card__value--gold" id="consig-kpi-margin">R$ 0,00</strong>
-                <span class="kpi-card__hint">Dataprev · SIAPE · eSocial</span>
+                <span class="kpi-card__hint" id="consig-hint-1">Dataprev · SIAPE · eSocial</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.consignado.kpis.activeVolume">Carteira Averbada Ativa</span>
                 <strong class="kpi-card__value" id="consig-kpi-volume">R$ 0,00</strong>
-                <span class="kpi-card__hint">INSS · SIAPE · CLT · Lombard</span>
+                <span class="kpi-card__hint" id="consig-hint-2">INSS · SIAPE · CLT · Lombard</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.consignado.kpis.avgRate">Taxa Média Mensal</span>
                 <strong class="kpi-card__value kpi-card__value--positive" id="consig-kpi-rate">1,49% a.m.</strong>
-                <span class="kpi-card__hint">Teto CNPS / BACEN</span>
+                <span class="kpi-card__hint" id="consig-hint-3">Teto CNPS / BACEN</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.consignado.kpis.portabilitySavings">Economia em Portabilidade</span>
                 <strong class="kpi-card__value kpi-card__value--positive" id="consig-kpi-savings">R$ 0,00</strong>
-                <span class="kpi-card__hint">Res. CMN 5.057 · Open Finance</span>
+                <span class="kpi-card__hint" id="consig-hint-4">Res. CMN 5.057 · Open Finance</span>
               </div>
             </div>
 
@@ -1069,15 +1072,15 @@
                 <div class="form-row form-row--three">
                   <div class="form-group">
                     <label for="consig-income" class="form-label" data-i18n="modules.consignado.incomeLabel">Renda / Benefício Líquido Mensal (R$) *</label>
-                    <input type="number" id="consig-income" class="form-input" value="14000" min="1500" step="100" required>
+                    <input type="number" id="consig-income" class="form-input" value="14000" min="1" step="any" required>
                   </div>
                   <div class="form-group">
                     <label for="consig-committed" class="form-label" data-i18n="modules.consignado.committedLabel">Parcelas Consignadas Atuais (R$)</label>
-                    <input type="number" id="consig-committed" class="form-input" value="1200" min="0" step="50">
+                    <input type="number" id="consig-committed" class="form-input" value="1200" min="0" step="any">
                   </div>
                   <div class="form-group">
                     <label for="consig-amount" class="form-label" data-i18n="modules.consignado.amountLabel">Valor Desejado (R$) *</label>
-                    <input type="number" id="consig-amount" class="form-input" value="65000" min="1000" step="500" required>
+                    <input type="number" id="consig-amount" class="form-input" value="65000" min="1" step="any" required>
                   </div>
                 </div>
 
@@ -1097,7 +1100,7 @@
                   </div>
                   <div class="form-group">
                     <label for="consig-current-rate" class="form-label" data-i18n="modules.consignado.currentRateLabel">Taxa Atual p/ Portabilidade (% a.m.)</label>
-                    <input type="number" id="consig-current-rate" class="form-input" value="2.15" min="0.5" max="10" step="0.05">
+                    <input type="number" id="consig-current-rate" class="form-input" value="2.15" min="0.1" max="20" step="any">
                   </div>
                 </div>
 
@@ -1179,7 +1182,7 @@
               <div class="kpi-card kpi-card--highlight">
                 <span class="kpi-card__label" data-i18n="modules.equities.kpis.portfolioValue">Patrimônio em Ações &amp; ETFs</span>
                 <strong class="kpi-card__value" id="eq-kpi-value">R$ 0,00</strong>
-                <span class="kpi-card__hint">B3 · NYSE · NASDAQ</span>
+                <span class="kpi-card__hint" id="eq-hint-1">B3 · NYSE · NASDAQ</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.equities.kpis.totalPnl">Resultado Acumulado (P&amp;L)</span>
@@ -1189,12 +1192,12 @@
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.equities.kpis.annualDividends">Dividendos Projetados (12M)</span>
                 <strong class="kpi-card__value kpi-card__value--gold" id="eq-kpi-divs">R$ 0,00</strong>
-                <span class="kpi-card__hint">Dividendos + JCP</span>
+                <span class="kpi-card__hint" id="eq-hint-3">Dividendos + JCP</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="modules.equities.kpis.avgYield">Dividend Yield Médio</span>
                 <strong class="kpi-card__value" id="eq-kpi-dy">0,00%</strong>
-                <span class="kpi-card__hint">Yield on Cost ponderado</span>
+                <span class="kpi-card__hint" id="eq-hint-4">Yield on Cost</span>
               </div>
             </div>
 

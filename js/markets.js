@@ -300,16 +300,27 @@
     const taxLabel = document.querySelector('[data-i18n="modules.consignado.summary.iof"]');
     if (taxLabel) taxLabel.textContent = regime.taxes.creditTaxName;
 
+    // Update KPI hints dynamically for active jurisdiction (removing BR-only hardcoding)
+    const setHint = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const isShariaNow = Boolean(shariaToggle && shariaToggle.checked);
+    setHint('consig-hint-1', `${regime.country.code} · DTI ≤ ${Math.round(regime.credit.maxDtiRatio * 100)}%`);
+    setHint('consig-hint-2', facilities.map((f) => f.short).slice(0, 3).join(' · '));
+    setHint('consig-hint-3', isShariaNow ? 'AAOIFI Sharia · Zero-Riba' : `Cap ≤ ${(regime.credit.usuryCapAnnualPct * 100).toFixed(1)}% p.a.`);
+    setHint('consig-hint-4', regime.credit.legalFramework);
+
     // Rescale default demo simulator inputs into local currency only when country changes
     if (countryChanged) {
-      const incLocal = Math.round(convert(3200, 'USD', curr));
-      const commLocal = Math.round(convert(250, 'USD', curr));
-      const amtLocal = Math.round(convert(15000, 'USD', curr));
+      const incLocal = Math.max(100, Math.round(convert(3200, 'USD', curr)));
+      const commLocal = Math.max(0, Math.round(convert(250, 'USD', curr)));
+      const amtLocal = Math.max(500, Math.round(convert(15000, 'USD', curr)));
       if (consigIncome) consigIncome.value = String(incLocal);
       if (consigCommitted) consigCommitted.value = String(commLocal);
       if (consigAmount) consigAmount.value = String(amtLocal);
       if (consigCurrentRate && facilities[0]) {
-        consigCurrentRate.value = ((facilities[0].rateMonth + 0.004) * 100).toFixed(2);
+        consigCurrentRate.value = Number(((facilities[0].rateMonth + 0.004) * 100).toFixed(2)).toString();
       }
     }
   };
@@ -584,7 +595,7 @@
     activeMarketUniverse = map;
   };
 
-  const populateTickerSelect = () => {
+  const populateTickerSelect = (countryChanged = false) => {
     rebuildMarketUniverse();
     if (!orderTicker) return;
     const current = orderTicker.value;
@@ -595,7 +606,7 @@
         return `<option value="${escapeHtml(sym)}">${escapeHtml(sym)} · ${escapeHtml(info.name)} (${escapeHtml(info.market)} · ${escapeHtml(info.currency)})</option>`;
       })
       .join('');
-    orderTicker.value = activeMarketUniverse[current] ? current : keys[0];
+    orderTicker.value = !countryChanged && activeMarketUniverse[current] ? current : keys[0];
   };
 
   const updateEquitiesContextCopy = () => {
@@ -610,6 +621,12 @@
     if (orderSub) {
       orderSub.textContent = `${eq.suitabilityNorm} · ${eq.settlementCycle} · ${eq.exchangeFeeLabel}`;
     }
+    const h1 = document.getElementById('eq-hint-1');
+    if (h1) h1.textContent = `${eq.exchange} · Global`;
+    const h3 = document.getElementById('eq-hint-3');
+    if (h3) h3.textContent = eq.hasJcp ? 'Dividendos + JCP (BR)' : `WHT ${(eq.dividendWhtPct * 100).toFixed(0)}% · ${eq.settlementCycle}`;
+    const h4 = document.getElementById('eq-hint-4');
+    if (h4) h4.textContent = `${eq.benchmarkName} · ${eq.riskFreeName}`;
     if (benchmarkLegend) {
       benchmarkLegend.innerHTML = `
         <span><i style="background:#DFC48E"></i>Valmont Global (+21.8%)</span>
@@ -908,11 +925,11 @@
   /* ==========================================================================
      BOOT & LANGUAGE / COUNTRY SYNC
      ========================================================================== */
-  const renderAllModules = (resetCreditDefaults = false) => {
-    syncCreditFormForCountry(resetCreditDefaults);
+  const renderAllModules = (countryChanged = false) => {
+    syncCreditFormForCountry(countryChanged);
     renderCreditSimulation();
     renderCreditKpisAndLedger();
-    populateTickerSelect();
+    populateTickerSelect(countryChanged);
     updateEquitiesContextCopy();
     renderBenchmarkChart();
     renderEquities();

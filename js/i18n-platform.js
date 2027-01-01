@@ -359,7 +359,7 @@
       dashboard: {
         eyebrow: 'Prototipo Interactivo · Valmont Treasury OS',
         title: 'Panel Financiero y Central de Cobros',
-        subtitle: 'Emita facturas, genere cobros PIX/SWIFT/Tarjeta, simule liquidaciones y controle el flujo de caja en vivo.',
+        subtitle: 'Emita facturas, genere cobros locales/SWIFT/Tarjeta, simule liquidaciones y controle el flujo de caja en vivo.',
         btnNewCharge: 'Nuevo Cobro',
         btnExportCsv: 'Exportar CSV',
         btnResetDemo: 'Restaurar Demo',

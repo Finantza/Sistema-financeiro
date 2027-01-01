@@ -717,7 +717,7 @@
         colPractices: '専門領域',
         colOffices: '拠点一覧',
         offices: ['サンパウロ · Av. Brig. Faria Lima, 3477', 'チューリッヒ · Bahnhofstrasse 42', 'ニューヨーク · 280 Park Avenue', 'ロンドン · 22 Berkeley Square'],
-        rights: 'Valmont Private Partners. All rights reserved.',
+        rights: 'Valmont Private Partners. 無断転載を禁じます。',
         disclaimer: '本サイトは情報提供のみを目的としており、有価証券の募集や個別の投資助言を構成するものではありません。'
       },
       jurisdiction: {
