@@ -60,7 +60,7 @@ sandbox.localStorage = {
 sandbox.location = { search: '' };
 
 const ctx = vm.createContext(sandbox);
-for (const rel of JS_FILES.slice(0, 10)) {
+for (const rel of JS_FILES.slice(0, JS_FILES.indexOf('js/main.js'))) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   vm.runInContext(src, ctx, { filename: rel });
 }
