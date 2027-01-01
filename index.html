@@ -949,7 +949,7 @@
             <div class="corridor-panel__head">
               <div>
                 <span class="eyebrow eyebrow--gold">BIS Project Agorá · Project Nexus (NGP) · SWIFT CBPR+ (pacs.008)</span>
-                <h4 class="corridor-panel__title">Cross-Border Intelligent Settlement Router</h4>
+                <h4 class="corridor-panel__title" data-i18n="jurisdiction.corridorTitle">Roteador Inteligente de Liquidação Cross-Border</h4>
               </div>
               <div class="corridor-panel__controls">
                 <select id="corridor-dest-country" name="corridor_dest" class="ledger-select" aria-label="Destination country"></select>
@@ -1196,12 +1196,12 @@
             <!-- T+1 Global Settlement & OECD CARF / CRS 2.0 / MiCA Readiness Strip -->
             <div class="t1-carf-strip" id="t1-carf-strip">
               <div class="t1-carf-cell">
-                <span class="t1-carf-cell__label">Settlement Cycle Readiness</span>
+                <span class="t1-carf-cell__label" data-i18n="jurisdiction.t1Label">Prontidão de Liquidação (T+1 / T+2)</span>
                 <strong id="t1-readiness-badge">T+2</strong>
                 <small id="t1-readiness-detail"></small>
               </div>
               <div class="t1-carf-cell">
-                <span class="t1-carf-cell__label">OECD CARF · CRS 2.0 · MiCA / DAC8</span>
+                <span class="t1-carf-cell__label" data-i18n="jurisdiction.carfLabel">OECD CARF · CRS 2.0 · MiCA / DAC8</span>
                 <strong id="carf-status-badge">CARF + CRS 2.0</strong>
                 <small id="carf-status-detail"></small>
               </div>
@@ -1884,12 +1884,12 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="charge-city" class="form-label">City / Town (&lt;TwnNm&gt; ISO 20022 Structured Address)</label>
-              <input type="text" id="charge-city" class="form-input" placeholder="e.g., São Paulo / Zurich / Tokyo">
+              <label for="charge-city" class="form-label" data-i18n="jurisdiction.cityLabel">Cidade (&lt;TwnNm&gt; Endereço Estruturado ISO 20022)</label>
+              <input type="text" id="charge-city" class="form-input" placeholder="São Paulo / Zurich / Tokyo">
             </div>
             <div class="form-group">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                <label for="charge-lei" class="form-label" style="margin-bottom:0;">LEI / vLEI (ISO 17442 · Optional)</label>
+                <label for="charge-lei" class="form-label" data-i18n="jurisdiction.leiLabel" style="margin-bottom:0;">LEI / vLEI (ISO 17442 · Opcional)</label>
                 <button type="button" id="btn-fill-lei-example" class="footer-legal-btn" style="font-size:0.68rem;letter-spacing:0.06em;">vLEI Ex.</button>
               </div>
               <input type="text" id="charge-lei" class="form-input" maxlength="20" placeholder="20-char ISO 17442 LEI (MOD 97-10)">

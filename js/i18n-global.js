@@ -90,7 +90,17 @@
       statusLimited: 'Reconhecimento Limitado',
       fxOffline: 'Câmbio ref. ISO 4217',
       fxLive: 'Câmbio sincronizado',
-      toastCountryChanged: 'Regras financeiras atualizadas para:'
+      toastCountryChanged: 'Regras financeiras atualizadas para:',
+      corridorTitle: 'Roteador Inteligente de Liquidação Cross-Border',
+      t1Label: 'Prontidão de Liquidação (T+1 / T+2)',
+      carfLabel: 'OCDE CARF · CRS 2.0 · MiCA / DAC8',
+      cityLabel: 'Cidade (<TwnNm> Endereço Estruturado ISO 20022)',
+      leiLabel: 'LEI / vLEI (ISO 17442 · Opcional)',
+      lblDepositGuarantee: 'Garantia de Depósitos & Investidor',
+      lblPolicyFx: 'Taxa Básica & Regime Cambial',
+      lblFiscalWeek: 'Ano Fiscal & Dias Bancários',
+      lblCgtWht: 'Ganho de Capital (CGT) & Dividend WHT',
+      lblT1Bis: 'Prontidão T+1 & Corredores BIS'
     },
     en: {
       selectorBtnLabel: 'Country / Rules',
@@ -131,7 +141,17 @@
       statusLimited: 'Limited Recognition',
       fxOffline: 'ISO 4217 ref. FX',
       fxLive: 'Live synced FX',
-      toastCountryChanged: 'Financial rules updated for:'
+      toastCountryChanged: 'Financial rules updated for:',
+      corridorTitle: 'Cross-Border Intelligent Settlement Router',
+      t1Label: 'Global Settlement Readiness (T+1 / T+2)',
+      carfLabel: 'OECD CARF · CRS 2.0 · MiCA / DAC8',
+      cityLabel: 'City / Town (<TwnNm> ISO 20022 Structured Address)',
+      leiLabel: 'LEI / vLEI (ISO 17442 · Optional)',
+      lblDepositGuarantee: 'Deposit & Investor Guarantee',
+      lblPolicyFx: 'Central Bank Rate & FX Regime',
+      lblFiscalWeek: 'Fiscal Year & Banking Week',
+      lblCgtWht: 'Capital Gains (CGT) & Dividend WHT',
+      lblT1Bis: 'T+1 Readiness & BIS Corridors'
     },
     es: {
       selectorBtnLabel: 'País / Reglas',
@@ -172,7 +192,17 @@
       statusLimited: 'Reconocimiento Limitado',
       fxOffline: 'Cambio ref. ISO 4217',
       fxLive: 'Cambio sincronizado',
-      toastCountryChanged: 'Reglas financieras actualizadas para:'
+      toastCountryChanged: 'Reglas financieras actualizadas para:',
+      corridorTitle: 'Enrutador Inteligente de Liquidación Transfronteriza',
+      t1Label: 'Preparación de Liquidación (T+1 / T+2)',
+      carfLabel: 'OCDE CARF · CRS 2.0 · MiCA / DAC8',
+      cityLabel: 'Ciudad (<TwnNm> Dirección Estructurada ISO 20022)',
+      leiLabel: 'LEI / vLEI (ISO 17442 · Opcional)',
+      lblDepositGuarantee: 'Garantía de Depósitos e Inversor',
+      lblPolicyFx: 'Tasa Política y Régimen Cambiario',
+      lblFiscalWeek: 'Año Fiscal y Días Bancarios',
+      lblCgtWht: 'Ganancias de Capital (CGT) y Retención WHT',
+      lblT1Bis: 'Liquidación T+1 y Corredores BIS'
     }
   };
 
@@ -553,7 +583,17 @@
         statusLimited: 'Reconnaissance Limitée',
         fxOffline: 'Change réf. ISO 4217',
         fxLive: 'Change synchronisé',
-        toastCountryChanged: 'Règles financières activées pour :'
+        toastCountryChanged: 'Règles financières activées pour :',
+        corridorTitle: 'Routeur Intelligent de Règlement Transfrontalier',
+        t1Label: 'Préparation au Règlement (T+1 / T+2)',
+        carfLabel: 'OCDE CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: 'Ville (<TwnNm> Adresse Structurée ISO 20022)',
+        leiLabel: 'LEI / vLEI (ISO 17442 · Optionnel)',
+        lblDepositGuarantee: 'Garantie des Dépôts & Investisseurs',
+        lblPolicyFx: 'Taux Directeur & Régime de Change',
+        lblFiscalWeek: 'Exercice Fiscal & Jours Bancaires',
+        lblCgtWht: 'Plus-Values (CGT) & Retenue Dividendes',
+        lblT1Bis: 'Cycle T+1 & Corridors BRI'
       }
     },
 
@@ -930,7 +970,17 @@
         statusLimited: 'Eingeschränkte Anerkennung',
         fxOffline: 'ISO 4217 Ref.-Kurs',
         fxLive: 'Live-Wechselkurs',
-        toastCountryChanged: 'Finanzregeln aktualisiert für:'
+        toastCountryChanged: 'Finanzregeln aktualisiert für:',
+        corridorTitle: 'Intelligenter Cross-Border-Abwicklungsrouter',
+        t1Label: 'Abwicklungsbereitschaft (T+1 / T+2)',
+        carfLabel: 'OECD CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: 'Stadt (<TwnNm> Strukturierte ISO-20022-Adresse)',
+        leiLabel: 'LEI / vLEI (ISO 17442 · Optional)',
+        lblDepositGuarantee: 'Einlagensicherung & Anlegerschutz',
+        lblPolicyFx: 'Leitzins & Wechselkursregime',
+        lblFiscalWeek: 'Geschäftsjahr & Bankarbeitstage',
+        lblCgtWht: 'Kapitalertragsteuer (CGT) & Quellensteuer',
+        lblT1Bis: 'T+1-Umstellung & BIZ-Korridore'
       }
     },
 
@@ -1307,7 +1357,17 @@
         statusLimited: 'Riconoscimento Limitato',
         fxOffline: 'Cambio rif. ISO 4217',
         fxLive: 'Cambio sincronizzato',
-        toastCountryChanged: 'Regole finanziarie aggiornate per:'
+        toastCountryChanged: 'Regole finanziarie aggiornate per:',
+        corridorTitle: 'Router Intelligente di Regolamento Transfrontaliero',
+        t1Label: 'Prontezza Regolamento (T+1 / T+2)',
+        carfLabel: 'OCSE CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: 'Città (<TwnNm> Indirizzo Strutturato ISO 20022)',
+        leiLabel: 'LEI / vLEI (ISO 17442 · Opzionale)',
+        lblDepositGuarantee: 'Garanzia Depositi & Investitori',
+        lblPolicyFx: 'Tasso Ufficiale & Regime Valutario',
+        lblFiscalWeek: 'Anno Fiscale & Giorni Bancari',
+        lblCgtWht: 'Plusvalenze (CGT) & Ritenuta Dividendi',
+        lblT1Bis: 'Transizione T+1 & Corridoi BRI'
       }
     }
   };

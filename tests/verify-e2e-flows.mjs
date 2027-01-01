@@ -291,10 +291,11 @@ byId.get('charge-method').value = 'pix';
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('charge-form-error').textContent.length > 0, 'Invalid BR Tax ID must be rejected');
 
-// One-click Tax ID + vLEI helper buttons -> live VoP MATCH -> succeeds & opens checkout modal
+// One-click Tax ID helper MUST immediately update VoP to MATCH even before LEI is filled
 byId.get('btn-fill-taxid-example').dispatchEvent({ type: 'click' });
-byId.get('btn-fill-lei-example').dispatchEvent({ type: 'click' });
 assert.equal(byId.get('charge-taxid').value, '18.420.915/0001-32', 'Tax ID helper must fill BR example');
+assert.ok(byId.get('vop-preview-badge').textContent.includes('MATCH'), 'Tax ID helper must immediately refresh VoP to MATCH');
+byId.get('btn-fill-lei-example').dispatchEvent({ type: 'click' });
 assert.ok(byId.get('vop-preview-badge').textContent.includes('vLEI Verified'), 'VoP must confirm vLEI Verified match');
 byId.get('new-charge-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('checkout-modal').classList.contains('is-open'), 'Checkout modal must open on valid charge');
@@ -377,12 +378,22 @@ assert.ok(byId.get('t1-readiness-badge').textContent.includes('Oct 2027'), 'DE m
 assert.ok(byId.get('carf-status-badge').textContent.includes('CARF'), 'DE must show CARF + CRS 2.0 Active');
 assert.ok(byId.get('corridor-result-grid').innerHTML.includes('BIS Project Agor'), 'DE -> CH corridor must surface BIS Project Agorá');
 
-// Buy MiCA regulated stablecoin EURC.MICA -> must show CARF badge & log CARF/MiCA in audit
+// Buy MiCA regulated stablecoin EURC.MICA -> must show CARF badge, log CARF/MiCA in audit & yield positive quarterly dividend
 byId.get('order-ticker').value = 'EURC.MICA';
 byId.get('order-qty').value = '5000';
 byId.get('equity-order-form').dispatchEvent({ type: 'submit' });
 assert.ok(byId.get('equities-tbody').innerHTML.includes('CARF · CRS 2.0'), 'MiCA digital asset must display CARF/CRS 2.0 badge');
 assert.ok(byId.get('audit-log-list').innerHTML.includes('CARF/DAC8'), 'Buying MiCA digital asset must log CARF/DAC8 in audit trail');
+assert.ok(byId.get('dividends-strip').innerHTML.includes('EURC.MICA') && !byId.get('dividends-strip').innerHTML.includes('EUR 0,00'), 'EURC.MICA $1 tokenized asset must yield a positive non-zero quarterly dividend');
+
+// Verify Cross-Border Corridor Router smart partner auto-selection (CH -> US Agorá, SG -> IN Nexus, never self-paired)
+ENG.setActiveCountry('CH');
+assert.equal(byId.get('corridor-dest-country').value, 'US', 'CH must auto-select US (never CH -> CH)');
+assert.ok(byId.get('corridor-result-grid').innerHTML.includes('BIS Project Agor'), 'CH -> US corridor must surface BIS Project Agorá');
+ENG.setActiveCountry('SG');
+assert.equal(byId.get('corridor-dest-country').value, 'IN', 'SG must auto-select IN via BIS Project Nexus');
+assert.ok(byId.get('corridor-result-grid').innerHTML.includes('BIS Project Nexus'), 'SG -> IN corridor must surface BIS Project Nexus');
+ENG.setActiveCountry('DE');
 
 // Oversell guard
 sellBtn.dispatchEvent({ type: 'click' });

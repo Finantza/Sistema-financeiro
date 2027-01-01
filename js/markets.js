@@ -810,9 +810,10 @@
       const info = allStocksCatalog[h.ticker] || activeMarketUniverse[h.ticker];
       if (!info || info.dy <= 0 || h.qty <= 0) return;
       const isJcp = isBR && info.market === 'B3' && (h.ticker === 'ITUB4' || h.ticker === 'VALE3');
-      const perShare = Number(((info.price * info.dy) / 4).toFixed(2));
+      const rawPerShare = (info.price * info.dy) / 4;
+      const perShare = rawPerShare < 0.1 ? Number(rawPerShare.toFixed(4)) : Number(rawPerShare.toFixed(2));
       const taxRate = isJcp ? 0.15 : (info.market === 'B3' && isBR ? 0 : wht);
-      const gross = h.qty * perShare;
+      const gross = h.qty * rawPerShare;
       const net = gross * (1 - taxRate);
       list.push({
         ticker: h.ticker,

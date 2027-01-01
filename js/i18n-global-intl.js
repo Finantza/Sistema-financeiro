@@ -382,7 +382,17 @@
         statusLimited: '有限承认地区',
         fxOffline: 'ISO 4217 参考汇率',
         fxLive: '实时同步汇率',
-        toastCountryChanged: '已切换金融规则至：'
+        toastCountryChanged: '已切换金融规则至：',
+        corridorTitle: '跨境智能清算路由器（BIS Agorá · Nexus · CBPR+）',
+        t1Label: '证券交收周期就绪度（T+1 / T+2）',
+        carfLabel: 'OECD CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: '城市（<TwnNm> ISO 20022 结构化地址）',
+        leiLabel: 'LEI / vLEI 全球法人识别编码（ISO 17442 · 选填）',
+        lblDepositGuarantee: '存款保险与投资者保护',
+        lblPolicyFx: '央行基准利率与汇率制度',
+        lblFiscalWeek: '财政年度与银行工作日',
+        lblCgtWht: '资本利得税 (CGT) 与股息预提税',
+        lblT1Bis: 'T+1 交收与国际清算银行通道'
       }
     },
 
@@ -759,7 +769,17 @@
         statusLimited: '限定的承認地域',
         fxOffline: 'ISO 4217 基準為替',
         fxLive: '最新為替同期済',
-        toastCountryChanged: '金融ルールを適用しました：'
+        toastCountryChanged: '金融ルールを適用しました：',
+        corridorTitle: 'クロスボーダー決済インテリジェント・ルーター',
+        t1Label: '証券決済サイクル対応状況（T+1 / T+2）',
+        carfLabel: 'OECD CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: '都市名（<TwnNm> ISO 20022 構造化住所）',
+        leiLabel: 'LEI / vLEI 法人識別子（ISO 17442 · 任意）',
+        lblDepositGuarantee: '預金保険・投資家保護制度',
+        lblPolicyFx: '中央銀行政策金利・為替制度',
+        lblFiscalWeek: '会計年度・銀行営業日',
+        lblCgtWht: 'キャピタルゲイン税 (CGT)・配当源泉税',
+        lblT1Bis: 'T+1 移行状況・BIS 決済回廊'
       }
     },
 
@@ -1136,7 +1156,17 @@
         statusLimited: 'اعتراف محدود',
         fxOffline: 'أسعار صرف ISO 4217',
         fxLive: 'أسعار صرف محدّثة',
-        toastCountryChanged: 'تم تحديث القواعد المالية لـ:'
+        toastCountryChanged: 'تم تحديث القواعد المالية لـ:',
+        corridorTitle: 'الموجّه الذكي للتسوية عبر الحدود (BIS Agorá · Nexus · CBPR+)',
+        t1Label: 'جاهزية دورة التسوية المالية (T+1 / T+2)',
+        carfLabel: 'OECD CARF · CRS 2.0 · MiCA / DAC8',
+        cityLabel: 'المدينة (<TwnNm> عنوان ISO 20022 المهيكل)',
+        leiLabel: 'معرّف الكيان القانوني LEI / vLEI (ISO 17442 · اختياري)',
+        lblDepositGuarantee: 'ضمان الودائع وحماية المستثمرين',
+        lblPolicyFx: 'سعر الفائدة المرجعي ونظام الصرف',
+        lblFiscalWeek: 'السنة المالية وأيام العمل المصرفية',
+        lblCgtWht: 'ضريبة الأرباح الرأسمالية واستقطاع التوزيعات',
+        lblT1Bis: 'جاهزية T+1 وممرات بنك التسويات الدولية'
       }
     }
   };

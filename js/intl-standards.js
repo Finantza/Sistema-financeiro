@@ -231,8 +231,10 @@
     const ctry = (reg && reg.code.slice(0, 2)) || 'BR';
     const town = record.city || (reg && reg.country.capitals && reg.country.capitals[0]) || 'São Paulo';
     const dec = eng ? eng.getCurrencyMeta(record.currency).decimals : 2;
+    const safeAmt = Math.max(0, Number(record.amount) || 0);
     const nowIso = new Date().toISOString().slice(0, 19) + 'Z';
-    const msgId = `VLM-PAIN001-${record.id}`;
+    const msgId = `VLM-PAIN001-${record.id}`.slice(0, 35);
+    const e2eId = String(record.isoId || record.id).slice(0, 35);
     const leiTag = record.lei && validateLei(record.lei) ? `\n          <Id><OrgId><LEI>${xmlEsc(record.lei.toUpperCase())}</LEI></OrgId></Id>` : '';
 
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -242,14 +244,14 @@
       <MsgId>${xmlEsc(msgId)}</MsgId>
       <CreDtTm>${nowIso}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
-      <CtrlSum>${Number(record.amount).toFixed(dec)}</CtrlSum>
+      <CtrlSum>${safeAmt.toFixed(dec)}</CtrlSum>
       <InitgPty>
         <Nm>Valmont Private Partners</Nm>
         <Id><OrgId><LEI>${xmlEsc(getSampleLeiForCountry(ctry))}</LEI></OrgId></Id>
       </InitgPty>
     </GrpHdr>
     <PmtInf>
-      <PmtInfId>PMT-${xmlEsc(record.id)}</PmtInfId>
+      <PmtInfId>${xmlEsc(`PMT-${record.id}`.slice(0, 35))}</PmtInfId>
       <PmtMtd>TRF</PmtMtd>
       <ReqdExctnDt><Dt>${xmlEsc(record.dueDate || nowIso.slice(0, 10))}</Dt></ReqdExctnDt>
       <Dbtr>
@@ -261,10 +263,10 @@
       </Dbtr>
       <CdtTrfTxInf>
         <PmtId>
-          <EndToEndId>${xmlEsc(record.isoId || record.id)}</EndToEndId>
+          <EndToEndId>${xmlEsc(e2eId)}</EndToEndId>
         </PmtId>
         <Amt>
-          <InstdAmt Ccy="${xmlEsc(record.currency)}">${Number(record.amount).toFixed(dec)}</InstdAmt>
+          <InstdAmt Ccy="${xmlEsc(record.currency)}">${safeAmt.toFixed(dec)}</InstdAmt>
         </Amt>
         <Cdtr>
           <Nm>Valmont Private Treasury (${xmlEsc(ctry)})</Nm>
@@ -298,16 +300,17 @@
     const entriesXml = records
       .map((r) => {
         const rDec = eng ? eng.getCurrencyMeta(r.currency).decimals : 2;
+        const safeAmt = Math.max(0, Number(r.amount) || 0);
         const statusCode = r.status === 'paid' ? 'BOOK' : 'PDNG';
         const leiLine = r.lei && validateLei(r.lei) ? `<LEI>${xmlEsc(r.lei.toUpperCase())}</LEI>` : '';
         return `      <Ntry>
-        <Amt Ccy="${xmlEsc(r.currency)}">${Number(r.amount).toFixed(rDec)}</Amt>
+        <Amt Ccy="${xmlEsc(r.currency)}">${safeAmt.toFixed(rDec)}</Amt>
         <CdtDbtInd>CRDT</CdtDbtInd>
         <Sts><Cd>${statusCode}</Cd></Sts>
         <ValDt><Dt>${xmlEsc(r.dueDate || today)}</Dt></ValDt>
         <NtryDtls>
           <TxDtls>
-            <Refs><EndToEndId>${xmlEsc(r.isoId || r.id)}</EndToEndId></Refs>
+            <Refs><EndToEndId>${xmlEsc(String(r.isoId || r.id).slice(0, 35))}</EndToEndId></Refs>
             <RltdPties>
               <Dbtr><Pty><Nm>${xmlEsc(r.client)}</Nm><PstlAdr><TwnNm>${xmlEsc(r.city || 'Financial Center')}</TwnNm><Ctry>${xmlEsc((r.jurisdiction || ctry).slice(0, 2))}</Ctry></PstlAdr>${leiLine}</Pty></Dbtr>
             </RltdPties>

@@ -409,12 +409,12 @@
           <div class="regime-cell"><span>${escapeHtml(j.lblSanctions || 'FATF / Sanctions')}</span><strong style="color:${regime.sanctions.level === 'standard' ? '#9DD6B2' : regime.sanctions.level === 'enhanced' ? '#DFC48E' : '#F6A6A6'}">${escapeHtml(regime.sanctions.label)}</strong></div>
           <div class="regime-cell"><span>Tax ID (KYC)</span><strong>${escapeHtml(regime.taxId.label)} (${escapeHtml(regime.taxId.example)})</strong></div>
           <div class="regime-cell"><span>DDI / ISO / Bloc</span><strong>${escapeHtml(c.dialCode)} · ${escapeHtml(c.code)} / ${escapeHtml(c.iso3)} · ${escapeHtml(c.bloc)}</strong></div>
-          <div class="regime-cell"><span>Deposit &amp; Investor Guarantee</span><strong>${escapeHtml((regime.macro && regime.macro.depositInsurance) || '—')}</strong></div>
-          <div class="regime-cell"><span>Policy Rate &amp; FX Regime</span><strong>${escapeHtml((regime.macro && regime.macro.policyRateLabel) || '—')} · ${escapeHtml((regime.macro && regime.macro.fxRegime) || '—')}</strong></div>
-          <div class="regime-cell"><span>Fiscal Year &amp; Banking Week</span><strong>${escapeHtml((regime.macro && regime.macro.fiscalYear) || 'Jan–Dec')} · ${escapeHtml((regime.macro && regime.macro.bankingWeek) || 'Mon–Fri')}</strong></div>
-          <div class="regime-cell"><span>Capital Gains / Dividend WHT</span><strong>CGT ${((regime.equities.capitalGainsTaxPct || 0) * 100).toFixed(1)}% · WHT ${((regime.equities.dividendWhtPct || 0) * 100).toFixed(1)}% · ${escapeHtml(regime.equities.exchangeFeeLabel)}</strong></div>
-          ${window.VALMONT_STANDARDS ? `<div class="regime-cell"><span>OECD CARF · CRS 2.0 · MiCA</span><strong>${escapeHtml(window.VALMONT_STANDARDS.getCarfStatus(c.code).code)}</strong></div>
-          <div class="regime-cell"><span>T+1 Settlement &amp; BIS Corridors</span><strong>${escapeHtml(window.VALMONT_STANDARDS.getSettlementTransition(c.code).badge)} · ${escapeHtml(window.VALMONT_STANDARDS.getCorridorEligibilityLabel(c.code))}</strong></div>` : ''}
+          <div class="regime-cell"><span>${escapeHtml(j.lblDepositGuarantee || 'Deposit & Investor Guarantee')}</span><strong>${escapeHtml((regime.macro && regime.macro.depositInsurance) || '—')}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblPolicyFx || 'Policy Rate & FX Regime')}</span><strong>${escapeHtml((regime.macro && regime.macro.policyRateLabel) || '—')} · ${escapeHtml((regime.macro && regime.macro.fxRegime) || '—')}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblFiscalWeek || 'Fiscal Year & Banking Week')}</span><strong>${escapeHtml((regime.macro && regime.macro.fiscalYear) || 'Jan–Dec')} · ${escapeHtml((regime.macro && regime.macro.bankingWeek) || 'Mon–Fri')}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblCgtWht || 'Capital Gains / Dividend WHT')}</span><strong>CGT ${((regime.equities.capitalGainsTaxPct || 0) * 100).toFixed(1)}% · WHT ${((regime.equities.dividendWhtPct || 0) * 100).toFixed(1)}% · ${escapeHtml(regime.equities.exchangeFeeLabel)}</strong></div>
+          ${window.VALMONT_STANDARDS ? `<div class="regime-cell"><span>${escapeHtml(j.carfLabel || 'OECD CARF · CRS 2.0 · MiCA')}</span><strong>${escapeHtml(window.VALMONT_STANDARDS.getCarfStatus(c.code).code)}</strong></div>
+          <div class="regime-cell"><span>${escapeHtml(j.lblT1Bis || 'T+1 Settlement & BIS Corridors')}</span><strong>${escapeHtml(window.VALMONT_STANDARDS.getSettlementTransition(c.code).badge)} · ${escapeHtml(window.VALMONT_STANDARDS.getCorridorEligibilityLabel(c.code))}</strong></div>` : ''}
         </div>
       `;
     }

@@ -475,9 +475,18 @@
 
     if (corridorDestSelect) {
       const prevDest = corridorDestSelect.value;
+      const fromCode = active ? active.code : 'BR';
+      const nexusSet = getStandards()?.NEXUS_COUNTRIES;
+      const smartDefault =
+        fromCode === 'SG'
+          ? 'IN'
+          : nexusSet && nexusSet.has(fromCode)
+          ? 'SG'
+          : fromCode === 'CH'
+          ? 'US'
+          : 'CH';
       corridorDestSelect.innerHTML = optionsHtml;
-      const smartDefault = active && active.code === 'SG' ? 'IN' : active && active.code === 'US' ? 'CH' : 'CH';
-      corridorDestSelect.value = prevDest || smartDefault;
+      corridorDestSelect.value = prevDest && prevDest !== fromCode ? prevDest : smartDefault;
     }
   };
 
@@ -489,8 +498,12 @@
     const eng = getEngine();
     if (!std || !eng || !corridorResultGrid) return;
     const fromCode = eng.getActiveCountryCode();
-    const toCode = corridorDestSelect?.value || (fromCode === 'CH' ? 'US' : 'CH');
-    const amount = parseFloat(corridorAmountInput?.value || '50000') || 50000;
+    let toCode = corridorDestSelect?.value || (fromCode === 'CH' ? 'US' : 'CH');
+    if (toCode === fromCode && corridorDestSelect) {
+      toCode = fromCode === 'CH' ? 'US' : 'CH';
+      corridorDestSelect.value = toCode;
+    }
+    const amount = Math.max(1, parseFloat(corridorAmountInput?.value || '50000') || 50000);
     const res = std.evaluateCorridor(fromCode, toCode, amount);
     if (!res) return;
 
@@ -504,7 +517,7 @@
           <div class="corridor-card ${bestClass}">
             <span class="corridor-card__tag">${escapeHtml(tag)}</span>
             <strong class="corridor-card__name">${escapeHtml(opt.name)}</strong>
-            <span class="corridor-card__net">${res.blocked ? '—' : formatMoney(opt.netReceive, res.toCurr)}</span>
+            <span class="corridor-card__net">${res.blocked ? '—' : `${formatMoney(amount, res.fromCurr)} → ${formatMoney(opt.netReceive, res.toCurr)}`}</span>
             <span class="corridor-card__meta">${escapeHtml(opt.speed)} · Cost ${totalCostPct}% ${opt.atomic ? '· Atomic PvP' : ''}</span>
             <span class="corridor-card__meta">${escapeHtml(opt.standard)}</span>
           </div>`;
@@ -1328,6 +1341,7 @@
     if (reg && chargeTaxId) {
       chargeTaxId.value = reg.taxId.example;
       if (chargeFormError) chargeFormError.textContent = '';
+      updateFeePreview();
     }
   });
 
@@ -1485,6 +1499,7 @@
     const regime = event.detail && event.detail.regime;
     if (regime) {
       displayCurrency = regime.country.currency;
+      if (corridorDestSelect) corridorDestSelect.value = '';
       populateGlobalSelects();
       setDefaultDueDate();
       pushAudit(
