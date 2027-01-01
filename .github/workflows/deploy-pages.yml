@@ -5,24 +5,51 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run global compliance, E2E & security suites
+        run: |
+          node tests/verify-global-rules.mjs
+          node tests/verify-e2e-flows.mjs
+          node tests/verify-security.mjs
+
   deploy:
+    needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Stage public static assets only (exclude tests)
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js assets _site/
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -30,7 +57,7 @@ jobs:
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: "_site"
 
       - name: Deploy to GitHub Pages
         id: deployment

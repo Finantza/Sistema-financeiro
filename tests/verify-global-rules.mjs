@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const ROOT = path.resolve('d:/Nova pasta/GitHub/sistemafinanceiro/Sistema financeiro');
 
 const JS_FILES = [
+  'js/security.js',
   'js/jurisdictions-data.js',
   'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',

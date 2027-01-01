@@ -148,6 +148,7 @@
 
   const getEngine = () => window.VALMONT_ENGINE;
   const getRegime = () => (getEngine() ? getEngine().getActiveRegime() : null);
+  const getSec = () => window.VALMONT_SECURITY;
 
   const getLang = () => {
     const l = (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
@@ -181,7 +182,9 @@
   };
 
   const escapeHtml = (s) =>
-    String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    getSec()
+      ? getSec().escapeHtml(s)
+      : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const showToast = (msg) => {
     const toast = document.getElementById('treasury-toast');
@@ -242,12 +245,14 @@
   /* ==========================================================================
      PERSISTENCE
      ========================================================================== */
-  const loadList = (key, fallback) => {
+  const loadList = (key, fallback, sanitizer) => {
     try {
       const raw = window.localStorage.getItem(key);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+        const sec = getSec();
+        const parsed = sec ? sec.safeJsonParse(raw, null) : JSON.parse(raw);
+        const clean = sanitizer && sec ? sanitizer(parsed) : (Array.isArray(parsed) && parsed.length ? parsed : null);
+        if (clean && clean.length) return clean;
       }
     } catch (_) {
       // Ignore
@@ -588,7 +593,8 @@
     const j = getJ();
     const regime = getRegime();
     const sim = simulateCredit();
-    const client = (consigClient?.value || '').trim();
+    const sec = getSec();
+    const client = sec ? sec.sanitizeText(consigClient?.value, 140) : (consigClient?.value || '').trim();
 
     if (sim.exceedsUsury) {
       if (consigError) consigError.textContent = j.usuryWarning || 'Exceeds legal rate cap.';
@@ -600,7 +606,8 @@
     }
     if (consigError) consigError.textContent = '';
 
-    const id = `CRD-${new Date().getFullYear()}-${Math.floor(4200 + Math.random() * 5000)}`;
+    const seq = sec ? sec.secureRandomInt(4200, 9199) : Math.floor(4200 + Math.random() * 5000);
+    const id = `CRD-${new Date().getFullYear()}-${seq}`;
     consigContracts.unshift({
       id,
       client,
@@ -1142,7 +1149,8 @@
   });
 
   indexAllCatalogStocks();
-  consigContracts = loadList(CONSIG_KEY, DEFAULT_CONTRACTS);
-  holdings = loadList(EQUITIES_KEY, DEFAULT_HOLDINGS);
+  const secBoot = getSec();
+  consigContracts = loadList(CONSIG_KEY, DEFAULT_CONTRACTS, secBoot?.sanitizeStoredContracts);
+  holdings = loadList(EQUITIES_KEY, DEFAULT_HOLDINGS, secBoot?.sanitizeStoredHoldings);
   renderAllModules(true);
 })();

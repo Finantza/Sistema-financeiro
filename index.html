@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://open.er-api.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
   <!-- SEO Primário -->
   <title>VALMONT PRIVATE | Gestão Patrimonial, Inteligência Financeira &amp; Estratégia Empresarial</title>
@@ -1922,7 +1924,7 @@
           <div class="form-row form-row--three">
             <div class="form-group">
               <label for="charge-amount" class="form-label" data-i18n="platform.chargeModal.amountLabel">Valor bruto *</label>
-              <input type="number" id="charge-amount" class="form-input" min="10" step="0.01" placeholder="25000.00" required>
+              <input type="number" id="charge-amount" class="form-input" min="1" max="1000000000000" step="any" placeholder="25000.00" required>
             </div>
             <div class="form-group">
               <label for="charge-currency" class="form-label" data-i18n="platform.chargeModal.currencyLabel">Moeda *</label>
@@ -2141,7 +2143,8 @@
   <!-- Discreet Executive Toast -->
   <div class="toast" id="treasury-toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Scripts: Global Data & Regulatory Engine -> Dictionaries -> Controllers -->
+  <!-- Scripts: Security -> Global Data & Regulatory Engine -> Dictionaries -> Controllers -->
+  <script src="js/security.js" defer></script>
   <script src="js/jurisdictions-data.js" defer></script>
   <script src="js/regimes-tier1-extra.js" defer></script>
   <script src="js/regimes-engine.js" defer></script>

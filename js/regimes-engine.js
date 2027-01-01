@@ -1460,16 +1460,24 @@
     try {
       const raw = window.localStorage.getItem(FX_CACHE_KEY);
       if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.rates && Date.now() - parsed.ts < FX_CACHE_TTL_MS) {
+      const sec = window.VALMONT_SECURITY;
+      const parsed = sec ? sec.safeJsonParse(raw, null) : JSON.parse(raw);
+      if (parsed && parsed.rates && typeof parsed.ts === 'number' && Date.now() - parsed.ts < FX_CACHE_TTL_MS) {
+        let applied = 0;
         Object.keys(CURRENCIES).forEach((code) => {
-          if (typeof parsed.rates[code] === 'number' && parsed.rates[code] > 0) {
-            fxRatesPerUSD[code] = parsed.rates[code];
+          const candidate = parsed.rates[code];
+          const refRate = CURRENCIES[code][2];
+          const ok = sec ? sec.isPlausibleFxRate(candidate, refRate) : (typeof candidate === 'number' && candidate > 0);
+          if (ok) {
+            fxRatesPerUSD[code] = candidate;
+            applied++;
           }
         });
-        fxSource = 'live-cached';
-        fxUpdatedAt = parsed.date || fxUpdatedAt;
-        return true;
+        if (applied > 0) {
+          fxSource = 'live-cached';
+          fxUpdatedAt = sec ? sec.sanitizeText(parsed.date || fxUpdatedAt, 32) : (parsed.date || fxUpdatedAt);
+          return true;
+        }
       }
     } catch (_) {
       // Ignore storage errors
@@ -1480,23 +1488,39 @@
   const syncLiveFxRates = async () => {
     if (loadCachedFx()) return { source: fxSource, updatedAt: fxUpdatedAt };
     if (typeof fetch !== 'function') return { source: fxSource, updatedAt: fxUpdatedAt };
+    const fxUrl = 'https://open.er-api.com/v6/latest/USD';
+    const sec = window.VALMONT_SECURITY;
+    if (sec && !sec.isSafeExternalUrl(fxUrl, ['open.er-api.com'])) {
+      return { source: fxSource, updatedAt: fxUpdatedAt };
+    }
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 3500);
-      const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal });
+      const res = await fetch(fxUrl, {
+        signal: controller.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer'
+      });
       clearTimeout(timer);
       if (!res.ok) return { source: fxSource, updatedAt: fxUpdatedAt };
       const data = await res.json();
-      if (data && data.result === 'success' && data.rates) {
+      if (data && data.result === 'success' && data.rates && typeof data.rates === 'object') {
+        const safeRates = {};
         Object.keys(CURRENCIES).forEach((code) => {
-          if (typeof data.rates[code] === 'number' && data.rates[code] > 0) {
-            fxRatesPerUSD[code] = data.rates[code];
+          const candidate = data.rates[code];
+          const refRate = CURRENCIES[code][2];
+          const ok = sec ? sec.isPlausibleFxRate(candidate, refRate) : (typeof candidate === 'number' && candidate > 0);
+          if (ok) {
+            fxRatesPerUSD[code] = candidate;
+            safeRates[code] = candidate;
           }
         });
         fxSource = 'live-api';
-        fxUpdatedAt = (data.time_last_update_utc || '').slice(0, 16) || new Date().toISOString().slice(0, 10);
+        fxUpdatedAt = sec
+          ? sec.sanitizeText((data.time_last_update_utc || '').slice(0, 16) || new Date().toISOString().slice(0, 10), 32)
+          : ((data.time_last_update_utc || '').slice(0, 16) || new Date().toISOString().slice(0, 10));
         try {
-          window.localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ ts: Date.now(), date: fxUpdatedAt, rates: data.rates }));
+          window.localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ ts: Date.now(), date: fxUpdatedAt, rates: safeRates }));
         } catch (_) {
           // Ignore storage quota errors
         }

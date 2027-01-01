@@ -217,13 +217,19 @@
   /* ==========================================================================
      4. ISO 20022 NATIVE XML GENERATORS (pain.001.001.09 & camt.053.001.08)
      ========================================================================== */
-  const xmlEsc = (s) =>
-    String(s || '')
+  const xmlEsc = (s, maxLen = 0) => {
+    if (window.VALMONT_SECURITY && typeof window.VALMONT_SECURITY.escapeXml === 'function') {
+      return window.VALMONT_SECURITY.escapeXml(s, maxLen);
+    }
+    let clean = String(s || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\]\]>/g, ']]&gt;');
+    if (maxLen > 0 && clean.length > maxLen) clean = clean.slice(0, maxLen);
+    return clean
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&apos;');
+  };
 
   const generatePain001Xml = (record, regime) => {
     const eng = window.VALMONT_ENGINE;
@@ -255,28 +261,28 @@
       <PmtMtd>TRF</PmtMtd>
       <ReqdExctnDt><Dt>${xmlEsc(record.dueDate || nowIso.slice(0, 10))}</Dt></ReqdExctnDt>
       <Dbtr>
-        <Nm>${xmlEsc(record.client)}</Nm>
+        <Nm>${xmlEsc(record.client, 140)}</Nm>
         <PstlAdr>
-          <TwnNm>${xmlEsc(town)}</TwnNm>
-          <Ctry>${xmlEsc(ctry)}</Ctry>
+          <TwnNm>${xmlEsc(town, 35)}</TwnNm>
+          <Ctry>${xmlEsc(ctry, 2)}</Ctry>
         </PstlAdr>${leiTag}
       </Dbtr>
       <CdtTrfTxInf>
         <PmtId>
-          <EndToEndId>${xmlEsc(e2eId)}</EndToEndId>
+          <EndToEndId>${xmlEsc(e2eId, 35)}</EndToEndId>
         </PmtId>
         <Amt>
-          <InstdAmt Ccy="${xmlEsc(record.currency)}">${safeAmt.toFixed(dec)}</InstdAmt>
+          <InstdAmt Ccy="${xmlEsc(record.currency, 3)}">${safeAmt.toFixed(dec)}</InstdAmt>
         </Amt>
         <Cdtr>
-          <Nm>Valmont Private Treasury (${xmlEsc(ctry)})</Nm>
+          <Nm>Valmont Private Treasury (${xmlEsc(ctry, 2)})</Nm>
           <PstlAdr>
-            <TwnNm>${xmlEsc(town)}</TwnNm>
-            <Ctry>${xmlEsc(ctry)}</Ctry>
+            <TwnNm>${xmlEsc(town, 35)}</TwnNm>
+            <Ctry>${xmlEsc(ctry, 2)}</Ctry>
           </PstlAdr>
         </Cdtr>
         <RmtInf>
-          <Ustrd>${xmlEsc(record.desc)} | KYC:${xmlEsc(record.taxId || 'N/A')}</Ustrd>
+          <Ustrd>${xmlEsc(`${record.desc || ''} | KYC:${record.taxId || 'N/A'}`, 140)}</Ustrd>
         </RmtInf>
       </CdtTrfTxInf>
     </PmtInf>
@@ -633,7 +639,7 @@ ${entriesXml}
       });
   };
 
-  window.VALMONT_STANDARDS = {
+  const standardsApi = Object.freeze({
     validateLei,
     buildValidLei,
     getSampleLeiForCountry,
@@ -651,8 +657,15 @@ ${entriesXml}
     calcExtraPaymentImpact,
     getBankingSessionStatus,
     compareJurisdictions,
-    DIGITAL_REGULATED_ASSETS,
+    DIGITAL_REGULATED_ASSETS: Object.freeze(DIGITAL_REGULATED_ASSETS.map((a) => Object.freeze({ ...a }))),
     NEXUS_COUNTRIES,
     AGORA_CURRENCIES
-  };
+  });
+
+  Object.defineProperty(window, 'VALMONT_STANDARDS', {
+    value: standardsApi,
+    writable: false,
+    configurable: false,
+    enumerable: true
+  });
 })();

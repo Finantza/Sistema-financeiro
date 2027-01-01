@@ -273,6 +273,7 @@ sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
 
 const ALL_SCRIPTS = [
+  'js/security.js',
   'js/jurisdictions-data.js',
   'js/regimes-tier1-extra.js',
   'js/regimes-engine.js',

@@ -103,12 +103,10 @@
   let lastSubmission = null;
   let countersAnimated = false;
 
+  const getSec = () => window.VALMONT_SECURITY;
   const escapeHtml = (s) =>
-    String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    getSec() ? getSec().escapeHtml(s) : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const sanitizeRichHtml = (html) => (getSec() ? getSec().sanitizeHtmlAllowlist(html) : html);
 
   /* ==========================================================================
      I18N HELPER & ENGINE (9 LANGUAGES + RTL)
@@ -212,7 +210,7 @@
 
       document.querySelectorAll('[data-i18n-html]').forEach((el) => {
         const val = resolveKey(t, el.dataset.i18nHtml);
-        if (typeof val === 'string') el.innerHTML = val;
+        if (typeof val === 'string') el.innerHTML = sanitizeRichHtml(val);
       });
 
       document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
@@ -226,11 +224,11 @@
       });
 
       if (heroCitiesEl && Array.isArray(t.hero.cities)) {
-        heroCitiesEl.innerHTML = t.hero.cities.map((city) => `<li>${city}</li>`).join('');
+        heroCitiesEl.innerHTML = t.hero.cities.map((city) => `<li>${escapeHtml(city)}</li>`).join('');
       }
 
       if (footerOfficesEl && Array.isArray(t.footer.offices)) {
-        footerOfficesEl.innerHTML = t.footer.offices.map((office) => `<li>${office}</li>`).join('');
+        footerOfficesEl.innerHTML = t.footer.offices.map((office) => `<li>${escapeHtml(office)}</li>`).join('');
       }
 
       document.querySelectorAll('[data-metric-index]').forEach((el) => {
@@ -394,7 +392,7 @@
     if (contactConsentSpan) {
       const baseHtml = resolveKey(getDict(), 'compliance.contactConsentHtml');
       if (typeof baseHtml === 'string') {
-        contactConsentSpan.innerHTML = baseHtml.replace(/LGPD \/ GDPR/g, escapeHtml(regime.privacyLaw.code));
+        contactConsentSpan.innerHTML = sanitizeRichHtml(baseHtml.replace(/LGPD \/ GDPR/g, escapeHtml(regime.privacyLaw.code)));
       }
     }
 
@@ -1153,11 +1151,14 @@
     if (!validateForm()) return;
 
     const t = getDict();
-    const nome = document.getElementById('nome').value.trim();
-    const empresa = document.getElementById('empresa').value.trim();
-    const objetivo = objectiveSelect.value;
-    const mensagem = document.getElementById('mensagem').value.trim();
-    const protocolCode = `VP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    const sec = getSec();
+    const clean = (v, max) => (sec ? sec.sanitizeText(v, max) : String(v || '').trim().slice(0, max));
+    const nome = clean(document.getElementById('nome').value, 120);
+    const empresa = clean(document.getElementById('empresa').value, 120);
+    const objetivo = clean(objectiveSelect.value, 80);
+    const mensagem = clean(document.getElementById('mensagem').value, 600);
+    const rnd = sec ? sec.secureRandomInt(1000, 9999) : Math.floor(1000 + Math.random() * 9000);
+    const protocolCode = `VP-${new Date().getFullYear()}-${String(rnd)}`;
 
     lastSubmission = { nome, empresa, objetivo, mensagem, protocolCode };
     contactForm.hidden = true;

@@ -137,6 +137,7 @@
 
   const getEngine = () => window.VALMONT_ENGINE;
   const getStandards = () => window.VALMONT_STANDARDS;
+  const getSec = () => window.VALMONT_SECURITY;
 
   const getLang = () => {
     const htmlLang = (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
@@ -186,11 +187,13 @@
   };
 
   const escapeHtml = (str) =>
-    String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    getSec()
+      ? getSec().escapeHtml(str)
+      : String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
 
   // DOM References
   const currencySwitchEl = document.getElementById('currency-switch');
@@ -317,8 +320,10 @@
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+        const sec = getSec();
+        const parsed = sec ? sec.safeJsonParse(saved, null) : JSON.parse(saved);
+        const clean = sec ? sec.sanitizeStoredRecords(parsed) : (Array.isArray(parsed) && parsed.length ? parsed : null);
+        if (clean && clean.length) return clean;
       }
     } catch (_) {
       // Ignore
@@ -328,12 +333,14 @@
 
   const loadAudit = () => {
     const std = getStandards();
+    const sec = getSec();
     let list = DEFAULT_AUDIT.map((a) => ({ ...a }));
     try {
       const saved = window.localStorage.getItem(AUDIT_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length) list = parsed;
+        const parsed = sec ? sec.safeJsonParse(saved, null) : JSON.parse(saved);
+        const clean = sec ? sec.sanitizeStoredAudit(parsed) : (Array.isArray(parsed) && parsed.length ? parsed : null);
+        if (clean && clean.length) list = clean;
       }
     } catch (_) {
       // Ignore
@@ -1142,9 +1149,8 @@
     const statusLabel = p.dashboard.status[r.status] || r.status;
     const endonym = (regime.country.endonyms && regime.country.endonyms[0]) || regime.country.nameEn;
 
-    const win = window.open('', '_blank', 'width=760,height=720');
-    if (!win) return;
-    win.document.write(`<!DOCTYPE html><html dir="${document.documentElement.dir || 'ltr'}"><head><meta charset="UTF-8"><title>Valmont Private · ${escapeHtml(r.id)}</title>
+    const dirSafe = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+    const receiptHtml = `<!DOCTYPE html><html dir="${dirSafe}"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"><title>Valmont Private · ${escapeHtml(r.id)}</title>
       <style>
         body{font-family:Georgia,serif;color:#0D1320;padding:44px;max-width:680px;margin:auto;line-height:1.6}
         .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #C5A467;padding-bottom:18px;margin-bottom:24px}
@@ -1164,14 +1170,36 @@
         <tr><td>${escapeHtml(cm.methodLabel)}</td><td>${escapeHtml(methodName)}</td></tr>
         <tr><td>${escapeHtml(regime.paymentRails.bankAccountFormat.f1Label)}</td><td>${escapeHtml(regime.paymentRails.bankAccountFormat.f1Val)}</td></tr>
         <tr><td>${escapeHtml(cm.dueLabel)}</td><td>${escapeHtml(formatDate(r.dueDate))}</td></tr>
-        <tr><td>${escapeHtml(cm.grossLabel)}</td><td>${formatMoney(r.amount, r.currency)}</td></tr>
-        <tr><td>${escapeHtml(cm.feeLabel)}</td><td>${formatMoney(fee, r.currency)}</td></tr>
-        <tr><td>${escapeHtml(regime.taxes.txTaxName)}</td><td>${formatMoney(tax, r.currency)}</td></tr>
-        <tr><td><strong>${escapeHtml(cm.netLabel)}</strong></td><td><strong>${formatMoney(net, r.currency)}</strong></td></tr>
+        <tr><td>${escapeHtml(cm.grossLabel)}</td><td>${escapeHtml(formatMoney(r.amount, r.currency))}</td></tr>
+        <tr><td>${escapeHtml(cm.feeLabel)}</td><td>${escapeHtml(formatMoney(fee, r.currency))}</td></tr>
+        <tr><td>${escapeHtml(regime.taxes.txTaxName)}</td><td>${escapeHtml(formatMoney(tax, r.currency))}</td></tr>
+        <tr><td><strong>${escapeHtml(cm.netLabel)}</strong></td><td><strong>${escapeHtml(formatMoney(net, r.currency))}</strong></td></tr>
       </table>
       <p class="foot"><strong>Regulatory Framework:</strong> ${escapeHtml(regime.centralBank)} · ${escapeHtml(regime.securitiesRegulator)} · ${escapeHtml(regime.fiu)} · ${escapeHtml(regime.privacyLaw.name)} · ${escapeHtml(regime.taxReporting)} · ISO 20022</p>
-      <script>window.onload=function(){window.print();};</script></body></html>`);
-    win.document.close();
+      </body></html>`;
+
+    const win = window.open('', '_blank', 'width=760,height=720');
+    if (!win) return;
+    try {
+      win.opener = null;
+    } catch (_) {
+      // Ignore read-only opener environments
+    }
+    if (typeof DOMParser !== 'undefined') {
+      const parsedDoc = new DOMParser().parseFromString(receiptHtml, 'text/html');
+      const imported = win.document.importNode(parsedDoc.documentElement, true);
+      win.document.replaceChild(imported, win.document.documentElement);
+    } else if (win.document && win.document.body) {
+      win.document.body.textContent = `${r.id} · ${r.client} · ${formatMoney(net, r.currency)}`;
+    }
+    setTimeout(() => {
+      try {
+        win.focus();
+        win.print();
+      } catch (_) {
+        // Ignore print errors in headless environments
+      }
+    }, 180);
   };
 
   const exportCsv = () => {
@@ -1222,7 +1250,7 @@
         r.dueDate,
         r.status
       ]
-        .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+        .map((cell) => (getSec() ? getSec().sanitizeCsvCell(cell) : `"${String(cell).replace(/"/g, '""')}"`))
         .join(',');
     });
     const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
@@ -1446,17 +1474,19 @@
     const p = getP();
     const j = getJ();
     const eng = getEngine();
-    const client = (chargeClient?.value || '').trim();
-    const desc = (chargeDesc?.value || '').trim();
-    const taxId = (chargeTaxId?.value || '').trim();
-    const city = (chargeCity?.value || '').trim();
-    const lei = (chargeLei?.value || '').replace(/\s+/g, '').toUpperCase();
+    const sec = getSec();
+    const clean = (v, max) => (sec ? sec.sanitizeText(v, max) : String(v || '').trim().slice(0, max));
+    const client = clean(chargeClient?.value, 140);
+    const desc = clean(chargeDesc?.value, 140);
+    const taxId = clean(chargeTaxId?.value, 40);
+    const city = clean(chargeCity?.value, 35);
+    const lei = clean(chargeLei?.value, 20).replace(/\s+/g, '').toUpperCase();
     const jurisdiction = chargeJurisdiction?.value || (eng ? eng.getActiveCountryCode() : 'BR');
     const targetRegime = eng ? eng.getRegime(jurisdiction) : getActiveRegime();
-    const amount = parseFloat(chargeAmount?.value || '0');
+    const amount = sec ? sec.clampAmount(parseFloat(chargeAmount?.value || '0'), 0, 1e12) : parseFloat(chargeAmount?.value || '0');
     const currency = chargeCurrency?.value || (targetRegime ? targetRegime.country.currency : 'USD');
     const method = chargeMethod?.value || 'pix';
-    const dueDate = chargeDue?.value || new Date().toISOString().slice(0, 10);
+    const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(chargeDue?.value || '') ? chargeDue.value : new Date().toISOString().slice(0, 10);
 
     if (client.length < 2 || desc.length < 2 || !Number.isFinite(amount) || amount <= 0) {
       if (chargeFormError) chargeFormError.textContent = p.chargeModal.validationError;
@@ -1488,7 +1518,7 @@
       return;
     }
 
-    const seq = Math.floor(8500 + Math.random() * 1400);
+    const seq = sec ? sec.secureRandomInt(8500, 9899) : Math.floor(8500 + Math.random() * 1400);
     const compactDate = dueDate.replace(/-/g, '');
     const id = `VLM-${new Date().getFullYear()}-${seq}`;
     const newRecord = {
@@ -1601,7 +1631,8 @@
   document.addEventListener('valmont:treasurycredit', (event) => {
     const d = event.detail || {};
     if (!d.amount || d.amount <= 0) return;
-    const seq = Math.floor(9000 + Math.random() * 900);
+    const sec = getSec();
+    const seq = sec ? sec.secureRandomInt(9000, 9899) : Math.floor(9000 + Math.random() * 900);
     const today = new Date().toISOString().slice(0, 10);
     const id = `VLM-${new Date().getFullYear()}-${seq}`;
     const jCode = d.jurisdiction || (getActiveRegime() ? getActiveRegime().code : 'BR');

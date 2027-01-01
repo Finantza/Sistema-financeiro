@@ -22,12 +22,14 @@
   window.VALMONT_LANG_META = LANG_META;
   window.VALMONT_SUPPORTED_LANGS = Object.keys(LANG_META);
 
+  const FORBIDDEN_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   const deepMerge = (base, override) => {
     if (!override || typeof override !== 'object' || Array.isArray(override)) {
       return override !== undefined ? override : base;
     }
     const out = Array.isArray(base) ? [...base] : { ...(base || {}) };
     Object.keys(override).forEach((k) => {
+      if (FORBIDDEN_MERGE_KEYS.has(k) || !Object.prototype.hasOwnProperty.call(override, k)) return;
       if (
         override[k] &&
         typeof override[k] === 'object' &&
