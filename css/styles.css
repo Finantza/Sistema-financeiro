@@ -4747,3 +4747,32 @@ html[dir="rtl"] .corridor-card__btn {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+.service-catalog-card__meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.sla-pill {
+  padding: 0.14rem 0.45rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #B4BCC9;
+}
+
+.sla-pill--priority {
+  border-color: rgba(127, 166, 232, 0.45);
+  color: #9CC0F5;
+  background: rgba(127, 166, 232, 0.08);
+}
+
+.sla-pill--dedicated {
+  border-color: rgba(197, 164, 103, 0.55);
+  color: var(--gold-light);
+  background: rgba(197, 164, 103, 0.12);
+}

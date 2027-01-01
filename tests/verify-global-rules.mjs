@@ -324,7 +324,12 @@ const requiredIds = [
   'client-reg-form',
   'service-reg-form',
   'clients-tbody',
-  'services-grid'
+  'services-grid',
+  'mandates-tbody',
+  'srv-sla',
+  'service-search',
+  'service-cycle-filter',
+  'btn-export-services-csv'
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes(`id="${id}"`), `index.html missing required id="${id}"`);

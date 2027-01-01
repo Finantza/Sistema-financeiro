@@ -175,16 +175,17 @@ const regEl = (tag, id, attrs = {}) => {
   ['div', 'panel-treasury'], ['div', 'panel-consignado'], ['div', 'panel-equities'], ['div', 'panel-registry'],
   // Tab 04 Clients Registry & Services Catalog
   ['strong', 'reg-kpi-clients'], ['span', 'reg-kpi-clients-hint'], ['strong', 'reg-kpi-kyc'], ['span', 'reg-kpi-kyc-hint'],
-  ['strong', 'reg-kpi-services'], ['strong', 'reg-kpi-mrr'],
+  ['strong', 'reg-kpi-services'], ['strong', 'reg-kpi-mrr'], ['span', 'reg-kpi-mrr-hint'],
   ['form', 'client-reg-form'], ['input', 'reg-edit-id'], ['input', 'reg-client-name'], ['select', 'reg-client-type', { value: 'pj' }],
   ['select', 'reg-client-country', { value: 'BR' }], ['input', 'reg-client-taxid'], ['input', 'reg-client-lei'],
   ['input', 'reg-client-city'], ['input', 'reg-client-email'], ['input', 'reg-client-phone'], ['select', 'reg-client-risk', { value: 'qualified' }],
   ['span', 'reg-client-error'], ['button', 'btn-reg-cancel-edit'], ['button', 'btn-reg-fill-taxid'], ['button', 'btn-reg-fill-lei'],
   ['input', 'reg-client-search'], ['select', 'reg-client-type-filter', { value: 'all' }], ['tbody', 'clients-tbody'],
   ['form', 'service-reg-form'], ['input', 'srv-edit-id'], ['button', 'btn-srv-cancel-edit'], ['button', 'btn-export-clients-csv'], ['input', 'srv-name'], ['select', 'srv-category', { value: 'wealth' }],
-  ['select', 'srv-cycle', { value: 'monthly' }], ['input', 'srv-price'], ['select', 'srv-method', { value: 'pix' }],
-  ['input', 'srv-desc'], ['span', 'srv-error'], ['select', 'service-assign-client'],
-  ['select', 'service-category-filter', { value: 'all' }], ['div', 'services-grid'],
+  ['select', 'srv-cycle', { value: 'monthly' }], ['input', 'srv-price'], ['select', 'srv-method', { value: 'pix' }], ['select', 'srv-sla', { value: 'priority' }],
+  ['input', 'srv-desc'], ['span', 'srv-error'], ['select', 'service-assign-client'], ['input', 'service-search'],
+  ['select', 'service-category-filter', { value: 'all' }], ['select', 'service-cycle-filter', { value: 'all' }],
+  ['button', 'btn-export-services-csv'], ['div', 'services-grid'], ['tbody', 'mandates-tbody'],
   ['span', 'consig-eyebrow-dynamic'], ['p', 'consig-subtitle-dynamic'],
   ['input', 'consig-sharia-toggle'], ['span', 'consig-sharia-badge'],
   ['strong', 'consig-kpi-margin'], ['strong', 'consig-kpi-volume'], ['strong', 'consig-kpi-rate'], ['strong', 'consig-kpi-savings'],
@@ -603,6 +604,18 @@ assert.ok(
   byId.get('ledger-tbody').innerHTML.includes('Sakura Holdings K.K.') && byId.get('ledger-tbody').innerHTML.includes('E2E-JP-SRV'),
   'Contracting service must create a receivable in Tab 01 Treasury'
 );
+assert.ok(byId.get('mandates-tbody').innerHTML.includes('Tokyo Cross-Border Trust Mandate v2'), 'Contracting service must create active mandate in mandates ledger');
+assert.ok(byId.get('reg-kpi-mrr-hint').textContent.includes('ARR'), 'MRR hint must display live ARR');
+
+// Recurring cycle billing + complete mandate + export mandates CSV
+const mndIdMatch = byId.get('mandates-tbody').innerHTML.match(/data-bill-mandate="(MND-[^"]+)"/);
+assert.ok(mndIdMatch, 'Bill Cycle button must appear on newly created mandate');
+byId.get('mandates-tbody').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-bill-mandate': mndIdMatch[1] }) });
+assert.ok(byId.get('mandates-tbody').innerHTML.includes('2× billed'), 'Billing recurring cycle must increment billedCount');
+byId.get('btn-export-services-csv').dispatchEvent({ type: 'click' });
+assert.ok(byId.get('audit-log-list').innerHTML.includes('service mandates CSV'), 'Mandates CSV export must log to DORA audit trail');
+byId.get('mandates-tbody').dispatchEvent({ type: 'click', target: new FakeEl('button', '', { 'data-complete-mandate': mndIdMatch[1] }) });
+assert.ok(byId.get('audit-log-list').innerHTML.includes('Completed service mandate'), 'Completing mandate must log to DORA audit trail');
 
 // Reset Demo restores Tab 04 cleanly
 byId.get('btn-reset-demo').dispatchEvent({ type: 'click' });

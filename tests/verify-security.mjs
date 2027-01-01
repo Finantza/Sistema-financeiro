@@ -199,6 +199,15 @@ assert.equal(badServices[0].category, 'wealth');
 assert.equal(badServices[0].billingCycle, 'monthly');
 assert.equal(badServices[0].price, 1);
 assert.equal(badServices[0].defaultMethod, 'pix');
+
+const badMandates = SEC.sanitizeStoredMandates([
+  { id: 'MND-1', clientName: 'Corp', serviceName: 'Advisory', fee: -50, slaTier: 'invalid', status: 'hacked', nextBillingDate: 'bad-date' }
+]);
+assert.equal(badMandates.length, 1);
+assert.equal(badMandates[0].fee, 1);
+assert.equal(badMandates[0].slaTier, 'priority');
+assert.equal(badMandates[0].status, 'active');
+assert.equal(badMandates[0].nextBillingDate, '2027-02-01');
 console.log('✓ S4. Prototype pollution & localStorage schema tampering defenses passed.');
 
 // 2E. FX Oracle Poisoning & Outbound URL Allowlist

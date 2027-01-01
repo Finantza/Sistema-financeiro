@@ -1448,7 +1448,7 @@
               <div class="kpi-card">
                 <span class="kpi-card__label" data-i18n="registry.kpiMrr">Receita Mensal Recorrente (MRR)</span>
                 <strong class="kpi-card__value kpi-card__value--positive" id="reg-kpi-mrr">R$ 0,00</strong>
-                <span class="kpi-card__hint" data-i18n="registry.kpiMrrHint">Convertida na moeda ativa</span>
+                <span class="kpi-card__hint" id="reg-kpi-mrr-hint" data-i18n="registry.kpiMrrHint">Convertida na moeda ativa</span>
               </div>
             </div>
 
@@ -1573,7 +1573,7 @@
                   </div>
                 </div>
 
-                <div class="form-row">
+                <div class="form-row form-row--three">
                   <div class="form-group">
                     <label for="srv-price" class="form-label" data-i18n="registry.lblSrvPrice">Honorário Base (BRL) *</label>
                     <input type="number" id="srv-price" class="form-input" min="1" max="1000000000000" step="any" placeholder="15000" required>
@@ -1588,6 +1588,16 @@
                         <option value="boleto" data-i18n="platform.methods.boleto.name">Boleto Registrado</option>
                         <option value="card" data-i18n="platform.methods.card.name">Cartão Corporate &amp; Link</option>
                         <option value="escrow" data-i18n="platform.methods.escrow.name">Conta Escrow &amp; M&amp;A</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="srv-sla" class="form-label" data-i18n="registry.lblSrvSla">Nível de SLA</label>
+                    <div class="select-wrapper">
+                      <select id="srv-sla" class="form-input form-select">
+                        <option value="standard" data-i18n="registry.slas.standard">SLA 24h</option>
+                        <option value="priority" selected data-i18n="registry.slas.priority">SLA 4h Prioritário</option>
+                        <option value="dedicated" data-i18n="registry.slas.dedicated">SLA 24/7 Dedicado</option>
                       </select>
                     </div>
                   </div>
@@ -1644,6 +1654,7 @@
               <div class="ledger-toolbar">
                 <h4 class="ledger-toolbar__title" data-i18n="registry.servicesCatalogTitle">Catálogo de Serviços Financeiros &amp; Contratação Direta</h4>
                 <div class="ledger-filters">
+                  <input type="search" id="service-search" class="ledger-input" data-i18n-placeholder="registry.searchServicesPh" placeholder="Buscar serviço ou entregável...">
                   <select id="service-assign-client" class="ledger-select" aria-label="Client for service contracting"></select>
                   <select id="service-category-filter" class="ledger-select" aria-label="Service category filter">
                     <option value="all" data-i18n="registry.filterAllCategories">Todas as categorias</option>
@@ -1654,9 +1665,41 @@
                     <option value="compliance" data-i18n="registry.categories.compliance">Tributário &amp; CARF</option>
                     <option value="escrow" data-i18n="registry.categories.escrow">M&amp;A &amp; Escrow</option>
                   </select>
+                  <select id="service-cycle-filter" class="ledger-select" aria-label="Billing cycle filter">
+                    <option value="all" data-i18n="registry.filterAllCycles">Todos os ciclos</option>
+                    <option value="monthly" data-i18n="registry.cycles.monthly">Mensal</option>
+                    <option value="quarterly" data-i18n="registry.cycles.quarterly">Trimestral</option>
+                    <option value="one_time" data-i18n="registry.cycles.one_time">Pontual / Projeto</option>
+                    <option value="success_fee" data-i18n="registry.cycles.success_fee">Taxa de Êxito</option>
+                  </select>
                 </div>
               </div>
               <div class="services-catalog-grid" id="services-grid"></div>
+            </div>
+
+            <!-- Active Service Mandates & Recurring Subscriptions Ledger -->
+            <div class="ledger-panel services-catalog-panel">
+              <div class="ledger-toolbar">
+                <h4 class="ledger-toolbar__title" data-i18n="registry.mandatesListTitle">Contratos &amp; Mandatos de Serviços Ativos</h4>
+                <div class="ledger-filters">
+                  <button type="button" class="btn btn--outline-light btn--compact" id="btn-export-services-csv" data-i18n="registry.btnExportMandatesCsv">Exportar Mandatos CSV</button>
+                </div>
+              </div>
+              <div class="ledger-table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="registry.colMandate">Mandato / Cliente</th>
+                      <th scope="col" data-i18n="registry.colService">Serviço / SLA</th>
+                      <th scope="col" class="is-num" data-i18n="registry.colFee">Honorário + Imposto</th>
+                      <th scope="col" data-i18n="registry.colNextBill">Próxima Cobrança</th>
+                      <th scope="col" data-i18n="registry.colStatus">Status</th>
+                      <th scope="col" class="is-actions" data-i18n="registry.colActions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mandates-tbody"></tbody>
+                </table>
+              </div>
             </div>
           </div><!-- /#panel-registry -->
         </div>
