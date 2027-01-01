@@ -244,7 +244,7 @@ const sandbox = {
   URLSearchParams,
   Intl,
   console,
-  setTimeout: () => 0,
+  setTimeout: (fn, ms) => { if (ms <= 300) fn(); return 0; },
   clearTimeout: () => {},
   requestAnimationFrame: (fn) => fn(999999),
   performance: { now: () => 0 }

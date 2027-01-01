@@ -287,6 +287,8 @@
         .join('');
       if (!countryChanged && facilities.some((f) => f.key === prevVal)) {
         consigConvenio.value = prevVal;
+      } else if (facilities[0]) {
+        consigConvenio.value = facilities[0].key;
       }
     }
 
