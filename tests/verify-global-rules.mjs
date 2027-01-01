@@ -13,6 +13,7 @@ const JS_FILES = [
   'js/i18n-compliance.js',
   'js/i18n-modules.js',
   'js/i18n-global.js',
+  'js/i18n-global-intl.js',
   'js/main.js',
   'js/finance.js',
   'js/markets.js'
@@ -24,15 +25,16 @@ for (const rel of JS_FILES) {
   const src = fs.readFileSync(full, 'utf8');
   new vm.Script(src, { filename: rel });
 }
-console.log('✓ 1. Syntax check passed for all 10 JS files.');
+console.log(`✓ 1. Syntax check passed for all ${JS_FILES.length} JS files.`);
 
-// 2. Load data + regulatory engine + i18n bundles into a sandboxed window context
+// 2. Load data + regulatory engine + ALL i18n bundles into a sandboxed window context
 const storage = new Map();
+const dispatchedEvents = [];
 const sandbox = {
   window: null,
   document: {
     documentElement: { lang: 'pt-BR', dir: 'ltr' },
-    dispatchEvent: () => {},
+    dispatchEvent: (ev) => dispatchedEvents.push(ev),
     addEventListener: () => {}
   },
   CustomEvent: class CustomEvent {
@@ -55,7 +57,7 @@ sandbox.localStorage = {
 sandbox.location = { search: '' };
 
 const ctx = vm.createContext(sandbox);
-for (const rel of JS_FILES.slice(0, 7)) {
+for (const rel of JS_FILES.slice(0, 8)) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   vm.runInContext(src, ctx, { filename: rel });
 }
@@ -64,7 +66,8 @@ const ENG = sandbox.VALMONT_ENGINE;
 const LIST = ENG.getAllJurisdictions();
 const CURR = sandbox.VALMONT_CURRENCIES;
 const I18N = sandbox.VALMONT_I18N;
-const LANGS = sandbox.VALMONT_SUPPORTED_LANGS;
+const LANGS = Array.from(sandbox.VALMONT_SUPPORTED_LANGS);
+const LANG_META = sandbox.VALMONT_LANG_META;
 
 assert.ok(LIST.length >= 245, `Expected >=245 jurisdictions, got ${LIST.length}`);
 
@@ -84,16 +87,15 @@ for (const item of LIST) {
   assert.ok(reg.credit.usuryCapAnnualPct > 0 && reg.credit.maxDtiRatio > 0, `Invalid credit limits for ${item.code}`);
   assert.ok(reg.equities.localStocks.length >= 3, `Missing equity universe for ${item.code}`);
 
-  // Test currency conversions & formatting
   const conv = ENG.convertAmount(1000, 'USD', item.currency);
   assert.ok(Number.isFinite(conv) && conv > 0, `Bad FX conversion for ${item.currency}`);
-  const formatted = ENG.formatMoney(conv, item.currency, 'pt');
-  assert.ok(typeof formatted === 'string' && formatted.length > 0, `Bad money format for ${item.currency}`);
-
-  // Test Tax ID example passes its own validator
+  for (const lang of LANGS) {
+    const formatted = ENG.formatMoney(conv, item.currency, lang);
+    assert.ok(typeof formatted === 'string' && formatted.length > 0 && !/NaN|undefined/.test(formatted), `Bad money format for ${item.currency} in ${lang}`);
+  }
   assert.ok(reg.taxId.validate(reg.taxId.example), `Tax ID example failed for ${item.code}: ${reg.taxId.example}`);
 }
-console.log(`✓ 2. All ${LIST.length} jurisdictions & ${Object.keys(CURR).length} ISO 4217 currencies passed complete regime + FX + Tax ID validation.`);
+console.log(`✓ 2. All ${LIST.length} jurisdictions & ${Object.keys(CURR).length} ISO 4217 currencies passed complete regime + FX + 9-lang formatting + Tax ID validation.`);
 
 // 4. Spot-check specific national rules
 const br = ENG.getRegime('BR');
@@ -115,6 +117,7 @@ const jp = ENG.getRegime('JP');
 assert.equal(jp.country.currency, 'JPY');
 assert.equal(ENG.getCurrencyMeta('JPY').decimals, 0);
 assert.match(jp.equities.benchmarkName, /Nikkei/);
+assert.ok(!ENG.formatMoney(150000, 'JPY', 'ja').includes('.00'), 'JPY must have 0 decimal places');
 
 const sa = ENG.getRegime('SA');
 assert.equal(sa.credit.shariaDefault, true);
@@ -145,32 +148,68 @@ assert.equal(xt.country.status, 'limited');
 assert.equal(xt.sanctions.blockWire, true);
 console.log('✓ 3. Country-specific rule assertions passed (BR, US, JP, SA/Sharia, GB, CH, IT, KY, KP/Sanctions, XT/Limited).');
 
-// 5. Multilingual / endonym / capital / alias search assertions
-assert.ok(ENG.searchJurisdictions('Deutschland').some((x) => x.code === 'DE'));
-assert.ok(ENG.searchJurisdictions('日本').some((x) => x.code === 'JP'));
-assert.ok(ENG.searchJurisdictions('السعودية').some((x) => x.code === 'SA'));
-assert.ok(ENG.searchJurisdictions('Holanda').some((x) => x.code === 'NL'));
-assert.ok(ENG.searchJurisdictions('Arménia').some((x) => x.code === 'AM'));
-assert.ok(ENG.searchJurisdictions('George Town').some((x) => x.code === 'KY'));
-assert.ok(ENG.searchJurisdictions('CHF').some((x) => x.code === 'CH'));
-console.log('✓ 4. Endonym, capital, PT-PT alias, and currency search assertions passed.');
+// 5. Multilingual / endonym / capital / alias / Intl.DisplayNames search assertions
+assert.ok(ENG.searchJurisdictions('Deutschland', 'all', 'de').some((x) => x.code === 'DE'));
+assert.ok(ENG.searchJurisdictions('日本', 'all', 'ja').some((x) => x.code === 'JP'));
+assert.ok(ENG.searchJurisdictions('السعودية', 'all', 'ar').some((x) => x.code === 'SA'));
+assert.ok(ENG.searchJurisdictions('Holanda', 'all', 'pt').some((x) => x.code === 'NL'));
+assert.ok(ENG.searchJurisdictions('Arménia', 'all', 'pt').some((x) => x.code === 'AM'));
+assert.ok(ENG.searchJurisdictions('George Town', 'all', 'en').some((x) => x.code === 'KY'));
+assert.ok(ENG.searchJurisdictions('CHF', 'all', 'en').some((x) => x.code === 'CH'));
+assert.equal(ENG.getLocalizedCountryName(ENG.getJurisdiction('BR'), 'fr'), 'Brésil');
+assert.equal(ENG.getLocalizedCountryName(ENG.getJurisdiction('BR'), 'de'), 'Brasilien');
+assert.equal(ENG.getLocalizedCountryName(ENG.getJurisdiction('BR'), 'ja'), 'ブラジル');
+assert.equal(ENG.getLocalizedCountryName(ENG.getJurisdiction('BR'), 'zh'), '巴西');
+assert.equal(ENG.getLocalizedCountryName(ENG.getJurisdiction('BR'), 'ar'), 'البرازيل');
+console.log('✓ 4. Endonym, capital, alias, currency & Intl.DisplayNames 9-language localization assertions passed.');
 
-// 6. 9-Language & RTL assertions
-assert.deepEqual(Array.from(LANGS), ['pt', 'en', 'es', 'fr', 'de', 'it', 'zh', 'ja', 'ar']);
+// 6. Deep 9-Language i18n verification against EVERY data-i18n* attribute in index.html
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const resolveKey = (obj, p) => p.split('.').reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj);
+const htmlKeys = [...new Set([...html.matchAll(/data-i18n(?:-(?:html|placeholder|aria))?="([^"]+)"/g)].map((m) => m[1]))];
+
+assert.deepEqual(LANGS, ['pt', 'en', 'es', 'fr', 'de', 'it', 'zh', 'ja', 'ar']);
+
 for (const l of LANGS) {
   const d = I18N[l];
-  assert.ok(d && d.nav && d.hero && d.platform && d.compliance && d.modules && d.jurisdiction, `Missing sections in lang ${l}`);
-  assert.ok(d.jurisdiction.modalTitle && d.jurisdiction.profileTitle, `Missing jurisdiction UI in lang ${l}`);
-}
-assert.equal(I18N.ar.dir, 'rtl');
-assert.equal(sandbox.VALMONT_LANG_META.ar.dir, 'rtl');
-console.log('✓ 5. All 9 languages (PT, EN, ES, FR, DE, IT, ZH, JA, AR/RTL) verified complete.');
+  assert.ok(d, `Missing dictionary for ${l}`);
+  assert.equal(LANG_META[l].dir, l === 'ar' ? 'rtl' : 'ltr', `Wrong dir for ${l}`);
+  assert.equal(d.dir || 'ltr', l === 'ar' ? 'rtl' : 'ltr', `Wrong dict dir for ${l}`);
 
-// 7. HTML script order & DOM IDs check
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  // Verify every single HTML data-i18n* key resolves cleanly
+  let untranslated = 0;
+  for (const key of htmlKeys) {
+    const val = resolveKey(d, key);
+    assert.ok(typeof val === 'string' && val.trim().length > 0, `Missing/empty key "${key}" in lang "${l}"`);
+    assert.ok(!val.includes('[object Object]') && !val.includes('undefined'), `Corrupted string for "${key}" in "${l}"`);
+    const enVal = resolveKey(I18N.en, key);
+    if (l !== 'en' && val === enVal && !key.startsWith('modules.consignado.convenios.') && !key.startsWith('compliance.treasuryExtras.jurisdictions.')) {
+      untranslated++;
+    }
+  }
+  assert.ok(untranslated <= 15, `Too many untranslated HTML keys in "${l}": ${untranslated}`);
+
+  // Verify dynamic contact confirmation functions in all 9 languages
+  const msg = d.contact.success.buildMessage('Alex', 'Advisory', 'Valmont Corp');
+  const wa = d.contact.success.buildWhatsappText('Alex Silva', 'Valmont Corp', 'VP-2027-1001', 'Advisory', 'Urgent');
+  assert.ok(typeof msg === 'string' && msg.includes('Alex') && !msg.includes('undefined'), `Broken buildMessage in ${l}`);
+  assert.ok(typeof wa === 'string' && wa.includes('VP-2027-1001') && !wa.includes('undefined'), `Broken buildWhatsappText in ${l}`);
+
+  // Verify metrics formatting in all 9 languages
+  assert.equal(d.about.metrics.length, 3, `Expected 3 about metrics in ${l}`);
+  for (const m of d.about.metrics) {
+    assert.ok(typeof m.value === 'number' && typeof m.label === 'string' && m.label.length > 0);
+  }
+}
+console.log(`✓ 5. All 9 languages verified across all ${htmlKeys.length} HTML data-i18n* keys, contact builders, metrics, and RTL direction.`);
+
+// 7. HTML script order, CSS RTL rules & DOM IDs check
 for (const rel of JS_FILES) {
   assert.ok(html.includes(`src="${rel}"`), `index.html missing script tag for ${rel}`);
 }
+const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+assert.ok(css.includes('html[dir="rtl"]') && css.includes('[dir="rtl"]'), 'css/styles.css missing RTL rules');
+
 const requiredIds = [
   'country-modal',
   'country-search-input',
@@ -190,5 +229,5 @@ const requiredIds = [
 for (const id of requiredIds) {
   assert.ok(html.includes(`id="${id}"`), `index.html missing required id="${id}"`);
 }
-console.log('✓ 6. index.html script load order and all required DOM IDs verified.');
-console.log('\nALL GLOBAL FINANCIAL SYSTEM CHECKS PASSED!');
+console.log('✓ 6. index.html script load order, CSS RTL rules, and all required DOM IDs verified.');
+console.log('\nALL GLOBAL FINANCIAL & 9-LANGUAGE SYSTEM CHECKS PASSED!');

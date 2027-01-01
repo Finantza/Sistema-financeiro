@@ -1754,7 +1754,29 @@
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
 
-  const searchJurisdictions = (query = '', statusFilter = 'all') => {
+  const displayNamesCache = new Map();
+  const getLocalizedCountryName = (country, lang) => {
+    if (!country) return '';
+    const l = (lang || (document.documentElement.lang || 'pt').slice(0, 2)).toLowerCase();
+    if (l === 'pt') return country.namePt;
+    if (l === 'en') return country.nameEn || country.namePt;
+    const iso2 = country.code;
+    if (/^[A-Z]{2}$/.test(iso2) && !['XC', 'XO', 'XS', 'XT'].includes(iso2) && typeof Intl !== 'undefined' && Intl.DisplayNames) {
+      try {
+        const locale = getUiLocale(l);
+        if (!displayNamesCache.has(locale)) {
+          displayNamesCache.set(locale, new Intl.DisplayNames([locale], { type: 'region' }));
+        }
+        const localized = displayNamesCache.get(locale).of(iso2);
+        if (localized && localized !== iso2) return localized;
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    return country.nameEn || country.namePt;
+  };
+
+  const searchJurisdictions = (query = '', statusFilter = 'all', lang) => {
     const q = normalizeSearch(query);
     return JURISDICTIONS.filter((j) => {
       if (statusFilter === 'sovereign' && j.status !== 'sovereign') return false;
@@ -1764,11 +1786,13 @@
         if (s !== 'sanctioned' && s !== 'restricted' && s !== 'enhanced') return false;
       }
       if (!q) return true;
+      const localizedName = getLocalizedCountryName(j, lang);
       const haystack = [
         j.code,
         j.iso3,
         j.namePt,
         j.nameEn,
+        localizedName,
         j.currency,
         j.bloc,
         ...(j.aliases || []),
@@ -1836,6 +1860,7 @@
     getRegime,
     setActiveCountry,
     searchJurisdictions,
+    getLocalizedCountryName,
     getCurrencyMeta,
     getRatePerUSD,
     convertAmount,

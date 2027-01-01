@@ -1,9 +1,7 @@
 /**
- * VALMONT PRIVATE — Global Multilingual Pack (9 Languages + RTL) & Jurisdiction UI Dictionary
- * Extends window.VALMONT_I18N with:
- *   - Jurisdiction selector, active regulatory profile, sanctions & Sharia labels for PT / EN / ES
- *   - Full institutional & financial UI packs for FR, DE, IT, ZH, JA, AR (RTL)
- * Deep-merges cleanly over EN baseline so no translation key ever resolves undefined.
+ * VALMONT PRIVATE — Global Multilingual Pack Part 1 (PT/EN/ES Jurisdiction UI + Full FR / DE / IT)
+ * Registers window.VALMONT_LANG_META, window.VALMONT_SUPPORTED_LANGS, window.VALMONT_MERGE_LANG,
+ * jurisdiction UI strings for PT/EN/ES, and complete native translations for FR, DE, IT.
  */
 
 (() => {
@@ -45,6 +43,11 @@
       }
     });
     return out;
+  };
+
+  window.VALMONT_MERGE_LANG = (code, pack) => {
+    if (!window.VALMONT_I18N || !window.VALMONT_I18N.en) return;
+    window.VALMONT_I18N[code] = deepMerge(window.VALMONT_I18N.en, pack);
   };
 
   const JURISDICTION_UI = {
@@ -174,15 +177,15 @@
   };
 
   /* ==========================================================================
-     6 NEW GLOBAL LANGUAGES: FR, DE, IT, ZH, JA, AR (RTL)
+     FULL EUROPEAN LANGUAGE PACKS: FRENCH (FR), GERMAN (DE), ITALIAN (IT)
      ========================================================================== */
-  const EXTRA_LANGS = {
+  const EURO_LANGS = {
     fr: {
       htmlLang: 'fr-FR',
       dir: 'ltr',
       meta: {
         title: 'VALMONT PRIVATE | Gestion de Patrimoine, Trésorerie Mondiale & Stratégie',
-        description: 'Valmont Private — Gestion de patrimoine indépendante, multi-family office et plateforme financière mondiale conforme aux réglementations locales.'
+        description: 'Valmont Private — Gestion de patrimoine indépendante, multi-family office et plateforme financière mondiale conforme aux lois de chaque pays.'
       },
       common: {
         skipLink: 'Aller au contenu principal',
@@ -192,7 +195,10 @@
         langSelectorLabel: 'Choisir la langue',
         exploreDossier: 'Explorer le dossier',
         readAnalysis: 'Lire l’analyse complète',
-        privateDesk: 'Private Desk',
+        privateDesk: 'Bureau Privé',
+        whatsappDefaultMsg: 'Bonjour, je souhaite planifier un entretien confidentiel avec les associés de Valmont Private.',
+        whatsappFloatMsg: 'Bonjour, je souhaite contacter l’équipe Valmont Private.',
+        whatsappAria: 'Démarrer un échange confidentiel sur WhatsApp',
         optional: '(optionnel)'
       },
       nav: {
@@ -207,7 +213,8 @@
         insights: 'Analyses',
         insightsFull: 'Analyses & Marchés',
         contact: 'Contact Privé',
-        drawerCta: 'Planifier un entretien privé'
+        drawerCta: 'Planifier un entretien privé',
+        officesLine: 'São Paulo · Zurich · New York · Londres'
       },
       hero: {
         eyebrow: 'Gestion de Patrimoine · Multi-Family Office · Conseil',
@@ -216,7 +223,66 @@
         ctaPrimary: 'Découvrir nos solutions',
         ctaSecondary: 'Planifier un entretien privé',
         presenceLabel: 'Présence Internationale',
+        cities: ['São Paulo', 'Zurich', 'New York', 'Londres'],
         scrollCue: 'Explorer'
+      },
+      about: {
+        captionIndex: 'FONDÉ EN 2004',
+        captionText: 'Siège Privé · Faria Lima, São Paulo',
+        eyebrow: '01 · À propos',
+        title: 'Référence en intelligence financière et architecture patrimoniale.',
+        leadHtml: '<strong>Valmont Private</strong> unit la rigueur des grandes banques privées européennes et la vision pragmatique des entrepreneurs qui construisent des groupes multigénérationnels.',
+        p2: 'Nous agissons en toute indépendance et sans conflit d’intérêts, en accompagnant familles entrepreneures, fondateurs et dirigeants dans la préservation et l’expansion de leur capital dans le monde entier.',
+        p3: 'Au-delà de la gestion de portefeuilles ou des opérations de capital, nous apportons discernement analytique, accès aux marchés mondiaux et gouvernance pérenne à travers chaque cycle économique.',
+        quote: '« Nous ne sommes pas une société financière de plus. Nous sommes les partenaires stratégiques de ceux qui construisent un héritage durable. »',
+        quoteAuthor: '— Comité Exécutif, Valmont Private Partners',
+        metrics: [
+          { value: 3.4, prefix: '€ ', suffix: ' Md', decimals: 1, decimalSep: ',', label: 'Actifs sous conseil stratégique' },
+          { value: 22, prefix: '', suffix: '+', decimals: 0, decimalSep: ',', label: 'Années d’expertise sur les cycles mondiaux' },
+          { value: 98, prefix: '', suffix: '%', decimals: 0, decimalSep: ',', label: 'Taux de fidélité des familles clientes' }
+        ]
+      },
+      solutions: {
+        eyebrow: '02 · Nos Solutions',
+        title: 'Architecture financière sur mesure pour patrimoines et entreprises.',
+        intro: 'Chaque mandat repose sur un diagnostic exclusif combinant liquidité, efficience fiscale, gouvernance et accès aux marchés internationaux.',
+        modalScopeTitle: 'Périmètre & Livrables Stratégiques',
+        modalNote: 'Mandat confidentiel dirigé par des associés seniors.',
+        modalCta: 'Planifier un entretien sur cette solution',
+        items: {
+          'gestao-patrimonial': { title: 'Gestion Patrimoniale', shortDesc: 'Préservation et croissance consolidée du patrimoine familial en architecture ouverte et multi-juridictions.', tag: 'Wealth & Multi-Family Office' },
+          'planejamento-estrategico': { title: 'Planification Financière Stratégique', shortDesc: 'Modélisation long terme, ingénierie successorale, efficience fiscale et protection juridique internationale.', tag: 'Succession & Gouvernance' },
+          'consultoria-empresarial': { title: 'Conseil aux Entreprises', shortDesc: 'Structure de capital, valorisation, optimisation de trésorerie et gouvernance pour conseils et fondateurs.', tag: 'Conseil Corporate' },
+          'estrategias-investimento': { title: 'Stratégies d’Investissement', shortDesc: 'Allocation globale en obligations, private equity, crédit structuré et actifs réels sélectionnés librement.', tag: 'Allocation Globale' },
+          'estruturacao-negocios': { title: 'Structuration & M&A', shortDesc: 'Fusions-acquisitions confidentielles, dette structurée, holdings internationales et co-investissements.', tag: 'M&A & Marchés de Capitaux' },
+          'inteligencia-mercado': { title: 'Intelligence de Marché', shortDesc: 'Recherche macroéconomique propriétaire, veille géopolitique et briefings exécutifs sur mesure.', tag: 'Recherche Propriétaire' }
+        }
+      },
+      philosophy: {
+        eyebrow: '03 · Notre Philosophie',
+        title: 'Cinq piliers intangibles qui guident chaque décision.',
+        lead: 'Face au bruit des marchés à court terme, notre force repose sur la discipline, la discrétion absolue et une vision calibrée sur des décennies.',
+        signature: 'Principes de Gouvernance Valmont',
+        pillars: [
+          { title: 'Vision long terme', desc: 'Des stratégies résilientes face à la volatilité, conçues pour préserver le pouvoir d’achat et multiplier la valeur réelle.' },
+          { title: 'Excellence stratégique', desc: 'Rigueur institutionnelle alliée à l’agilité d’une boutique indépendante intégrant finance, fiscalité et macroéconomie.' },
+          { title: 'Confidentialité absolue', desc: 'Protocoles suisses de confidentialité, gouvernance de l’information stricte et discrétion totale sur chaque mandat.' },
+          { title: 'Relations de haut niveau', desc: 'Nombre sélectif de familles par associé garantissant un accès direct aux décideurs et aux banques dépositaires.' },
+          { title: 'Croissance durable', desc: 'Équilibre entre rendement asymétrique, préservation du capital, liquidité solide et impact intergénérationnel.' }
+        ]
+      },
+      differentials: {
+        eyebrow: '04 · Nos Avantages',
+        title: 'Le niveau d’exigence d’un véritable partenaire stratégique.',
+        intro: 'Indépendance totale, architecture financière mondiale et implication directe de nos associés seniors à chaque étape.',
+        badgeEyebrow: 'Bureau de Conseil Privé',
+        badgeText: 'Accompagnement direct par les associés-gérants avec comités dédiés par famille et groupe.',
+        cards: [
+          { title: 'Accompagnement Personnalisé', text: 'Chaque mandat est bâti sur mesure avec reporting consolidé et accès direct aux associés.' },
+          { title: 'Vision Stratégique Intégrée', text: 'Actifs financiers, immobilier, participations et succession réunis dans une carte stratégique unique.' },
+          { title: 'Architecture Ouverte & Indépendante', text: 'Partenariats avec les meilleures banques dépositaires en Suisse, aux États-Unis, en Europe et en Asie.' },
+          { title: 'Excellence Relationnelle', text: 'Partenariats durables sur plusieurs générations, gouvernance transparente et suivi de proximité.' }
+        ]
       },
       platform: {
         navPlatform: 'Système',
@@ -226,46 +292,227 @@
         intro: 'Centralisez les encaissements nationaux et internationaux selon les règles bancaires, fiscales et de conformité du pays sélectionné.',
         methodsEyebrow: 'Architecture d’Encaissement',
         methodsTitle: 'Six canaux institutionnels adaptés à la juridiction active.',
+        methods: {
+          pix: { name: 'Virement Instantané Local', badge: 'J+0 · 24/7', fee: '0,15%', desc: 'Règlement instantané conforme au réseau national avec rapprochement automatique.' },
+          card: { name: 'Carte Corporate & Lien Privé', badge: '3DS2 · PCI-DSS', fee: '1,75%', desc: 'Liens privés sécurisés, tokenisation de cartes corporate et authentification forte.' },
+          boleto: { name: 'Compensation Bancaire Locale', badge: 'J+1 · Auto', fee: '0,40 €', desc: 'Règlement bancaire enregistré avec compensation automatique et intégration comptable.' },
+          swift: { name: 'Wire / SWIFT ISO 20022', badge: 'Multi-devises', fee: '0,65%', desc: 'Encaissements transfrontaliers via correspondants internationaux avec change intégré.' },
+          recurring: { name: 'Prélèvement & Récurrence', badge: 'Mandat Auto', fee: '0,80%', desc: 'Facturation récurrente automatisée pour honoraires de gestion et contrats récurrents.' },
+          escrow: { name: 'Compte Séquestre & M&A', badge: 'Séquestre Protégé', fee: 'Sur mesure', desc: 'Comptes séquestres dédiés aux fusions-acquisitions et libérations conditionnelles.' }
+        },
         dashboard: {
+          eyebrow: 'Prototype Interactif · Valmont Treasury OS',
           title: 'Tableau de Bord Financier & Trésorerie',
+          subtitle: 'Émettez des factures, générez les instructions bancaires locales, simulez les règlements et suivez la trésorerie en direct.',
           btnNewCharge: 'Nouvelle Facture',
           btnExportCsv: 'Exporter CSV',
           btnResetDemo: 'Réinitialiser',
           currencyLabel: 'Devise d’affichage',
           kpis: { balance: 'Solde Consolidé', received: 'Encaissements Réglés', pending: 'À Recevoir / En Transit', reconciliation: 'Taux de Rapprochement' },
-          ledger: { title: 'Grand Livre des Encaissements', searchPlaceholder: 'Rechercher client, référence, Tax ID...', filterStatusAll: 'Tous les statuts', filterMethodAll: 'Tous les canaux', colRef: 'Référence / Client', colMethod: 'Moyen de Paiement', colDue: 'Échéance', colAmount: 'Montant Net', colStatus: 'Statut', colActions: 'Actions', actionPay: 'Payer / Détails', actionReceipt: 'Reçu', actionDelete: 'Supprimer' },
+          kpiHints: { balance: 'Disponible + règlement programmé', received: 'Rapproché automatiquement', pending: 'En attente de règlement', reconciliation: 'Volume réglé sur le total facturé' },
+          charts: { cashflowTitle: 'Flux de Trésorerie (6 Mois)', cashflowSub: 'Évolution des entrées réglées et projetées', mixTitle: 'Répartition par Canal', mixSub: 'Distribution du volume par moyen de paiement' },
+          ledger: { title: 'Grand Livre des Encaissements', searchPlaceholder: 'Rechercher client, référence, Tax ID...', filterStatusAll: 'Tous les statuts', filterMethodAll: 'Tous les canaux', colRef: 'Référence / Client', colMethod: 'Moyen de Paiement', colDue: 'Échéance', colAmount: 'Montant Net', colStatus: 'Statut', colActions: 'Actions', empty: 'Aucune opération ne correspond aux filtres.', actionPay: 'Payer / Détails', actionReceipt: 'Reçu', actionSettle: 'Régler', actionDelete: 'Supprimer' },
           status: { paid: 'Réglé', pending: 'En attente', processing: 'En révision' }
         },
-        chargeModal: { title: 'Nouvelle Facture / Encaissement', submitBtn: 'Émettre et Générer le Paiement' },
-        checkoutModal: { copyBtn: 'Copier', copiedBtn: 'Copié !', simulateBtn: 'Confirmer le Règlement', printBtn: 'Imprimer / PDF' }
+        chargeModal: {
+          eyebrow: 'Émission de Créance · Valmont Treasury',
+          title: 'Nouvelle Facture / Encaissement',
+          clientLabel: 'Client / Payeur *',
+          clientPlaceholder: 'Ex. : Holding Lumière SAS',
+          descLabel: 'Description / Mandat *',
+          descPlaceholder: 'Ex. : Honoraires trimestriels de gestion',
+          amountLabel: 'Montant brut *',
+          currencyLabel: 'Devise *',
+          methodLabel: 'Moyen de paiement *',
+          dueLabel: 'Date d’échéance *',
+          summaryGross: 'Montant Brut',
+          summaryFee: 'Frais Estimés',
+          summarySettlement: 'Délai de Règlement',
+          summaryNet: 'Montant Net Estimé',
+          submitBtn: 'Émettre et Générer le Paiement',
+          validationError: 'Veuillez remplir tous les champs obligatoires avec un montant valide.'
+        },
+        checkoutModal: {
+          eyebrowPaid: 'Justificatif de Règlement',
+          eyebrowOpen: 'Centre d’Encaissement Privé',
+          refLabel: 'Référence',
+          clientLabel: 'Payeur',
+          dueLabel: 'Échéance',
+          methodLabel: 'Canal',
+          grossLabel: 'Montant Brut',
+          feeLabel: 'Commission',
+          netLabel: 'Montant Net',
+          cardInstallments: 'Options de règlement',
+          cardNote: 'Lien chiffré prêt à être transmis avec validation instantanée.',
+          swiftNote: 'Indiquez la référence ISO 20022 pour le rapprochement automatique.',
+          recurringNote: 'Mandat actif pour prélèvement automatique à l’échéance.',
+          escrowNote: 'Fonds cantonnés sous séquestre fiduciaire jusqu’à levée des conditions.',
+          copyBtn: 'Copier',
+          copiedBtn: 'Copié !',
+          simulateBtn: 'Confirmer le Règlement',
+          printBtn: 'Imprimer / PDF',
+          paidBanner: 'Paiement réglé et rapproché dans le solde consolidé.'
+        },
+        toast: { created: 'Facture émise avec succès.', settled: 'Paiement réglé et rapproché.', deleted: 'Écriture supprimée.', exported: 'Export CSV généré.', reset: 'Données de démonstration restaurées.', copied: 'Copié dans le presse-papiers.' }
       },
       modules: {
         tabs: { treasury: 'Trésorerie & Paiements', consignado: 'Crédit & Financement', equities: 'Actions & Portefeuille' },
         consignado: {
+          eyebrow: 'Crédit Réglementé · Lombard · Portabilité',
           title: 'Simulateur de Crédit, Capacité & Portabilité',
+          subtitle: 'Calcul en temps réel de la capacité légale, du TAEG/APR, des taxes locales et des économies de rachat.',
+          kpis: { marginTotal: 'Capacité Légale Disponible', activeVolume: 'Encours Actif', avgRate: 'Taux Mensuel Moyen', portabilitySavings: 'Économies de Rachat' },
           formTitle: 'Simuler une Opération / Nouveau Contrat',
+          convLabel: 'Ligne / Modalité *',
+          incomeLabel: 'Revenu Net Mensuel (EUR) *',
+          committedLabel: 'Charges Mensuelles Actuelles (EUR)',
+          amountLabel: 'Montant Souhaité (EUR) *',
+          termLabel: 'Durée (Mois) *',
+          currentRateLabel: 'Taux Actuel p/ Rachat (% mois)',
+          clientLabel: 'Emprunteur / Titulaire *',
+          clientPlaceholder: 'Ex. : Jean-Luc Moreau',
+          summary: { installment: 'Mensualité Estimée', rateMonth: 'Taux Valmont', cetYear: 'TAEG / APR Annuel', iof: 'Taxe Crédit Est.', marginStatus: 'Conformité Capacité', portEconomy: 'Économie Totale Rachat' },
+          marginOk: 'Conforme à la capacité légale',
+          marginExceeded: 'Dépasse la limite légale d’endettement',
           btnRegister: 'Enregistrer le Contrat',
           btnPortability: 'Simuler Rachat / Portabilité',
-          marginOk: 'Conforme à la capacité légale',
-          marginExceeded: 'Dépasse la limite légale d’endettement'
+          ledgerTitle: 'Contrats Actifs & Portabilité',
+          colContract: 'Contrat / Titulaire',
+          colConvenio: 'Modalité / Canal',
+          colInstallment: 'Mensualité / Durée',
+          colCet: 'Taux / TAEG',
+          colBalance: 'Solde Restant',
+          colStatus: 'Statut',
+          colActions: 'Actions',
+          status: { averbado: 'Actif', portabilidade: 'En Rachat', quitado: 'Soldé' },
+          actionSettle: 'Solder',
+          actionDone: 'Soldé',
+          toastCreated: 'Contrat de crédit enregistré et audité.',
+          toastPortability: 'Demande de rachat / portabilité initiée.',
+          toastSettled: 'Contrat remboursé par anticipation.',
+          validationError: 'Renseignez le titulaire, le revenu et un montant conforme aux plafonds légaux.'
         },
         equities: {
+          eyebrow: 'Bourses Locales & Mondiales · Benchmarks & Dividendes',
           title: 'Desk Actions, Portefeuille Global & Dividendes',
+          subtitle: 'Suivez vos positions en direct, comparez la performance aux indices locaux et exécutez vos ordres avec prix moyen automatique.',
+          kpis: { portfolioValue: 'Valeur Actions & ETFs', totalPnl: 'Résultat Cumulé (P&L)', annualDividends: 'Dividendes Projetés (12M)', avgYield: 'Rendement Dividende Moyen' },
+          chartTitle: 'Performance Comparative (12 Mois)',
+          chartSub: 'Portefeuille Valmont vs Indices de référence',
           orderTitle: 'Carnet d’Ordres (Achat / Vente)',
+          orderSub: 'Contrôle d’adéquation (MiFID II / Régulateur local) et recalcul du prix moyen',
           sideBuy: 'Achat',
           sideSell: 'Vente',
+          tickerLabel: 'Titre (Local / Global) *',
+          qtyLabel: 'Quantité *',
+          priceLabel: 'Cours Unitaire',
+          totalLabel: 'Volume Total + Frais / Taxes',
           btnExecute: 'Exécuter l’Ordre',
-          btnCreditDividends: 'Créditer les Dividendes en Trésorerie'
+          holdingsTitle: 'Positions en Portefeuille',
+          colAsset: 'Titre / Bourse',
+          colQty: 'Qté',
+          colAvgPrice: 'Prix Moyen',
+          colLastPrice: 'Cours Actuel',
+          colPosition: 'Valorisation',
+          colPnl: 'Performance (P&L)',
+          colDy: 'Rend. 12M',
+          dividendsTitle: 'Calendrier des Dividendes (Nets de Retenue)',
+          dividendsSub: 'Distributions annoncées prêtes à être créditées en trésorerie',
+          btnCreditDividends: 'Créditer les Dividendes en Trésorerie',
+          toastOrderBuy: 'Ordre d’achat exécuté et prix moyen mis à jour.',
+          toastOrderSell: 'Ordre de vente exécuté et enregistré.',
+          toastSellError: 'Quantité insuffisante en portefeuille.',
+          toastDivCredited: 'Dividendes crédités en trésorerie.'
         }
       },
       compliance: {
         navCompliance: 'Conformité',
         eyebrow: '05B · Gouvernance Réglementaire & Droit Financier Mondial',
-        title: 'Architecture alignée sur les lois financières du pays sélectionné.'
+        title: 'Architecture alignée sur les lois financières du pays sélectionné.',
+        intro: 'Nous opérons selon les normes prudentielles, de paiement, de transparence fiscale et de protection des données en vigueur dans chaque juridiction.',
+        filters: { all: 'Tous les Cadres', global: 'Normes Mondiales', brazil: 'Brésil (BACEN · CVM)', europe: 'Europe & Suisse', usa: 'États-Unis' },
+        cards: [
+          { region: 'global', code: 'GAFI / FATF · FIU · OFAC', title: 'Lutte Anti-Blanchiment (LCB-FT & KYC)', laws: '40 Recommandations GAFI · Directives AML · OFAC/ONU', desc: 'Identification stricte du bénéficiaire effectif (UBO), filtrage des sanctions et vigilance renforcée (EDD).' },
+          { region: 'brazil', code: 'ISO 20022 · SEPA · PIX · PSD2', title: 'Réseaux de Paiement & Change', laws: 'ISO 20022 · DSP2 SCA · Règlements Banques Centrales', desc: 'Paiements instantanés locaux, virements transfrontaliers structurés et Authentification Forte (SCA).' },
+          { region: 'europe', code: 'PCI-DSS v4.0 · DORA · ISO 27001', title: 'Sécurité Cartes & Résilience Opérationnelle', laws: 'PCI-DSS v4.0.1 · Règlement UE DORA (2022/2554)', desc: 'Tokenisation, chiffrement de bout en bout, continuité d’activité et piste d’audit immuable.' },
+          { region: 'global', code: 'BÂLE III · MiFID II · FINMA', title: 'Solidité Prudentielle & Protection Investisseur', laws: 'Bâle III · MiFID II · FinSA · SEC Reg BI', desc: 'Cantonnement des actifs, transparence intégrale des frais et contrôle d’adéquation (suitability).' },
+          { region: 'usa', code: 'FATCA · OCDE CRS · DAC8', title: 'Transparence Fiscale Internationale', laws: 'FATCA (IRS) · Norme Commune de Déclaration (CRS)', desc: 'Collecte du numéro fiscal (TIN/NIF) et échange automatique de renseignements fiscaux.' },
+          { region: 'europe', code: 'RGPD · LGPD · FADP', title: 'Protection des Données & Secret Bancaire', laws: 'RGPD (UE 2016/679) · Lois Nationales de Données', desc: 'Consentement explicite, minimisation des données et confidentialité bancaire stricte.' }
+        ],
+        treasuryExtras: {
+          taxIdLabel: 'Identifiant Fiscal / NIF / SIREN (KYC) *',
+          taxIdPlaceholder: 'Ex. : FR42819204512',
+          jurisdictionLabel: 'Juridiction Fiscale (CRS/FATCA) *',
+          summaryTax: 'Taxe / FX Est.',
+          isoLabel: 'ISO 20022 EndToEndId',
+          amlLabel: 'Contrôle LCB-FT / KYC',
+          amlLow: 'KYC Vérifié · Risque Standard',
+          amlEdd: 'EDD · Vigilance Renforcée',
+          scaTitle: 'Authentification Forte (SCA)',
+          scaCheck: 'Je confirme la vérification KYC du payeur et autorise le règlement auditable de cette opération.',
+          scaRequired: 'Veuillez confirmer la vérification SCA avant de régler.',
+          auditTitle: 'Piste d’Audit Réglementaire (DORA · Bâle III)',
+          auditSub: 'Journal chronologique immuable des émissions, contrôles KYC/AML et règlements',
+          auditEmpty: 'Aucun événement enregistré pour cette session.',
+          colCompliance: 'Conformité / ISO'
+        },
+        contactConsentHtml: 'J’ai lu et j’accepte la <button type="button" class="inline-legal-link" data-open-legal="privacy">Politique de Confidentialité (LGPD / GDPR)</button> et j’autorise Valmont Private à me contacter.',
+        contactConsentError: 'Vous devez accepter la Politique de Confidentialité pour continuer.',
+        cookieBanner: { title: 'Confidentialité & Gouvernance des Données', text: 'Nous utilisons uniquement le stockage local nécessaire pour votre langue, pays et simulations financières, sans traceurs publicitaires.', essentialBtn: 'Essentiels Uniquement', acceptBtn: 'Accepter et Continuer', policyLink: 'Lire la Politique' },
+        footerLinks: { privacy: 'Confidentialité', aml: 'Politique LCB-FT / KYC', regulatory: 'Mentions Réglementaires', preferences: 'Préférences Cookies' }
+      },
+      insights: {
+        eyebrow: '05 · Analyses & Marchés Financiers',
+        title: 'Perspectives exclusives sur l’économie, le capital et l’héritage.',
+        featuredBadge: 'Rapport Trimestriel',
+        filters: { all: 'Toutes', macroeconomia: 'Macroéconomie', patrimonio: 'Patrimoine & Héritage', estruturacao: 'Entreprises & M&A' },
+        modalTakeawaysTitle: 'Points Clés de l’Analyse',
+        modalNote: 'Analyse préparée par le comité de recherche Valmont Private.',
+        modalCta: 'Discuter de cette analyse avec un associé',
+        articles: {
+          'juros-globais-alocacao': { categoryLabel: 'Macroéconomie', date: 'Décembre 2026', readTime: '7 min de lecture', title: 'Le Nouvel Ordre des Taux Mondiaux : Repositionner les Grands Patrimoines en 2027', excerpt: 'Analyse approfondie des divergences monétaires mondiales, du crédit privé et de la diversification en devises fortes.' },
+          'governanca-sucessoria': { categoryLabel: 'Patrimoine & Héritage', date: 'Décembre 2026', readTime: '6 min de lecture', title: 'Architecture Successorale et Structures Internationales face aux Nouvelles Règles Fiscales', excerpt: 'Comment préserver le contrôle, l’efficience fiscale et l’harmonie familiale lors des transitions générationnelles.' },
+          'fusoes-aquisicoes-liquidez': { categoryLabel: 'Entreprises & M&A', date: 'Novembre 2026', readTime: '5 min de lecture', title: 'Événements de Liquidité : Préparer les Entreprises Familiales aux Multiples M&A Premium', excerpt: 'Les piliers financiers et de gouvernance permettant de conclure des transactions dans le premier décile sectoriel.' }
+        }
       },
       contact: {
         eyebrow: '06 · Contact Exclusif',
-        title: 'Initiez un échange confidentiel avec nos associés.'
+        title: 'Initiez un échange confidentiel avec nos associés.',
+        lead: 'Chaque relation débute par un échange discret et sans engagement. Partagez votre contexte pour planifier une réunion privée.',
+        officeLabel: 'Siège Principal · São Paulo',
+        officeAddressHtml: 'Av. Brigadeiro Faria Lima, 3477 — 18e étage<br>Itaim Bibi, São Paulo · Brésil',
+        deskLabel: 'Bureau de Relations Privées',
+        intlLabel: 'Bureaux Internationaux',
+        intlValue: 'Zurich · Bahnhofstrasse  |  New York · Park Avenue  |  Londres · Mayfair',
+        whatsappEyebrow: 'Conciergerie Directe',
+        whatsappText: 'Vous préférez un contact direct et discret avec notre équipe ?',
+        whatsappBtn: 'Démarrer sur WhatsApp',
+        formEyebrow: 'Demande d’Entretien Privé',
+        formNote: 'Toutes vos informations sont traitées sous strict secret professionnel.',
+        labels: { nome: 'Nom complet *', email: 'E-mail professionnel ou privé *', telefone: 'Téléphone / WhatsApp *', empresa: 'Entreprise ou Family Office *', objetivo: 'Objet de la consultation *', mensagemHtml: 'Contexte complémentaire <span class="form-optional">(optionnel)</span>' },
+        placeholders: { nome: 'Ex. : Laurent Delacroix', email: 'nom@entreprise.fr', telefone: '+33 1 40 00 00 00', empresa: 'Nom de l’organisation ou du groupe familial', objetivoDefault: 'Sélectionnez votre domaine d’intérêt', mensagem: 'Précisez brièvement votre besoin ou créneau souhaité.' },
+        objectives: { 'Gestão Patrimonial': 'Gestion de Patrimoine & Multi-Family Office', 'Planejamento Financeiro Estratégico': 'Planification Financière & Succession', 'Consultoria Empresarial': 'Conseil Corporate & Structure de Capital', 'Estratégias de Investimento': 'Stratégies d’Investissement Global', 'Estruturação de Negócios': 'Structuration & M&A', 'Inteligência de Mercado': 'Intelligence de Marché' },
+        submitBtn: 'Demander un Entretien Privé',
+        privacyNote: 'Protégé selon les plus hauts standards de confidentialité et protection des données.',
+        errors: { nome: 'Veuillez saisir votre nom complet.', email: 'Veuillez saisir une adresse e-mail valide.', telefone: 'Veuillez saisir un numéro de téléphone valide.', empresa: 'Veuillez indiquer votre entreprise ou groupe familial.', objetivo: 'Veuillez sélectionner l’objet de votre demande.' },
+        success: {
+          eyebrow: 'Protocole Enregistré',
+          title: 'Demande reçue en toute discrétion.',
+          protocolPrefix: 'Protocole Confidentiel',
+          whatsappBtn: 'Poursuivre sur WhatsApp',
+          resetBtn: 'Nouvelle demande',
+          buildMessage: (f, obj, comp) => `Bonjour ${f}, votre demande concernant ${obj} (${comp}) a été transmise à nos associés. Réponse sous 4 heures ouvrées.`,
+          buildWhatsappText: (n, c, p, o, m) => `Bonjour Valmont Private, je suis ${n} (${c}), protocole ${p} — ${o}. ${m || ''}`.trim()
+        }
+      },
+      footer: {
+        statement: 'Partenaires stratégiques d’entrepreneurs, familles investisseuses et dirigeants pour bâtir et préserver des héritages durables.',
+        colInstitutional: 'Maison',
+        colPractices: 'Expertises',
+        colOffices: 'Bureaux',
+        offices: ['São Paulo · Av. Brig. Faria Lima, 3477', 'Zurich · Bahnhofstrasse 42', 'New York · 280 Park Avenue', 'Londres · 22 Berkeley Square'],
+        rights: 'Valmont Private Partners. Tous droits réservés.',
+        disclaimer: 'Contenu strictement informatif et institutionnel. Ne constitue pas une offre publique ni une recommandation personnalisée.'
       },
       jurisdiction: {
         selectorBtnLabel: 'Pays / Règles',
@@ -315,7 +562,7 @@
       dir: 'ltr',
       meta: {
         title: 'VALMONT PRIVATE | Vermögensverwaltung, Global Treasury & Strategie',
-        description: 'Valmont Private — Unabhängiges Multi-Family Office und globale Finanzplattform mit länderübergreifender Regulierung.'
+        description: 'Valmont Private — Unabhängiges Multi-Family Office und globale Finanzplattform nach dem Finanzrecht jedes Landes.'
       },
       common: {
         skipLink: 'Zum Hauptinhalt springen',
@@ -325,7 +572,10 @@
         langSelectorLabel: 'Sprache wählen',
         exploreDossier: 'Dossier ansehen',
         readAnalysis: 'Analyse lesen',
-        privateDesk: 'Private Desk',
+        privateDesk: 'Privatberatung',
+        whatsappDefaultMsg: 'Guten Tag, ich möchte ein vertrauliches Gespräch mit den Partnern von Valmont Private vereinbaren.',
+        whatsappFloatMsg: 'Guten Tag, ich möchte das Team von Valmont Private kontaktieren.',
+        whatsappAria: 'Vertraulichen WhatsApp-Chat starten',
         optional: '(optional)'
       },
       nav: {
@@ -340,62 +590,306 @@
         insights: 'Einblicke',
         insightsFull: 'Marktanalysen',
         contact: 'Exklusiver Kontakt',
-        drawerCta: 'Vertrauliches Gespräch vereinbaren'
+        drawerCta: 'Vertrauliches Gespräch vereinbaren',
+        officesLine: 'São Paulo · Zürich · New York · London'
       },
       hero: {
-        eyebrow: 'Wealth Management · Multi-Family Office · Advisory',
+        eyebrow: 'Vermögensverwaltung · Multi-Family Office · Beratung',
         titleHtml: 'Finanzstrategie für alle, die <em>bleibende Werte</em> schaffen.',
         subtitle: 'Globale Treasury-Plattform mit dynamischer Anpassung an Zahlungsverkehr, Steuern, KYC/AML und Finanzrecht jedes Landes.',
         ctaPrimary: 'Lösungen entdecken',
         ctaSecondary: 'Gespräch vereinbaren',
         presenceLabel: 'Internationale Präsenz',
+        cities: ['São Paulo', 'Zürich', 'New York', 'London'],
         scrollCue: 'Entdecken'
       },
+      about: {
+        captionIndex: 'GEGR. 2004',
+        captionText: 'Privatsitz · Faria Lima, São Paulo',
+        eyebrow: '01 · Über uns',
+        title: 'Maßstab für Finanzintelligenz und Vermögensarchitektur.',
+        leadHtml: '<strong>Valmont Private</strong> verbindet die Präzision europäischer Privatbanken mit der pragmatischen Weitsicht von Unternehmerfamilien.',
+        p2: 'Wir handeln strikt unabhängig und frei von Interessenkonflikten und begleiten Unternehmer, Gründer und Family Offices beim globalen Kapitalerhalt und -wachstum.',
+        p3: 'Über reine Portfolios hinaus bieten wir analytische Klarheit, Zugang zu internationalen Kapitalmärkten und tragfähige Governance über Generationen.',
+        quote: '„Wir sind nicht einfach ein weiteres Finanzhaus. Wir sind strategische Partner für Menschen, die Großes aufbauen und Werte erhalten.“',
+        quoteAuthor: '— Geschäftsführender Ausschuss, Valmont Private Partners',
+        metrics: [
+          { value: 3.4, prefix: '€ ', suffix: ' Mrd.', decimals: 1, decimalSep: ',', label: 'Beratenes Vermögen' },
+          { value: 22, prefix: '', suffix: '+', decimals: 0, decimalSep: ',', label: 'Jahre Erfahrung in globalen Marktzyklen' },
+          { value: 98, prefix: '', suffix: '%', decimals: 0, decimalSep: ',', label: 'Kundenbindungsquote bei Unternehmerfamilien' }
+        ]
+      },
+      solutions: {
+        eyebrow: '02 · Unsere Lösungen',
+        title: 'Maßgeschneiderte Finanzarchitektur für Vermögen und Unternehmen.',
+        intro: 'Jedes Mandat entsteht aus einer fundierten Diagnose von Liquidität, Steuereffizienz, Governance und internationalen Kapitalchancen.',
+        modalScopeTitle: 'Mandatsumfang & Ergebnisse',
+        modalNote: 'Vertrauliche Betreuung durch Senior Partner.',
+        modalCta: 'Gespräch zu dieser Lösung vereinbaren',
+        items: {
+          'gestao-patrimonial': { title: 'Vermögensverwaltung', shortDesc: 'Konsolidierter Kapitalerhalt und Wachstum in offener Architektur über alle Jurisdiktionen hinweg.', tag: 'Wealth & Multi-Family Office' },
+          'planejamento-estrategico': { title: 'Strategische Finanzplanung', shortDesc: 'Langfristige Vermögensmodellierung, Nachfolgeplanung, Steuereffizienz und Rechtsschutz.', tag: 'Nachfolge & Governance' },
+          'consultoria-empresarial': { title: 'Unternehmensberatung', shortDesc: 'Kapitalstruktur, Bewertung, Treasury-Optimierung und Governance für Vorstände und Gründer.', tag: 'Corporate Advisory' },
+          'estrategias-investimento': { title: 'Anlagestrategien', shortDesc: 'Globale Allokation in Anleihen, Private Equity, strukturierten Krediten und Sachwerten.', tag: 'Globale Allokation' },
+          'estruturacao-negocios': { title: 'Strukturierung & M&A', shortDesc: 'Diskrete M&A-Transaktionen, strukturierte Finanzierungen, internationale Holdings und Co-Investments.', tag: 'M&A & Kapitalmärkte' },
+          'inteligencia-mercado': { title: 'Marktintelligenz', shortDesc: 'Eigene Makroforschung, geopolitisches Monitoring und Executive Briefings auf Abruf.', tag: 'Eigenes Research' }
+        }
+      },
+      philosophy: {
+        eyebrow: '03 · Unsere Philosophie',
+        title: 'Fünf unverrückbare Säulen jeder Entscheidung.',
+        lead: 'In kurzfristigen Märkten liegt unser Vorteil in stiller Disziplin, absoluter Diskretion und jahrzehntelanger Perspektive.',
+        signature: 'Valmont Governance-Grundsätze',
+        pillars: [
+          { title: 'Langfristige Perspektive', desc: 'Krisenfeste Strategien zum realen Kaufkrafterhalt und nachhaltigen Wertzuwachs über Generationen.' },
+          { title: 'Strategische Exzellenz', desc: 'Institutionelle Analysequalität kombiniert mit der Agilität einer unabhängigen Boutique.' },
+          { title: 'Absolute Vertraulichkeit', desc: 'Schweizer Diskretionsstandards, strenge Informationssicherheit und Schutz aller Mandate.' },
+          { title: 'Erstklassige Partnerschaften', desc: 'Bewusst ausgewählter Kreis an Familien pro Partner für direkten Zugang zum globalen Netzwerk.' },
+          { title: 'Nachhaltiges Wachstum', desc: 'Ausgewogenes Verhältnis aus Renditepotenzial, Kapitalerhalt, Liquidität und dauerhaftem Erbe.' }
+        ]
+      },
+      differentials: {
+        eyebrow: '04 · Unsere Stärken',
+        title: 'Der Beratungsstandard eines echten strategischen Partners.',
+        intro: 'Vollständige Unabhängigkeit, globale Finanzarchitektur und direkte Begleitung durch unsere Senior Partner.',
+        badgeEyebrow: 'Private Advisory Desk',
+        badgeText: 'Direkte Betreuung durch geschäftsführende Partner mit eigenen Ausschüssen je Familie.',
+        cards: [
+          { title: 'Individuelle Betreuung', text: 'Jedes Mandat wird maßgeschneidert aufgesetzt — mit konsolidiertem Reporting und direktem Partnerzugang.' },
+          { title: 'Integrierte Gesamtstrategie', text: 'Liquidität, Immobilien, Beteiligungen und Nachfolge vereint in einer strategischen Gesamtübersicht.' },
+          { title: 'Offene & Unabhängige Architektur', text: 'Zusammenarbeit mit führenden Depotbanken in der Schweiz, Europa, den USA und Asien.' },
+          { title: 'Exzellente Kundenbeziehung', text: 'Auf Jahrzehnte angelegte Partnerschaften mit transparenter Governance und Generationenbegleitung.' }
+        ]
+      },
       platform: {
-        navPlatform: 'System',
+        navPlatform: 'Finanzsystem',
         navPortalBtn: 'Finanzportal',
         eyebrow: '05 · Globales Finanz- & Zahlungssystem',
         title: 'Integrierte Treasury-Plattform mit lokalen Zahlungswegen.',
+        intro: 'Zentralisieren Sie nationale und internationale Zahlungseingänge exakt nach dem Bank- und Steuerrecht des gewählten Landes.',
+        methodsEyebrow: 'Zahlungsarchitektur',
+        methodsTitle: 'Sechs institutionelle Kanäle passend zur aktiven Jurisdiktion.',
+        methods: {
+          pix: { name: 'Lokale Echtzeitüberweisung', badge: 'T+0 · 24/7', fee: '0,15%', desc: 'Sofortige Abwicklung im nationalen Echtzeitsystem mit automatischer Verbuchung.' },
+          card: { name: 'Firmenkarte & Privatlink', badge: '3DS2 · PCI-DSS', fee: '1,75%', desc: 'Sichere Zahlungslinks, Tokenisierung und starke Kundenauthentifizierung.' },
+          boleto: { name: 'Lokales Bank-Clearing', badge: 'T+1 · Auto', fee: '0,40 €', desc: 'Registriertes Clearing mit automatischem Abgleich und Buchhaltungsintegration.' },
+          swift: { name: 'Wire / SWIFT ISO 20022', badge: 'Multiwährung', fee: '0,65%', desc: 'Grenzüberschreitende Eingänge über Korrespondenzbanken inklusive FX-Abwicklung.' },
+          recurring: { name: 'Lastschrift & Wiederkehrend', badge: 'Mandat Auto', fee: '0,80%', desc: 'Automatisierte wiederkehrende Einzüge für Mandate und Unternehmensverträge.' },
+          escrow: { name: 'Treuhandkonto & M&A', badge: 'Treuhand', fee: 'Auf Anfrage', desc: 'Abgesicherte Treuhandkonten für Unternehmenstransaktionen und bedingte Freigaben.' }
+        },
         dashboard: {
+          eyebrow: 'Interaktiver Prototyp · Valmont Treasury OS',
           title: 'Finanz-Dashboard & Zahlungszentrale',
+          subtitle: 'Forderungen erstellen, lokale Zahlungswege generieren, Abwicklungen simulieren und Cashflow live verfolgen.',
           btnNewCharge: 'Neue Forderung',
           btnExportCsv: 'CSV exportieren',
           btnResetDemo: 'Zurücksetzen',
           currencyLabel: 'Anzeigewährung',
           kpis: { balance: 'Konsolidierter Saldo', received: 'Beglichene Eingänge', pending: 'Offen / Unterwegs', reconciliation: 'Abstimmungsquote' },
-          ledger: { title: 'Forderungs- & Zahlungsbuch', searchPlaceholder: 'Kunde, Referenz, Steuer-ID suchen...', filterStatusAll: 'Alle Status', filterMethodAll: 'Alle Kanäle', colRef: 'Referenz / Kunde', colMethod: 'Zahlungsweg', colDue: 'Fälligkeit', colAmount: 'Nettobetrag', colStatus: 'Status', colActions: 'Aktionen', actionPay: 'Details / Zahlen', actionReceipt: 'Beleg', actionDelete: 'Entfernen' },
+          kpiHints: { balance: 'Verfügbar + geplante Abwicklung', received: 'Automatisch abgestimmt', pending: 'Wartet auf Gutschrift', reconciliation: 'Beglichenes Volumen am Gesamtwert' },
+          charts: { cashflowTitle: 'Zahlungsfluss (6 Monate)', cashflowSub: 'Entwicklung beglichener und geplanter Eingänge', mixTitle: 'Verteilung nach Kanal', mixSub: 'Volumenanteil je Zahlungsweg' },
+          ledger: { title: 'Forderungs- & Zahlungsbuch', searchPlaceholder: 'Kunde, Referenz, Steuer-ID suchen...', filterStatusAll: 'Alle Status', filterMethodAll: 'Alle Kanäle', colRef: 'Referenz / Kunde', colMethod: 'Zahlungsweg', colDue: 'Fälligkeit', colAmount: 'Nettobetrag', colStatus: 'Status', colActions: 'Aktionen', empty: 'Keine Einträge für diese Filter gefunden.', actionPay: 'Details / Zahlen', actionReceipt: 'Beleg', actionSettle: 'Begleichen', actionDelete: 'Entfernen' },
           status: { paid: 'Beglichen', pending: 'Offen', processing: 'In Prüfung' }
         },
-        chargeModal: { title: 'Neue Forderung erstellen', submitBtn: 'Forderung ausstellen' },
-        checkoutModal: { copyBtn: 'Kopieren', copiedBtn: 'Kopiert!', simulateBtn: 'Zahlung bestätigen', printBtn: 'Drucken / PDF' }
+        chargeModal: {
+          eyebrow: 'Forderungsausgabe · Valmont Treasury',
+          title: 'Neue Forderung erstellen',
+          clientLabel: 'Kunde / Zahler *',
+          clientPlaceholder: 'z. B. Rheinland Holding GmbH',
+          descLabel: 'Beschreibung / Mandat *',
+          descPlaceholder: 'z. B. Quartalshonorar Vermögensverwaltung',
+          amountLabel: 'Bruttobetrag *',
+          currencyLabel: 'Währung *',
+          methodLabel: 'Zahlungsweg *',
+          dueLabel: 'Fälligkeitsdatum *',
+          summaryGross: 'Bruttobetrag',
+          summaryFee: 'Geschätzte Gebühr',
+          summarySettlement: 'Abwicklungsfrist',
+          summaryNet: 'Geschätzter Nettobetrag',
+          submitBtn: 'Forderung ausstellen',
+          validationError: 'Bitte füllen Sie alle Pflichtfelder mit einem gültigen Betrag aus.'
+        },
+        checkoutModal: {
+          eyebrowPaid: 'Zahlungsbeleg',
+          eyebrowOpen: 'Privates Zahlungsportal',
+          refLabel: 'Referenz',
+          clientLabel: 'Zahler',
+          dueLabel: 'Fälligkeit',
+          methodLabel: 'Zahlungsweg',
+          grossLabel: 'Bruttobetrag',
+          feeLabel: 'Gebühr',
+          netLabel: 'Nettobetrag',
+          cardInstallments: 'Zahlungsoptionen',
+          cardNote: 'Verschlüsselter Zahlungslink mit sofortiger Autorisierung.',
+          swiftNote: 'ISO-20022-Referenz für automatischen Abgleich angeben.',
+          recurringNote: 'Aktives Mandat für automatischen Einzug am Fälligkeitstag.',
+          escrowNote: 'Abgesonderte Treuhandverwahrung bis zur Erfüllung aller Bedingungen.',
+          copyBtn: 'Kopieren',
+          copiedBtn: 'Kopiert!',
+          simulateBtn: 'Zahlung bestätigen',
+          printBtn: 'Drucken / PDF',
+          paidBanner: 'Zahlung beglichen und im konsolidierten Saldo abgestimmt.'
+        },
+        toast: { created: 'Forderung erfolgreich erstellt.', settled: 'Zahlung beglichen und abgestimmt.', deleted: 'Eintrag entfernt.', exported: 'CSV-Auszug exportiert.', reset: 'Demodaten wiederhergestellt.', copied: 'In die Zwischenablage kopiert.' }
       },
       modules: {
         tabs: { treasury: 'Treasury & Zahlungen', consignado: 'Kredit & Finanzierung', equities: 'Aktien & Portfolio' },
         consignado: {
+          eyebrow: 'Regulierter Kredit · Lombard · Umschuldung',
           title: 'Kredit-, Tragfähigkeits- & Umschuldungssimulator',
+          subtitle: 'Live-Berechnung von Verschuldungsgrenze, Effektivzins (APR/TAEG), lokalen Steuern und Umschuldungsersparnis.',
+          kpis: { marginTotal: 'Freie gesetzliche Kreditrate', activeVolume: 'Aktives Kreditvolumen', avgRate: 'Durchschn. Monatszins', portabilitySavings: 'Umschuldungsersparnis' },
           formTitle: 'Kredit simulieren / Vertrag erfassen',
+          convLabel: 'Kreditlinie / Produkt *',
+          incomeLabel: 'Monatliches Nettoeinkommen (EUR) *',
+          committedLabel: 'Bestehende Monatsraten (EUR)',
+          amountLabel: 'Gewünschter Betrag (EUR) *',
+          termLabel: 'Laufzeit (Monate) *',
+          currentRateLabel: 'Aktueller Zins f. Umschuldung (% Mon.)',
+          clientLabel: 'Kreditnehmer *',
+          clientPlaceholder: 'z. B. Dr. Lukas Weber',
+          summary: { installment: 'Geschätzte Monatsrate', rateMonth: 'Valmont-Zinssatz', cetYear: 'Effektivzins p.a.', iof: 'Kreditsteuer Est.', marginStatus: 'Tragfähigkeitsstatus', portEconomy: 'Gesamtersparnis Umschuldung' },
+          marginOk: 'Innerhalb der gesetzlichen Grenze',
+          marginExceeded: 'Überschreitet die zulässige Quote',
           btnRegister: 'Vertrag erfassen',
           btnPortability: 'Umschuldung simulieren',
-          marginOk: 'Innerhalb der gesetzlichen Grenze',
-          marginExceeded: 'Überschreitet die zulässige Quote'
+          ledgerTitle: 'Aktive Verträge & Umschuldung',
+          colContract: 'Vertrag / Kunde',
+          colConvenio: 'Produkt / Kanal',
+          colInstallment: 'Rate / Laufzeit',
+          colCet: 'Zins / Effektiv p.a.',
+          colBalance: 'Restschuld',
+          colStatus: 'Status',
+          colActions: 'Aktionen',
+          status: { averbado: 'Aktiv', portabilidade: 'In Umschuldung', quitado: 'Getilgt' },
+          actionSettle: 'Tilgen',
+          actionDone: 'Getilgt',
+          toastCreated: 'Kreditvertrag erfasst und im Audit-Log protokolliert.',
+          toastPortability: 'Umschuldungsantrag erfolgreich gestartet.',
+          toastSettled: 'Vertrag vorzeitig vollständig getilgt.',
+          validationError: 'Bitte Kreditnehmer, Einkommen und Betrag innerhalb der gesetzlichen Grenzen eingeben.'
         },
         equities: {
+          eyebrow: 'Lokale & Globale Börsen · Benchmarks & Dividenden',
           title: 'Aktien-Desk, Globales Portfolio & Dividenden',
+          subtitle: 'Verfolgen Sie Positionen live, vergleichen Sie mit lokalen Indizes und führen Sie Orders mit automatischem Durchschnittskurs aus.',
+          kpis: { portfolioValue: 'Aktien- & ETF-Vermögen', totalPnl: 'Kumuliertes Ergebnis (P&L)', annualDividends: 'Prognostizierte Dividenden (12M)', avgYield: 'Ø Dividendenrendite' },
+          chartTitle: 'Vergleichsperformance (12 Monate)',
+          chartSub: 'Valmont-Portfolio vs. lokale und globale Benchmarks',
           orderTitle: 'Ordermaske (Kauf / Verkauf)',
+          orderSub: 'Geeignetheitsprüfung (MiFID II / lokale Aufsicht) & Durchschnittskurs',
           sideBuy: 'Kauf',
           sideSell: 'Verkauf',
+          tickerLabel: 'Wertpapier (Lokal / Global) *',
+          qtyLabel: 'Stückzahl *',
+          priceLabel: 'Stückkurs',
+          totalLabel: 'Gesamtvolumen + Börsenkosten',
           btnExecute: 'Order ausführen',
-          btnCreditDividends: 'Dividenden gutschreiben'
+          holdingsTitle: 'Depotbestand (Lokal & Global)',
+          colAsset: 'Wertpapier / Börse',
+          colQty: 'Stk.',
+          colAvgPrice: 'Ø Kaufkurs',
+          colLastPrice: 'Aktueller Kurs',
+          colPosition: 'Marktwert',
+          colPnl: 'Ergebnis (P&L)',
+          colDy: 'Div. 12M',
+          dividendsTitle: 'Anstehende Dividenden (Netto nach Quellensteuer)',
+          dividendsSub: 'Angezeigte Ausschüttungen bereit zur Gutschrift in Treasury',
+          btnCreditDividends: 'Dividenden gutschreiben',
+          toastOrderBuy: 'Kauforder ausgeführt und Durchschnittskurs aktualisiert.',
+          toastOrderSell: 'Verkaufsorder ausgeführt und protokolliert.',
+          toastSellError: 'Unzureichender Bestand für diese Verkaufsorder.',
+          toastDivCredited: 'Dividenden im Treasury gutgeschrieben.'
         }
       },
       compliance: {
         navCompliance: 'Compliance',
         eyebrow: '05B · Regulatorische Governance & Weltweites Finanzrecht',
-        title: 'Architektur im Einklang mit den Finanzgesetzen des gewählten Landes.'
+        title: 'Architektur im Einklang mit den Finanzgesetzen des gewählten Landes.',
+        intro: 'Wir erfüllen strenge aufsichtsrechtliche, zahlungsverkehrs-, steuer- und datenschutzrechtliche Anforderungen weltweit.',
+        filters: { all: 'Alle Rahmenwerke', global: 'Globale Standards', brazil: 'Brasilien (BACEN · CVM)', europe: 'Europa & Schweiz', usa: 'USA' },
+        cards: [
+          { region: 'global', code: 'FATF · FIU · OFAC', title: 'Geldwäscheprävention (AML & KYC)', laws: '40 FATF-Empfehlungen · GwG · EU AMLD6 · OFAC', desc: 'Identifizierung wirtschaftlich Berechtigter (UBO), Sanktionsprüfung und verstärkte Sorgfaltspflichten (EDD).' },
+          { region: 'brazil', code: 'ISO 20022 · SEPA · PSD2', title: 'Zahlungsverkehr & Devisenrecht', laws: 'ISO 20022 · EU PSD2 SCA · Zentralbankvorschriften', desc: 'Echtzeit-Zahlungsnetze, strukturierte internationale Überweisungen und starke Kundenauthentifizierung.' },
+          { region: 'europe', code: 'PCI-DSS v4.0 · DORA', title: 'Kartensicherheit & Betriebliche Resilienz', laws: 'PCI-DSS v4.0.1 · EU DORA (2022/2554)', desc: 'Tokenisierung, Ende-zu-Ende-Verschlüsselung, Kontinuitätsmanagement und unveränderliches Audit-Log.' },
+          { region: 'global', code: 'BASEL III · MiFID II · FINMA', title: 'Aufsichtliche Solidität & Anlegerschutz', laws: 'Basel III · MiFID II · FinSA · SEC Reg BI', desc: 'Vermögenstrennung, vollständige Kostentransparenz und Geeignetheitsprüfung (Suitability).' },
+          { region: 'usa', code: 'FATCA · OECD CRS · DAC8', title: 'Internationale Steuertransparenz', laws: 'US FATCA · OECD CRS · Automatischer Informationsaustausch', desc: 'Erfassung der Steuer-ID und prüfsichere grenzüberschreitende Meldungen.' },
+          { region: 'europe', code: 'DSGVO · LGPD · revDSG', title: 'Datenschutz & Bankgeheimnis', laws: 'DSGVO (EU 2016/679) · Nationale Datenschutzgesetze', desc: 'Explizite Einwilligung, Datenminimierung und striktes Finanzgeheimnis.' }
+        ],
+        treasuryExtras: {
+          taxIdLabel: 'Steuer-ID / USt-IdNr. (KYC) *',
+          taxIdPlaceholder: 'z. B. DE294810221',
+          jurisdictionLabel: 'Steuerjurisdiktion (CRS/FATCA) *',
+          summaryTax: 'Geschätzte Steuer / FX',
+          isoLabel: 'ISO 20022 EndToEndId',
+          amlLabel: 'AML / KYC-Prüfung',
+          amlLow: 'KYC Geprüft · Standardrisiko',
+          amlEdd: 'EDD · Verstärkte Prüfung',
+          scaTitle: 'Starke Kundenauthentifizierung (SCA)',
+          scaCheck: 'Ich bestätige die KYC-Prüfung des Zahlers und autorisiere die prüfsichere Abwicklung.',
+          scaRequired: 'Bitte bestätigen Sie die SCA-Prüfung vor der Abwicklung.',
+          auditTitle: 'Regulatorischer Audit-Trail (DORA · Basel III)',
+          auditSub: 'Unveränderliches Protokoll aller Forderungen, AML/KYC-Prüfungen und Abwicklungen',
+          auditEmpty: 'Noch keine Ereignisse in dieser Sitzung protokolliert.',
+          colCompliance: 'Compliance / ISO'
+        },
+        contactConsentHtml: 'Ich akzeptiere die <button type="button" class="inline-legal-link" data-open-legal="privacy">Datenschutzerklärung (LGPD / GDPR)</button> und stimme der vertraulichen Kontaktaufnahme zu.',
+        contactConsentError: 'Bitte akzeptieren Sie die Datenschutzerklärung zum Fortfahren.',
+        cookieBanner: { title: 'Datenschutz & Governance', text: 'Wir nutzen ausschließlich notwendigen lokalen Speicher für Sprache, Land und Finanzsimulationen — ohne Werbe-Tracker.', essentialBtn: 'Nur Essenzielle', acceptBtn: 'Akzeptieren & Weiter', policyLink: 'Datenschutz lesen' },
+        footerLinks: { privacy: 'Datenschutz', aml: 'AML/KYC-Richtlinie', regulatory: 'Regulatorische Hinweise', preferences: 'Datenschutzeinstellungen' }
+      },
+      insights: {
+        eyebrow: '05 · Marktanalysen & Einblicke',
+        title: 'Exklusive Perspektiven zu Wirtschaft, Kapital und Nachfolge.',
+        featuredBadge: 'Quartalsbericht',
+        filters: { all: 'Alle', macroeconomia: 'Makroökonomie', patrimonio: 'Vermögen & Nachfolge', estruturacao: 'Unternehmen & M&A' },
+        modalTakeawaysTitle: 'Zentrale Erkenntnisse',
+        modalNote: 'Analyse erstellt vom Research-Komitee von Valmont Private.',
+        modalCta: 'Analyse mit einem Partner besprechen',
+        articles: {
+          'juros-globais-alocacao': { categoryLabel: 'Makroökonomie', date: 'Dezember 2026', readTime: '7 Min. Lesezeit', title: 'Die neue Zinsordnung: Große Vermögen für 2027 strategisch neu aufstellen', excerpt: 'Tiefgehende Analyse globaler Geldpolitik, privater Kreditmärkte und Absicherung in Hartwährungen.' },
+          'governanca-sucessoria': { categoryLabel: 'Vermögen & Nachfolge', date: 'Dezember 2026', readTime: '6 Min. Lesezeit', title: 'Nachfolgearchitektur und internationale Strukturen im neuen Steuerumfeld', excerpt: 'Wie Unternehmerfamilien Kontrolle, Steuereffizienz und Zusammenhalt über Generationen sichern.' },
+          'fusoes-aquisicoes-liquidez': { categoryLabel: 'Unternehmen & M&A', date: 'November 2026', readTime: '5 Min. Lesezeit', title: 'Liquiditätsereignisse: Familienunternehmen für Premium-M&A-Multiples vorbereiten', excerpt: 'Finanz- und Governance-Säulen für strukturierte Transaktionen auf Spitzenbewertungsniveau.' }
+        }
       },
       contact: {
         eyebrow: '06 · Exklusiver Kontakt',
-        title: 'Starten Sie ein vertrauliches Gespräch mit unseren Partnern.'
+        title: 'Starten Sie ein vertrauliches Gespräch mit unseren Partnern.',
+        lead: 'Jede Zusammenarbeit beginnt mit einem diskreten, unverbindlichen Gespräch. Teilen Sie uns Ihr Anliegen für ein privates Treffen mit.',
+        officeLabel: 'Hauptsitz · São Paulo',
+        officeAddressHtml: 'Av. Brigadeiro Faria Lima, 3477 — 18. Etage<br>Itaim Bibi, São Paulo · Brasilien',
+        deskLabel: 'Private Relationship Desk',
+        intlLabel: 'Internationale Büros',
+        intlValue: 'Zürich · Bahnhofstrasse  |  New York · Park Avenue  |  London · Mayfair',
+        whatsappEyebrow: 'Direkter Kontakt',
+        whatsappText: 'Bevorzugen Sie einen sofortigen, diskreten Kontakt mit unserem Team?',
+        whatsappBtn: 'Gespräch per WhatsApp starten',
+        formEyebrow: 'Anfrage für ein Privatgespräch',
+        formNote: 'Alle Angaben unterliegen strengster beruflicher Verschwiegenheit.',
+        labels: { nome: 'Vollständiger Name *', email: 'Geschäftliche oder private E-Mail *', telefone: 'Telefon / WhatsApp *', empresa: 'Unternehmen oder Family Office *', objetivo: 'Beratungsziel *', mensagemHtml: 'Zusätzlicher Kontext <span class="form-optional">(optional)</span>' },
+        placeholders: { nome: 'z. B. Maximilian Richter', email: 'name@unternehmen.de', telefone: '+49 69 0000 0000', empresa: 'Name des Unternehmens oder Family Office', objetivoDefault: 'Interessensbereich auswählen', mensagem: 'Beschreiben Sie kurz Ihr Anliegen oder Wunschtermin.' },
+        objectives: { 'Gestão Patrimonial': 'Vermögensverwaltung & Multi-Family Office', 'Planejamento Financeiro Estratégico': 'Strategische Finanz- & Nachfolgeplanung', 'Consultoria Empresarial': 'Unternehmensberatung & Kapitalstruktur', 'Estratégias de Investimento': 'Globale Anlagestrategien', 'Estruturação de Negócios': 'Strukturierung & M&A', 'Inteligência de Mercado': 'Marktintelligenz' },
+        submitBtn: 'Vertrauliches Gespräch anfragen',
+        privacyNote: 'Geschützt nach strengsten Datenschutz- und Diskretionsstandards.',
+        errors: { nome: 'Bitte geben Sie Ihren vollständigen Namen ein.', email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', telefone: 'Bitte geben Sie eine gültige Telefonnummer ein.', empresa: 'Bitte nennen Sie Ihr Unternehmen oder Family Office.', objetivo: 'Bitte wählen Sie das Ziel Ihrer Anfrage.' },
+        success: {
+          eyebrow: 'Protokoll registriert',
+          title: 'Anfrage mit höchster Diskretion erhalten.',
+          protocolPrefix: 'Vertrauliches Protokoll',
+          whatsappBtn: 'Jetzt per WhatsApp fortfahren',
+          resetBtn: 'Weitere Anfrage senden',
+          buildMessage: (f, obj, comp) => `Sehr geehrte(r) ${f}, Ihre Anfrage zu ${obj} (${comp}) wurde an unsere Partner weitergeleitet. Rückmeldung innerhalb von 4 Geschäftsstunden.`,
+          buildWhatsappText: (n, c, p, o, m) => `Guten Tag Valmont Private, hier ist ${n} (${c}), Protokoll ${p} — ${o}. ${m || ''}`.trim()
+        }
+      },
+      footer: {
+        statement: 'Strategische Partner von Unternehmern, Investorenfamilien und Führungskräften für dauerhafte Vermögenswerte.',
+        colInstitutional: 'Unternehmen',
+        colPractices: 'Kompetenzen',
+        colOffices: 'Standorte',
+        offices: ['São Paulo · Av. Brig. Faria Lima, 3477', 'Zürich · Bahnhofstrasse 42', 'New York · 280 Park Avenue', 'London · 22 Berkeley Square'],
+        rights: 'Valmont Private Partners. Alle Rechte vorbehalten.',
+        disclaimer: 'Ausschließlich zu Informationszwecken. Stellt kein öffentliches Angebot und keine individuelle Anlageberatung dar.'
       },
       jurisdiction: {
         selectorBtnLabel: 'Land / Regeln',
@@ -445,7 +939,7 @@
       dir: 'ltr',
       meta: {
         title: 'VALMONT PRIVATE | Gestione Patrimoniale, Tesoreria Globale & Strategia',
-        description: 'Valmont Private — Multi-Family Office indipendente e piattaforma finanziaria globale conforme alle normative di ogni paese.'
+        description: 'Valmont Private — Multi-Family Office indipendente e piattaforma finanziaria globale conforme alle leggi di ogni paese.'
       },
       common: {
         skipLink: 'Vai al contenuto principale',
@@ -456,6 +950,9 @@
         exploreDossier: 'Esplora dossier',
         readAnalysis: 'Leggi analisi completa',
         privateDesk: 'Private Desk',
+        whatsappDefaultMsg: 'Buongiorno, desidero prenotare un incontro riservato con i partner di Valmont Private.',
+        whatsappFloatMsg: 'Buongiorno, desidero contattare il team di Valmont Private.',
+        whatsappAria: 'Avvia conversazione riservata su WhatsApp',
         optional: '(opzionale)'
       },
       nav: {
@@ -470,62 +967,306 @@
         insights: 'Analisi',
         insightsFull: 'Analisi & Mercati',
         contact: 'Contatto Privato',
-        drawerCta: 'Prenota un incontro riservato'
+        drawerCta: 'Prenota un incontro riservato',
+        officesLine: 'San Paolo · Zurigo · New York · Londra'
       },
       hero: {
-        eyebrow: 'Wealth Management · Multi-Family Office · Advisory',
+        eyebrow: 'Gestione Patrimoniale · Multi-Family Office · Advisory',
         titleHtml: 'Strategia finanziaria per chi costruisce <em>grandi eredità</em>.',
         subtitle: 'Intelligenza finanziaria e tesoreria globale conformi alle regole fiscali, bancarie e normative di ogni giurisdizione.',
         ctaPrimary: 'Scopri le soluzioni',
         ctaSecondary: 'Prenota un incontro riservato',
         presenceLabel: 'Presenza Internazionale',
+        cities: ['San Paolo', 'Zurigo', 'New York', 'Londra'],
         scrollCue: 'Esplora'
+      },
+      about: {
+        captionIndex: 'FOND. 2004',
+        captionText: 'Sede Privata · Faria Lima, San Paolo',
+        eyebrow: '01 · Chi siamo',
+        title: 'Punto di riferimento in intelligenza finanziaria e architettura patrimoniale.',
+        leadHtml: '<strong>Valmont Private</strong> unisce la precisione delle grandi banche private europee alla visione pragmatica degli imprenditori multigenerazionali.',
+        p2: 'Operiamo in totale indipendenza e senza conflitti di interesse, affiancando famiglie imprenditoriali, fondatori e dirigenti nella tutela ed espansione del capitale globale.',
+        p3: 'Oltre a strutturare portafogli e operazioni societarie, offriamo lucidità analitica, accesso ai mercati mondiali e governance solida in ogni ciclo economico.',
+        quote: '«Non siamo una società finanziaria come le altre. Siamo partner strategici di chi costruisce patrimonio e lascia un’eredità duratura.»',
+        quoteAuthor: '— Comitato Esecutivo, Valmont Private Partners',
+        metrics: [
+          { value: 3.4, prefix: '€ ', suffix: ' Mld', decimals: 1, decimalSep: ',', label: 'Patrimonio sotto consulenza strategica' },
+          { value: 22, prefix: '', suffix: '+', decimals: 0, decimalSep: ',', label: 'Anni di esperienza nei cicli globali' },
+          { value: 98, prefix: '', suffix: '%', decimals: 0, decimalSep: ',', label: 'Tasso di fidelizzazione delle famiglie clienti' }
+        ]
+      },
+      solutions: {
+        eyebrow: '02 · Le nostre soluzioni',
+        title: 'Architettura finanziaria su misura per patrimoni e imprese.',
+        intro: 'Ogni mandato nasce da una diagnosi proprietaria che integra liquidità, efficienza fiscale, governance e mercati globali.',
+        modalScopeTitle: 'Ambito & Risultati Strategici',
+        modalNote: 'Mandato riservato seguito da senior partner.',
+        modalCta: 'Prenota un colloquio su questa soluzione',
+        items: {
+          'gestao-patrimonial': { title: 'Gestione Patrimoniale', shortDesc: 'Tutela e crescita consolidata del patrimonio familiare in architettura aperta e multi-giurisdizione.', tag: 'Wealth & Multi-Family Office' },
+          'planejamento-estrategico': { title: 'Pianificazione Finanziaria Strategica', shortDesc: 'Modellazione di lungo periodo, ingegneria successoria, efficienza fiscale e tutela giuridica.', tag: 'Successione & Governance' },
+          'consultoria-empresarial': { title: 'Consulenza Aziendale', shortDesc: 'Struttura del capitale, valutazioni, ottimizzazione di tesoreria e governance per consigli e fondatori.', tag: 'Corporate Advisory' },
+          'estrategias-investimento': { title: 'Strategie di Investimento', shortDesc: 'Allocazione globale in obbligazionario, private equity, credito strutturato e asset reali.', tag: 'Allocazione Globale' },
+          'estruturacao-negocios': { title: 'Strutturazione & M&A', shortDesc: 'Fusioni e acquisizioni riservate, debito strutturato, holding internazionali e co-investimenti.', tag: 'M&A & Capital Markets' },
+          'inteligencia-mercado': { title: 'Market Intelligence', shortDesc: 'Ricerca macroeconomica proprietaria, analisi geopolitica e briefing esecutivi su richiesta.', tag: 'Ricerca Proprietaria' }
+        }
+      },
+      philosophy: {
+        eyebrow: '03 · La nostra filosofia',
+        title: 'Cinque pilastri irrinunciabili alla base di ogni decisione.',
+        lead: 'In mercati dominati dal breve termine, il nostro vantaggio risiede nella disciplina, nella discrezione assoluta e nella visione di lungo respiro.',
+        signature: 'Principi di Governance Valmont',
+        pillars: [
+          { title: 'Visione di lungo periodo', desc: 'Strategie resilienti alla volatilità per proteggere il potere d’acquisto e moltiplicare il valore reale.' },
+          { title: 'Eccellenza strategica', desc: 'Rigore istituzionale unito all’agilità di una boutique indipendente tra finanza, fisco e macroeconomia.' },
+          { title: 'Riservatezza assoluta', desc: 'Protocolli svizzeri di privacy, governance informativa rigorosa e discrezione totale in ogni mandato.' },
+          { title: 'Relazioni di alto profilo', desc: 'Numero selezionato di famiglie per partner, garantendo accesso diretto ai vertici e alle banche custodi.' },
+          { title: 'Crescita sostenibile', desc: 'Equilibrio tra rendimento asimmetrico, preservazione del capitale, liquidità e valore intergenerazionale.' }
+        ]
+      },
+      differentials: {
+        eyebrow: '04 · Punti di forza',
+        title: 'Lo standard di servizio di un vero partner strategico.',
+        intro: 'Indipendenza totale, architettura finanziaria globale e dedizione diretta dei senior partner in ogni fase.',
+        badgeEyebrow: 'Private Advisory Desk',
+        badgeText: 'Assistenza diretta dei soci amministratori con comitati dedicati per famiglia e gruppo.',
+        cards: [
+          { title: 'Servizio Personalizzato', text: 'Ogni mandato è costruito su misura con reportistica consolidata e accesso diretto ai partner.' },
+          { title: 'Visione Strategica Integrata', text: 'Liquidità, immobiliare, partecipazioni e successione coordinati in un’unica mappa strategica.' },
+          { title: 'Architettura Aperta e Indipendente', text: 'Collaborazione con le primarie banche custodi in Svizzera, Europa, Stati Uniti e Asia.' },
+          { title: 'Eccellenza Relazionale', text: 'Partnership pluridecennali con governance trasparente e affiancamento alle nuove generazioni.' }
+        ]
       },
       platform: {
         navPlatform: 'Sistema',
         navPortalBtn: 'Portale Finanziario',
         eyebrow: '05 · Sistema Finanziario & Incassi Globali',
         title: 'Piattaforma integrata di tesoreria e pagamenti locali.',
+        intro: 'Centralizza incassi nazionali e internazionali secondo le norme bancarie, fiscali e di compliance del paese selezionato.',
+        methodsEyebrow: 'Architettura Incassi',
+        methodsTitle: 'Sei canali istituzionali adattati alla giurisdizione attiva.',
+        methods: {
+          pix: { name: 'Bonifico Istantaneo Locale', badge: 'T+0 · 24/7', fee: '0,15%', desc: 'Regolamento istantaneo sulla rete nazionale con riconciliazione automatica.' },
+          card: { name: 'Carta Corporate & Link Privato', badge: '3DS2 · PCI-DSS', fee: '1,85%', desc: 'Link privati brandizzati, tokenizzazione carte e autenticazione forte SCA.' },
+          boleto: { name: 'Compensazione Bancaria Locale', badge: 'T+1 · Auto', fee: '0,45 €', desc: 'Incasso bancario registrato con regolamento automatico e integrazione contabile.' },
+          swift: { name: 'Wire / SWIFT ISO 20022', badge: 'Multivaluta', fee: '0,65%', desc: 'Incassi internazionali tramite banche corrispondenti con cambio integrato.' },
+          recurring: { name: 'Addebito Diretto & Ricorrenza', badge: 'Mandato Auto', fee: '0,80%', desc: 'Addebito ricorrente programmato per mandati di gestione e contratti aziendali.' },
+          escrow: { name: 'Conto Escrow & M&A', badge: 'Custodia Protetta', fee: 'Su misura', desc: 'Conti vincolati per operazioni societarie, immobiliari e rilasci condizionati.' }
+        },
         dashboard: {
+          eyebrow: 'Prototipo Interattivo · Valmont Treasury OS',
           title: 'Dashboard Finanziaria & Centrale Incassi',
+          subtitle: 'Emetti fatture, genera istruzioni bancarie locali, simula regolamenti e monitora il cash flow in tempo reale.',
           btnNewCharge: 'Nuovo Incasso',
           btnExportCsv: 'Esporta CSV',
           btnResetDemo: 'Ripristina Demo',
           currencyLabel: 'Valuta visualizzata',
           kpis: { balance: 'Saldo Consolidato', received: 'Incassi Regolati', pending: 'In Attesa / Transito', reconciliation: 'Tasso di Riconciliazione' },
-          ledger: { title: 'Registro Incassi & Fatturazione', searchPlaceholder: 'Cerca cliente, riferimento, P.IVA/Tax ID...', filterStatusAll: 'Tutti gli stati', filterMethodAll: 'Tutti i metodi', colRef: 'Riferimento / Cliente', colMethod: 'Metodo di Pagamento', colDue: 'Scadenza', colAmount: 'Importo Netto', colStatus: 'Stato', colActions: 'Azioni', actionPay: 'Dettagli / Paga', actionReceipt: 'Ricevuta', actionDelete: 'Rimuovi' },
+          kpiHints: { balance: 'Disponibile + regolamento programmato', received: 'Riconciliato automaticamente', pending: 'In attesa di regolamento', reconciliation: 'Volume regolato sul totale emesso' },
+          charts: { cashflowTitle: 'Flusso Incassi (6 Mesi)', cashflowSub: 'Andamento di entrate regolate e previste', mixTitle: 'Mix per Canale', mixSub: 'Distribuzione del volume per metodo di pagamento' },
+          ledger: { title: 'Registro Incassi & Fatturazione', searchPlaceholder: 'Cerca cliente, riferimento, P.IVA/Tax ID...', filterStatusAll: 'Tutti gli stati', filterMethodAll: 'Tutti i metodi', colRef: 'Riferimento / Cliente', colMethod: 'Metodo di Pagamento', colDue: 'Scadenza', colAmount: 'Importo Netto', colStatus: 'Stato', colActions: 'Azioni', empty: 'Nessun incasso corrisponde ai filtri.', actionPay: 'Dettagli / Paga', actionReceipt: 'Ricevuta', actionSettle: 'Regola', actionDelete: 'Rimuovi' },
           status: { paid: 'Regolato', pending: 'In attesa', processing: 'In verifica' }
         },
-        chargeModal: { title: 'Nuovo Incasso / Fattura', submitBtn: 'Emetti e Genera Pagamento' },
-        checkoutModal: { copyBtn: 'Copia', copiedBtn: 'Copiato!', simulateBtn: 'Conferma Regolamento', printBtn: 'Stampa / PDF' }
+        chargeModal: {
+          eyebrow: 'Emissione Credito · Valmont Treasury',
+          title: 'Nuovo Incasso / Fattura',
+          clientLabel: 'Cliente / Pagatore *',
+          clientPlaceholder: 'Es.: Holding Milano S.p.A.',
+          descLabel: 'Descrizione / Mandato *',
+          descPlaceholder: 'Es.: Fee trimestrale gestione patrimoniale',
+          amountLabel: 'Importo lordo *',
+          currencyLabel: 'Valuta *',
+          methodLabel: 'Metodo di pagamento *',
+          dueLabel: 'Data di scadenza *',
+          summaryGross: 'Importo Lordo',
+          summaryFee: 'Commissione Stimata',
+          summarySettlement: 'Tempi di Regolamento',
+          summaryNet: 'Importo Netto Stimato',
+          submitBtn: 'Emetti e Genera Pagamento',
+          validationError: 'Compila tutti i campi obbligatori con un importo valido.'
+        },
+        checkoutModal: {
+          eyebrowPaid: 'Ricevuta di Regolamento',
+          eyebrowOpen: 'Portale Incassi Privato',
+          refLabel: 'Riferimento',
+          clientLabel: 'Pagatore',
+          dueLabel: 'Scadenza',
+          methodLabel: 'Metodo',
+          grossLabel: 'Importo Lordo',
+          feeLabel: 'Commissione',
+          netLabel: 'Importo Netto',
+          cardInstallments: 'Opzioni di pagamento',
+          cardNote: 'Link crittografato pronto per l’invio con autorizzazione immediata.',
+          swiftNote: 'Inserire il codice ISO 20022 nella causale per la riconciliazione automatica.',
+          recurringNote: 'Mandato attivo per addebito automatico alla scadenza.',
+          escrowNote: 'Fondi segregati in custodia fiduciaria fino al soddisfacimento delle condizioni.',
+          copyBtn: 'Copia',
+          copiedBtn: 'Copiato!',
+          simulateBtn: 'Conferma Regolamento',
+          printBtn: 'Stampa / PDF',
+          paidBanner: 'Pagamento regolato e riconciliato nel saldo consolidato.'
+        },
+        toast: { created: 'Incasso emesso con successo.', settled: 'Pagamento regolato e riconciliato.', deleted: 'Voce rimossa dal registro.', exported: 'Estratto CSV esportato.', reset: 'Dati dimostrativi ripristinati.', copied: 'Copiato negli appunti.' }
       },
       modules: {
         tabs: { treasury: 'Tesoreria & Incassi', consignado: 'Credito & Cessione', equities: 'Azioni & Portafoglio' },
         consignado: {
+          eyebrow: 'Credito Regolamentato · Cessione · Lombard',
           title: 'Simulatore Credito, Margine & Surroga',
+          subtitle: 'Calcolo live di quota cedibile, TAEG/APR, imposte locali e risparmio da surroga/portabilità.',
+          kpis: { marginTotal: 'Margine Legale Disponibile', activeVolume: 'Portafoglio Attivo', avgRate: 'Tasso Mensile Medio', portabilitySavings: 'Risparmio Surroga' },
           formTitle: 'Simula Operazione / Nuovo Contratto',
+          convLabel: 'Linea / Modalità *',
+          incomeLabel: 'Reddito Netto Mensile (EUR) *',
+          committedLabel: 'Rate Attuali in Corso (EUR)',
+          amountLabel: 'Importo Richiesto (EUR) *',
+          termLabel: 'Durata (Mesi) *',
+          currentRateLabel: 'Tasso Attuale p/ Surroga (% mese)',
+          clientLabel: 'Intestatario *',
+          clientPlaceholder: 'Es.: Marco Visconti',
+          summary: { installment: 'Rata Mensile Stimata', rateMonth: 'Tasso Valmont', cetYear: 'TAEG / APR Annuo', iof: 'Imposta Credito Est.', marginStatus: 'Stato del Margine', portEconomy: 'Risparmio Totale Surroga' },
+          marginOk: 'Entro il limite di legge',
+          marginExceeded: 'Supera il margine consentito',
           btnRegister: 'Registra Contratto',
           btnPortability: 'Simula Surroga / Portabilità',
-          marginOk: 'Entro il limite di legge',
-          marginExceeded: 'Supera il margine consentito'
+          ledgerTitle: 'Contratti Attivi & Surroga',
+          colContract: 'Contratto / Cliente',
+          colConvenio: 'Linea / Canale',
+          colInstallment: 'Rata / Durata',
+          colCet: 'Tasso / TAEG',
+          colBalance: 'Debito Residuo',
+          colStatus: 'Stato',
+          colActions: 'Azioni',
+          status: { averbado: 'Attivo', portabilidade: 'In Surroga', quitado: 'Estinto' },
+          actionSettle: 'Estingui',
+          actionDone: 'Estinto',
+          toastCreated: 'Contratto registrato nel registro di audit.',
+          toastPortability: 'Richiesta di surroga/portabilità avviata.',
+          toastSettled: 'Contratto estinto anticipatamente.',
+          validationError: 'Inserisci intestatario, reddito e importo entro i limiti di legge.'
         },
         equities: {
+          eyebrow: 'Borse Locali & Globali · Benchmark & Dividendi',
           title: 'Desk Azioni, Portafoglio Globale & Dividendi',
+          subtitle: 'Monitora le posizioni live, confronta il rendimento con gli indici locali ed esegui ordini con prezzo medio automatico.',
+          kpis: { portfolioValue: 'Valore Azioni & ETF', totalPnl: 'Risultato Cumulato (P&L)', annualDividends: 'Dividendi Previsti (12M)', avgYield: 'Dividend Yield Medio' },
+          chartTitle: 'Rendimento Comparativo (12 Mesi)',
+          chartSub: 'Portafoglio Valmont vs indici di riferimento',
           orderTitle: 'Scheda Ordine (Acquisto / Vendita)',
+          orderSub: 'Verifica adeguatezza (MiFID II / Autorità locale) e prezzo medio automatico',
           sideBuy: 'Acquisto',
           sideSell: 'Vendita',
+          tickerLabel: 'Titolo (Locale / Globale) *',
+          qtyLabel: 'Quantità *',
+          priceLabel: 'Prezzo Unitario',
+          totalLabel: 'Controvalore + Commissioni / Tasse',
           btnExecute: 'Esegui Ordine',
-          btnCreditDividends: 'Accredita Dividendi in Tesoreria'
+          holdingsTitle: 'Posizioni in Portafoglio',
+          colAsset: 'Titolo / Borsa',
+          colQty: 'Qtà',
+          colAvgPrice: 'Prezzo Medio',
+          colLastPrice: 'Quotazione',
+          colPosition: 'Controvalore',
+          colPnl: 'Rendimento (P&L)',
+          colDy: 'DY 12M',
+          dividendsTitle: 'Calendario Dividendi (Netti da Ritenuta)',
+          dividendsSub: 'Proventi annunciati pronti per l’accredito in tesoreria',
+          btnCreditDividends: 'Accredita Dividendi in Tesoreria',
+          toastOrderBuy: 'Ordine di acquisto eseguito e prezzo medio aggiornato.',
+          toastOrderSell: 'Ordine di vendita eseguito e registrato.',
+          toastSellError: 'Quantità insufficiente in portafoglio.',
+          toastDivCredited: 'Dividendi accreditati in tesoreria.'
         }
       },
       compliance: {
         navCompliance: 'Compliance',
         eyebrow: '05B · Governance Regolamentare & Leggi Finanziarie Mondiali',
-        title: 'Architettura conforme alle norme finanziarie del paese selezionato.'
+        title: 'Architettura conforme alle norme finanziarie del paese selezionato.',
+        intro: 'Operiamo nel rispetto dei più rigorosi standard prudenziali, di pagamento, trasparenza fiscale e protezione dei dati in ogni paese.',
+        filters: { all: 'Tutti i Quadri', global: 'Standard Globali', brazil: 'Brasile (BACEN · CVM)', europe: 'Europa & Svizzera', usa: 'Stati Uniti' },
+        cards: [
+          { region: 'global', code: 'GAFI / FATF · UIF · OFAC', title: 'Antiriciclaggio (AML & KYC)', laws: '40 Raccomandazioni GAFI · D.Lgs. 231/2007 · OFAC', desc: 'Identificazione del titolare effettivo (UBO), screening sanzioni e adeguata verifica rafforzata (EDD).' },
+          { region: 'brazil', code: 'ISO 20022 · SEPA · PSD2', title: 'Sistemi di Pagamento & Cambi', laws: 'ISO 20022 · PSD2 SCA · Regolamenti Banche Centrali', desc: 'Pagamenti istantanei locali, bonifici esteri strutturati e Autenticazione Forte (SCA).' },
+          { region: 'europe', code: 'PCI-DSS v4.0 · DORA', title: 'Sicurezza Carte & Resilienza Operativa', laws: 'PCI-DSS v4.0.1 · Regolamento UE DORA (2022/2554)', desc: 'Tokenizzazione, crittografia end-to-end, continuità operativa e registro audit immutabile.' },
+          { region: 'global', code: 'BASILEA III · MiFID II · FINMA', title: 'Solidità Prudenziale & Tutela Investitore', laws: 'Basilea III · MiFID II · FinSA · SEC Reg BI', desc: 'Segregazione patrimoniale, trasparenza integrale dei costi e verifica di adeguatezza.' },
+          { region: 'usa', code: 'FATCA · OCSE CRS · DAC8', title: 'Trasparenza Fiscale Internazionale', laws: 'FATCA (IRS) · Common Reporting Standard (OCSE)', desc: 'Raccolta codice fiscale/TIN e scambio automatico di informazioni fiscali.' },
+          { region: 'europe', code: 'GDPR · LGPD · FADP', title: 'Privacy dei Dati & Segreto Bancario', laws: 'GDPR (UE 2016/679) · Leggi Nazionali Privacy', desc: 'Consenso esplicito, minimizzazione dei dati e massimo riserbo bancario.' }
+        ],
+        treasuryExtras: {
+          taxIdLabel: 'Codice Fiscale / Partita IVA (KYC) *',
+          taxIdPlaceholder: 'Es.: IT08419200961',
+          jurisdictionLabel: 'Giurisdizione Fiscale (CRS/FATCA) *',
+          summaryTax: 'Imposta / FX Est.',
+          isoLabel: 'ISO 20022 EndToEndId',
+          amlLabel: 'Verifica AML / KYC',
+          amlLow: 'KYC Verificato · Rischio Standard',
+          amlEdd: 'EDD · Verifica Rafforzata',
+          scaTitle: 'Autenticazione Forte (SCA)',
+          scaCheck: 'Confermo la verifica KYC del pagatore e autorizzo il regolamento tracciabile dell’operazione.',
+          scaRequired: 'Conferma la verifica SCA prima di procedere al regolamento.',
+          auditTitle: 'Registro Audit Regolamentare (DORA · Basilea III)',
+          auditSub: 'Log cronologico immutabile di emissioni, controlli AML/KYC e regolamenti',
+          auditEmpty: 'Nessun evento registrato in questa sessione.',
+          colCompliance: 'Compliance / ISO'
+        },
+        contactConsentHtml: 'Dichiaro di aver letto e accettato la <button type="button" class="inline-legal-link" data-open-legal="privacy">Informativa sulla Privacy (LGPD / GDPR)</button> e autorizzo il contatto riservato.',
+        contactConsentError: 'È necessario accettare l’Informativa sulla Privacy per procedere.',
+        cookieBanner: { title: 'Privacy & Governance dei Dati', text: 'Utilizziamo solo archiviazione locale necessaria per lingua, paese e simulazioni finanziarie, senza tracker pubblicitari.', essentialBtn: 'Solo Essenziali', acceptBtn: 'Accetta e Continua', policyLink: 'Leggi Informativa' },
+        footerLinks: { privacy: 'Privacy', aml: 'Politica AML/KYC', regulatory: 'Informativa Regolamentare', preferences: 'Preferenze Privacy' }
+      },
+      insights: {
+        eyebrow: '05 · Analisi & Mercati Finanziari',
+        title: 'Prospettive esclusive su economia, capitale ed eredità.',
+        featuredBadge: 'Report Trimestrale',
+        filters: { all: 'Tutte', macroeconomia: 'Macroeconomia', patrimonio: 'Patrimonio & Eredità', estruturacao: 'Imprese & M&A' },
+        modalTakeawaysTitle: 'Punti Chiave dell’Analisi',
+        modalNote: 'Analisi elaborata dal comitato ricerca di Valmont Private.',
+        modalCta: 'Approfondisci con un partner',
+        articles: {
+          'juros-globais-alocacao': { categoryLabel: 'Macroeconomia', date: 'Dicembre 2026', readTime: '7 min di lettura', title: 'Il Nuovo Ordine dei Tassi Globali: Riposizionare i Grandi Patrimoni nel 2027', excerpt: 'Analisi approfondita delle divergenze monetarie globali, credito privato e protezione in valute forti.' },
+          'governanca-sucessoria': { categoryLabel: 'Patrimonio & Eredità', date: 'Dicembre 2026', readTime: '6 min di lettura', title: 'Architettura Successoria e Strutture Internazionali nel Nuovo Scenario Fiscale', excerpt: 'Come le famiglie imprenditoriali tutelano controllo, efficienza fiscale e armonia tra generazioni.' },
+          'fusoes-aquisicoes-liquidez': { categoryLabel: 'Imprese & M&A', date: 'Novembre 2026', readTime: '5 min di lettura', title: 'Eventi di Liquidità: Preparare le Imprese Familiari a Multipli M&A Premium', excerpt: 'I pilastri finanziari e di governance per chiudere operazioni ai vertici di valutazione del settore.' }
+        }
       },
       contact: {
         eyebrow: '06 · Contatto Esclusivo',
-        title: 'Avvia un dialogo riservato con i nostri partner.'
+        title: 'Avvia un dialogo riservato con i nostri partner.',
+        lead: 'Ogni relazione inizia con un confronto discreto e senza impegno. Condividi le tue esigenze per fissare un incontro privato.',
+        officeLabel: 'Sede Principale · San Paolo',
+        officeAddressHtml: 'Av. Brigadeiro Faria Lima, 3477 — 18° Piano<br>Itaim Bibi, San Paolo · Brasile',
+        deskLabel: 'Desk Relazioni Private',
+        intlLabel: 'Sedi Internazionali',
+        intlValue: 'Zurigo · Bahnhofstrasse  |  New York · Park Avenue  |  Londra · Mayfair',
+        whatsappEyebrow: 'Contatto Diretto',
+        whatsappText: 'Preferisci un contatto immediato e riservato con il nostro team?',
+        whatsappBtn: 'Inizia su WhatsApp',
+        formEyebrow: 'Richiesta di Incontro Privato',
+        formNote: 'Tutte le informazioni sono trattate con il massimo segreto professionale.',
+        labels: { nome: 'Nome completo *', email: 'Email aziendale o privata *', telefone: 'Telefono / WhatsApp *', empresa: 'Azienda o Family Office *', objetivo: 'Obiettivo della consulenza *', mensagemHtml: 'Contesto aggiuntivo <span class="form-optional">(opzionale)</span>' },
+        placeholders: { nome: 'Es.: Lorenzo Conti', email: 'nome@azienda.it', telefone: '+39 02 0000 0000', empresa: 'Nome dell’organizzazione o gruppo familiare', objetivoDefault: 'Seleziona l’area di interesse', mensagem: 'Descrivi brevemente le tue esigenze o la fascia oraria preferita.' },
+        objectives: { 'Gestão Patrimonial': 'Gestione Patrimoniale & Multi-Family Office', 'Planejamento Financeiro Estratégico': 'Pianificazione Finanziaria & Successione', 'Consultoria Empresarial': 'Consulenza Aziendale & Struttura Capitale', 'Estratégias de Investimento': 'Strategie di Investimento Globale', 'Estruturação de Negócios': 'Strutturazione & M&A', 'Inteligência de Mercado': 'Market Intelligence' },
+        submitBtn: 'Richiedi Consulenza Privata',
+        privacyNote: 'Protetto secondo i più elevati standard di riservatezza e tutela dei dati.',
+        errors: { nome: 'Inserisci il tuo nome completo.', email: 'Inserisci un indirizzo email valido.', telefone: 'Inserisci un numero di telefono valido.', empresa: 'Inserisci la tua azienda o gruppo familiare.', objetivo: 'Seleziona l’obiettivo della consulenza.' },
+        success: {
+          eyebrow: 'Protocollo Registrato',
+          title: 'Richiesta ricevuta con la massima discrezione.',
+          protocolPrefix: 'Protocollo Riservato',
+          whatsappBtn: 'Prosegui su WhatsApp',
+          resetBtn: 'Invia un’altra richiesta',
+          buildMessage: (f, obj, comp) => `Gentile ${f}, la Sua richiesta relativa a ${obj} (${comp}) è stata assegnata ai nostri partner. Risposta entro 4 ore lavorative.`,
+          buildWhatsappText: (n, c, p, o, m) => `Buongiorno Valmont Private, sono ${n} (${c}), protocollo ${p} — ${o}. ${m || ''}`.trim()
+        }
+      },
+      footer: {
+        statement: 'Partner strategici di imprenditori, famiglie investitrici e dirigenti nella costruzione e tutela di eredità durature.',
+        colInstitutional: 'Società',
+        colPractices: 'Aree di Pratica',
+        colOffices: 'Sedi',
+        offices: ['San Paolo · Av. Brig. Faria Lima, 3477', 'Zurigo · Bahnhofstrasse 42', 'New York · 280 Park Avenue', 'Londra · 22 Berkeley Square'],
+        rights: 'Valmont Private Partners. Tutti i diritti riservati.',
+        disclaimer: 'Contenuto esclusivamente informativo e istituzionale. Non costituisce offerta al pubblico né consulenza personalizzata.'
       },
       jurisdiction: {
         selectorBtnLabel: 'Paese / Regole',
@@ -568,412 +1309,16 @@
         fxLive: 'Cambio sincronizzato',
         toastCountryChanged: 'Regole finanziarie aggiornate per:'
       }
-    },
-
-    zh: {
-      htmlLang: 'zh-CN',
-      dir: 'ltr',
-      meta: {
-        title: 'VALMONT PRIVATE | 全球财富管理、资金司库与金融合规平台',
-        description: 'Valmont Private — 独立家族办公室与全球金融系统，全面适配世界各国支付、税务、反洗钱、信贷与证券法规。'
-      },
-      common: {
-        skipLink: '跳至主要内容',
-        openMenu: '打开菜单',
-        closeMenu: '关闭菜单',
-        closeModal: '关闭窗口',
-        langSelectorLabel: '选择语言',
-        exploreDossier: '查看详情',
-        readAnalysis: '阅读完整分析',
-        privateDesk: '私人顾问台',
-        optional: '（选填）'
-      },
-      nav: {
-        home: '首页',
-        about: '关于我们',
-        aboutFull: '关于我们',
-        solutions: '解决方案',
-        solutionsFull: '核心方案',
-        philosophy: '理念',
-        philosophyFull: '投资理念',
-        differentials: '优势',
-        insights: '市场洞察',
-        insightsFull: '市场洞察',
-        contact: '私密咨询',
-        drawerCta: '预约私密会谈'
-      },
-      hero: {
-        eyebrow: '财富管理 · 联合家族办公室 · 全球合规咨询',
-        titleHtml: '为缔造<em>百年基业</em>的远见者打造全球金融架构。',
-        subtitle: '智能资金司库、跨境结算与全球合规引擎——自由选择国家与语言，自动遵循当地金融监管规则。',
-        ctaPrimary: '探索解决方案',
-        ctaSecondary: '预约专属会谈',
-        presenceLabel: '全球布局',
-        scrollCue: '向下探索'
-      },
-      platform: {
-        navPlatform: '金融系统',
-        navPortalBtn: '资金门户',
-        eyebrow: '05 · 全球司库与收款系统',
-        title: '一体化司库管理与本地支付通道平台。',
-        dashboard: {
-          title: '财务司库仪表盘与收款中心',
-          btnNewCharge: '新建收款',
-          btnExportCsv: '导出 CSV',
-          btnResetDemo: '重置演示',
-          currencyLabel: '显示货币',
-          kpis: { balance: '合并余额', received: '已结算收款', pending: '待收 / 在途', reconciliation: '对账完成率' },
-          ledger: { title: '收款与结算台账', searchPlaceholder: '搜索客户、参考号、税号...', filterStatusAll: '全部状态', filterMethodAll: '全部方式', colRef: '参考号 / 客户', colMethod: '收款方式', colDue: '到期日', colAmount: '净额', colStatus: '状态', colActions: '操作', actionPay: '收款 / 详情', actionReceipt: '电子回单', actionDelete: '删除' },
-          status: { paid: '已结算', pending: '待支付', processing: '合规审核中' }
-        },
-        chargeModal: { title: '新建收款 / 账单', submitBtn: '签发账单并生成支付' },
-        checkoutModal: { copyBtn: '复制信息', copiedBtn: '已复制！', simulateBtn: '确认收款（模拟结算）', printBtn: '打印 / 保存 PDF' }
-      },
-      modules: {
-        tabs: { treasury: '司库与收款', consignado: '信贷与融资', equities: '股票与投资组合' },
-        consignado: {
-          title: '信贷额度、合规利率与转贷模拟器',
-          formTitle: '测算融资方案 / 登记合同',
-          btnRegister: '登记信贷合同',
-          btnPortability: '模拟转贷优化',
-          marginOk: '符合法定负债率上限',
-          marginExceeded: '超出法定额度限制'
-        },
-        equities: {
-          title: '全球股票交易台、持仓与股息管理',
-          orderTitle: '执行委托单（买入 / 卖出）',
-          sideBuy: '买入',
-          sideSell: '卖出',
-          btnExecute: '执行交易委托',
-          btnCreditDividends: '将股息划入司库账户'
-        }
-      },
-      compliance: {
-        navCompliance: '全球合规',
-        eyebrow: '05B · 监管治理与世界金融法律',
-        title: '完全契合所选国家金融法规与监管框架。'
-      },
-      contact: {
-        eyebrow: '06 · 私密联系',
-        title: '与我们的合伙人开启高度保密的对话。'
-      },
-      jurisdiction: {
-        selectorBtnLabel: '国家 / 规则',
-        modalEyebrow: '全球司法管辖区 · 248 个国家与地区 (ISO 3166-1)',
-        modalTitle: '选择国家与金融监管规则',
-        modalSub: '支付通道、本币、税率、反洗钱/KYC 门槛、信贷利率上限、本地交易所与数据隐私法将立即同步切换。',
-        searchPlaceholder: '搜索国家、本地原名、首都、ISO 代码或货币（如：中国、日本、Deutschland、CHF、开曼）...',
-        filterAll: '全部 (248)',
-        filterSovereign: '主权国家',
-        filterTerritory: '金融中心 / 地区',
-        filterRestricted: 'EDD / 制裁 / 受限',
-        activeLabel: '当前管辖区',
-        officialLangHint: '可用的官方界面语言：',
-        switchLangBtn: '切换至官方语言',
-        profileTitle: '当前司法管辖区监管档案',
-        lblEndonym: '本地原名（内名）',
-        lblCapital: '官方首都',
-        lblLanguages: '官方语言与文字',
-        lblCurrency: '官方货币 (ISO 4217)',
-        lblCentralBank: '中央银行 / 金融管理局',
-        lblRegulator: '证券监管机构与适当性',
-        lblFiu: '金融情报机构 (AML/FIU)',
-        lblPrivacy: '数据隐私法律',
-        lblTaxReporting: '国际税务透明机制',
-        lblAmlThreshold: '本地反洗钱 / EDD 阈值',
-        lblSanctions: 'FATF / 制裁评级',
-        lblPaymentRails: '本地支付清算通道',
-        lblExchange: '证券交易所与交收周期',
-        lblCreditLaw: '信贷法规与法定利率上限',
-        sanctionBannerTitle: '国际制裁 / 跨境银行通道受限提示',
-        shariaToggle: '伊斯兰金融模式（伊斯兰教法 · 成本加成 Murabaha / 零利息）',
-        shariaActiveBadge: '符合伊斯兰教法 · 固定利润 Murabaha（零利息）',
-        usuryWarning: '模拟利率已超过该管辖区的法定利率上限。',
-        taxIdInvalid: '所选国家的税号/证件格式无效。',
-        wireBlockedError: '因 OFAC/联合国制裁或代理行限制，该地区跨境 SWIFT 汇款已受限。',
-        statusSovereign: '主权国家',
-        statusTerritory: '地区 / 金融中心',
-        statusLimited: '有限承认地区',
-        fxOffline: 'ISO 4217 参考汇率',
-        fxLive: '实时同步汇率',
-        toastCountryChanged: '已切换金融规则至：'
-      }
-    },
-
-    ja: {
-      htmlLang: 'ja-JP',
-      dir: 'ltr',
-      meta: {
-        title: 'VALMONT PRIVATE | グローバル資産管理・トレジャリー＆金融コンプライアンス',
-        description: 'Valmont Private — 世界248の国・地域の金融法規、通貨、決済網、税制、AML/KYCに即時対応するプライベート・ファイナンス基盤。'
-      },
-      common: {
-        skipLink: 'メインコンテンツへスキップ',
-        openMenu: 'メニューを開く',
-        closeMenu: 'メニューを閉じる',
-        closeModal: '閉じる',
-        langSelectorLabel: '言語を選択',
-        exploreDossier: '詳細を見る',
-        readAnalysis: 'レポートを読む',
-        privateDesk: 'プライベートデスク',
-        optional: '（任意）'
-      },
-      nav: {
-        home: 'ホーム',
-        about: '会社概要',
-        aboutFull: '会社概要',
-        solutions: 'ソリューション',
-        solutionsFull: 'ソリューション',
-        philosophy: '理念',
-        philosophyFull: '経営理念',
-        differentials: '強み',
-        insights: 'マーケット洞察',
-        insightsFull: 'マーケット洞察',
-        contact: 'お問い合わせ',
-        drawerCta: '個別相談を予約する'
-      },
-      hero: {
-        eyebrow: 'ウェルス・マネジメント · ファミリーオフィス · 規制アドバイザリー',
-        titleHtml: '次世代の<em>偉大な資産</em>を築くためのグローバル金融戦略。',
-        subtitle: '国と言語を選択するだけで、現地の決済システム、通貨、税制、AML/KYC、融資規制、株式市場ルールへ即座に適合。',
-        ctaPrimary: 'ソリューションを見る',
-        ctaSecondary: '個別相談を予約',
-        presenceLabel: 'グローバル拠点',
-        scrollCue: '詳細を見る'
-      },
-      platform: {
-        navPlatform: '金融システム',
-        navPortalBtn: '資金ポータル',
-        eyebrow: '05 · グローバル・トレジャリー＆決済システム',
-        title: '各国の決済インフラに対応した統合トレジャリー基盤。',
-        dashboard: {
-          title: 'トレジャリー・ダッシュボード＆収納管理',
-          btnNewCharge: '新規請求作成',
-          btnExportCsv: 'CSV出力',
-          btnResetDemo: 'デモ初期化',
-          currencyLabel: '表示通貨',
-          kpis: { balance: '連結残高', received: '決済完了額', pending: '未収・処理中', reconciliation: '消込完了率' },
-          ledger: { title: '請求・入金元帳', searchPlaceholder: '顧客名・参照番号・法人番号で検索...', filterStatusAll: '全ステータス', filterMethodAll: '全決済手段', colRef: '参照番号 / 顧客', colMethod: '決済手段', colDue: '支払期日', colAmount: '純額', colStatus: '状態', colActions: '操作', actionPay: '決済 / 詳細', actionReceipt: '領収書', actionDelete: '削除' },
-          status: { paid: '決済済', pending: '未決済', processing: '審査中' }
-        },
-        chargeModal: { title: '新規請求・受取の発行', submitBtn: '請求発行・決済情報生成' },
-        checkoutModal: { copyBtn: 'コピー', copiedBtn: 'コピー完了', simulateBtn: '着金確認（決済シミュレーション）', printBtn: '印刷 / PDF保存' }
-      },
-      modules: {
-        tabs: { treasury: 'トレジャリー・決済', consignado: '融資・クレジット', equities: '株式・ポートフォリオ' },
-        consignado: {
-          title: '融資枠・法定上限金利・借換シミュレーター',
-          formTitle: '融資シミュレーション / 契約登録',
-          btnRegister: '契約を登録',
-          btnPortability: '借換（リファイナンス）試算',
-          marginOk: '法定返済比率・総量規制内',
-          marginExceeded: '法定上限を超過しています'
-        },
-        equities: {
-          title: 'グローバル株式デスク・保有資産・配当管理',
-          orderTitle: '発注チケット（買付 / 売却）',
-          sideBuy: '買付',
-          sideSell: '売却',
-          btnExecute: '注文を実行',
-          btnCreditDividends: '配当金をトレジャリーへ入金'
-        }
-      },
-      compliance: {
-        navCompliance: 'コンプライアンス',
-        eyebrow: '05B · 規制ガバナンス＆世界各国の金融法規',
-        title: '選択された国・地域の金融法規に完全準拠するアーキテクチャ。'
-      },
-      contact: {
-        eyebrow: '06 · プライベート相談',
-        title: 'パートナーとの機密性の高いご相談を開始してください。'
-      },
-      jurisdiction: {
-        selectorBtnLabel: '国・規制ルール',
-        modalEyebrow: 'グローバル法域 · 248の国と地域 (ISO 3166-1)',
-        modalTitle: '国・地域および金融ルールを選択',
-        modalSub: '決済網、通貨、税制、AML/KYC基準額、融資上限金利、証券取引所、個人情報保護法が即座に切り替わります。',
-        searchPlaceholder: '国名、現地語名、首都、ISOコード、通貨で検索（例：日本、東京、Deutschland、JPY、ケイマン）...',
-        filterAll: 'すべて (248)',
-        filterSovereign: '主権国家',
-        filterTerritory: '金融ハブ・地域',
-        filterRestricted: 'EDD・制裁・制限地域',
-        activeLabel: '適用中の法域',
-        officialLangHint: '利用可能な公用語UI：',
-        switchLangBtn: '公用語に切替',
-        profileTitle: '適用中法域の規制プロファイル',
-        lblEndonym: '現地語表記（エンドニム）',
-        lblCapital: '首都',
-        lblLanguages: '公用語・文字体系',
-        lblCurrency: '法定通貨 (ISO 4217)',
-        lblCentralBank: '中央銀行・通貨当局',
-        lblRegulator: '証券監督当局・適合性原則',
-        lblFiu: '金融情報機関 (AML/FIU)',
-        lblPrivacy: '個人情報保護法制',
-        lblTaxReporting: '国際税務報告基準',
-        lblAmlThreshold: '現地 AML / EDD 基準額',
-        lblSanctions: 'FATF・国際制裁ステータス',
-        lblPaymentRails: '現地決済インフラ',
-        lblExchange: '証券取引所・決済サイクル',
-        lblCreditLaw: '融資法制・上限金利規制',
-        sanctionBannerTitle: '国際制裁または銀行送金制限が適用されています',
-        shariaToggle: 'イスラム金融モード（シャリア・ムラーバハ / 無利子）',
-        shariaActiveBadge: 'シャリア準拠・ムラーバハ固定利益（無利子）',
-        usuryWarning: '試算金利が当該法域の法定上限金利を超過しています。',
-        taxIdInvalid: '選択された国の税務番号（Tax ID）形式が正しくありません。',
-        wireBlockedError: 'OFAC・国連制裁または銀行制限により国際SWIFT送金は制限されています。',
-        statusSovereign: '主権国家',
-        statusTerritory: '地域・金融ハブ',
-        statusLimited: '限定的承認地域',
-        fxOffline: 'ISO 4217 基準為替',
-        fxLive: '最新為替同期済',
-        toastCountryChanged: '金融ルールを適用しました：'
-      }
-    },
-
-    ar: {
-      htmlLang: 'ar-SA',
-      dir: 'rtl',
-      meta: {
-        title: 'VALMONT PRIVATE | إدارة الثروات والخزينة العالمية والامتثال المالي',
-        description: 'Valmont Private — منصة مالية عالمية متوافقة مع القوانين المالية والبنكية والضريبية والشرعية لجميع دول العالم.'
-      },
-      common: {
-        skipLink: 'الانتقال إلى المحتوى الرئيسي',
-        openMenu: 'فتح القائمة',
-        closeMenu: 'إغلاق القائمة',
-        closeModal: 'إغلاق النافذة',
-        langSelectorLabel: 'اختر اللغة',
-        exploreDossier: 'استكشف الملف',
-        readAnalysis: 'اقرأ التحليل الكامل',
-        privateDesk: 'المكتب الخاص',
-        optional: '(اختياري)'
-      },
-      nav: {
-        home: 'الرئيسية',
-        about: 'من نحن',
-        aboutFull: 'من نحن',
-        solutions: 'الحلول',
-        solutionsFull: 'حلولنا المالية',
-        philosophy: 'الفلسفة',
-        philosophyFull: 'فلسفتنا',
-        differentials: 'المزايا',
-        insights: 'تحليلات السوق',
-        insightsFull: 'تحليلات السوق',
-        contact: 'تواصل خاص',
-        drawerCta: 'احجز جلسة استشارية خاصة'
-      },
-      hero: {
-        eyebrow: 'إدارة الثروات · المكاتب العائلية · الاستشارات التنظيمية',
-        titleHtml: 'استراتيجية مالية عالمية لمن يبنون <em>إرثاً مستداماً</em>.',
-        subtitle: 'منصة خزينة واستثمار متكاملة تتكيف تلقائياً مع أنظمة الدفع والعملات والضرائب وقوانين الامتثال والتمويل الإسلامي لكل دولة.',
-        ctaPrimary: 'استكشف حلولنا',
-        ctaSecondary: 'احجز محادثة حصرية',
-        presenceLabel: 'التواجد الدولي',
-        scrollCue: 'استكشف'
-      },
-      platform: {
-        navPlatform: 'النظام المالي',
-        navPortalBtn: 'بوابة الخزينة',
-        eyebrow: '05 · نظام الخزينة والتحصيل العالمي',
-        title: 'منصة خزينة موحدة وقنوات دفع محلية لكل دولة.',
-        dashboard: {
-          title: 'لوحة التحكم المالية ومركز التحصيل',
-          btnNewCharge: 'فاتورة جديدة',
-          btnExportCsv: 'تصدير CSV',
-          btnResetDemo: 'إعادة ضبط',
-          currencyLabel: 'عملة العرض',
-          kpis: { balance: 'الرصيد الموحد', received: 'المتحصلات المسوّاة', pending: 'قيد التحصيل', reconciliation: 'نسبة التسوية' },
-          ledger: { title: 'سجل التحصيل والفواتير', searchPlaceholder: 'ابحث بالعميل أو المرجع أو الرقم الضريبي...', filterStatusAll: 'جميع الحالات', filterMethodAll: 'جميع الوسائل', colRef: 'المرجع / العميل', colMethod: 'وسيلة الدفع', colDue: 'الاستحقاق', colAmount: 'صافي المبلغ', colStatus: 'الحالة', colActions: 'الإجراءات', actionPay: 'دفع / تفاصيل', actionReceipt: 'إيصال', actionDelete: 'حذف' },
-          status: { paid: 'تمت التسوية', pending: 'قيد الانتظار', processing: 'قيد المراجعة' }
-        },
-        chargeModal: { title: 'إصدار مطالبة / فاتورة جديدة', submitBtn: 'إصدار الفاتورة وتوليد الدفع' },
-        checkoutModal: { copyBtn: 'نسخ البيانات', copiedBtn: 'تم النسخ!', simulateBtn: 'تأكيد التسوية', printBtn: 'طباعة / PDF' }
-      },
-      modules: {
-        tabs: { treasury: 'الخزينة والمدفوعات', consignado: 'التمويل والائتمان', equities: 'الأسهم والمحفظة' },
-        consignado: {
-          title: 'حاسبة التمويل والهامش وإعادة الهيكلة',
-          formTitle: 'محاكاة التمويل / تسجيل عقد جديد',
-          btnRegister: 'تسجيل العقد',
-          btnPortability: 'محاكاة نقل المديونية',
-          marginOk: 'ضمن الحد النظامي للاستقطاع',
-          marginExceeded: 'يتجاوز الحد النظامي المسموح به'
-        },
-        equities: {
-          title: 'مكتب الأسهم والمحفظة العالمية والتوزيعات',
-          orderTitle: 'تذكرة تنفيذ الأوامر (شراء / بيع)',
-          sideBuy: 'شراء',
-          sideSell: 'بيع',
-          btnExecute: 'تنفيذ الأمر',
-          btnCreditDividends: 'إيداع التوزيعات في الخزينة'
-        }
-      },
-      compliance: {
-        navCompliance: 'الامتثال',
-        eyebrow: '05B · الحوكمة التنظيمية والقوانين المالية العالمية',
-        title: 'بنية متوافقة بالكامل مع القوانين المالية للدولة المختارة.'
-      },
-      contact: {
-        eyebrow: '06 · تواصل حصري',
-        title: 'ابدأ محادثة سرية مع شركائنا التنفيذيين.'
-      },
-      jurisdiction: {
-        selectorBtnLabel: 'الدولة / القوانين',
-        modalEyebrow: 'الاختصاص القضائي العالمي · 248 دولة وإقليماً (ISO 3166-1)',
-        modalTitle: 'اختر الدولة والقواعد المالية',
-        modalSub: 'تتكيف أنظمة الدفع والعملة والضرائب وحدود مكافحة غسل الأموال وقواعد التمويل والأسواق المالية والخصوصية فوراً مع الدولة المختارة.',
-        searchPlaceholder: 'ابحث بالدولة أو الاسم الأصلي أو العاصمة أو رمز ISO أو العملة (مثال: السعودية، الرياض، SAR، سويسرا)...',
-        filterAll: 'الكل (248)',
-        filterSovereign: 'دول ذات سيادة',
-        filterTerritory: 'مراكز مالية / أقاليم',
-        filterRestricted: 'عناية معززة / عقوبات / قيود',
-        activeLabel: 'الدولة النشطة',
-        officialLangHint: 'اللغة الرسمية المتاحة للواجهة:',
-        switchLangBtn: 'استخدام اللغة الرسمية',
-        profileTitle: 'الملف التنظيمي للدولة النشطة',
-        lblEndonym: 'الاسم المحلي الأصلي',
-        lblCapital: 'العاصمة الرسمية',
-        lblLanguages: 'اللغات الرسمية والكتابة',
-        lblCurrency: 'العملة الرسمية (ISO 4217)',
-        lblCentralBank: 'البنك المركزي / السلطة النقدية',
-        lblRegulator: 'هيئة السوق المالية والملاءمة',
-        lblFiu: 'وحدة التحريات المالية (AML/FIU)',
-        lblPrivacy: 'نظام حماية البيانات الشخصية',
-        lblTaxReporting: 'الشفافية الضريبية الدولية',
-        lblAmlThreshold: 'حد العناية المعززة (AML / EDD)',
-        lblSanctions: 'تصنيف FATF والعقوبات',
-        lblPaymentRails: 'أنظمة الدفع المحلية',
-        lblExchange: 'البورصة ودورة التسوية',
-        lblCreditLaw: 'نظام التمويل والحد النظامي',
-        sanctionBannerTitle: 'تقييد مصرفي أو عقوبات دولية سارية',
-        shariaToggle: 'وضع التمويل الإسلامي (متوافق مع الشريعة · مرابحة بدون ربا)',
-        shariaActiveBadge: 'متوافق مع الشريعة · هامش ربح مرابحة (بدون ربا)',
-        usuryWarning: 'النسبة المحاكاة تتجاوز الحد النظامي المسموح به في هذه الدولة.',
-        taxIdInvalid: 'تنسيق الرقم الضريبي أو الهوية غير صالح للدولة المختارة.',
-        wireBlockedError: 'التحويلات الدولية SWIFT مقيدة بموجب عقوبات دولية أو قيود مصرفية لهذه الجهة.',
-        statusSovereign: 'دولة ذات سيادة',
-        statusTerritory: 'إقليم / مركز مالي',
-        statusLimited: 'اعتراف محدود',
-        fxOffline: 'أسعار صرف ISO 4217',
-        fxLive: 'أسعار صرف محدّثة',
-        toastCountryChanged: 'تم تحديث القواعد المالية لـ:'
-      }
     }
   };
 
   if (window.VALMONT_I18N) {
-    // Attach jurisdiction UI labels to existing PT / EN / ES
     ['pt', 'en', 'es'].forEach((l) => {
       if (window.VALMONT_I18N[l]) {
         window.VALMONT_I18N[l].dir = 'ltr';
         window.VALMONT_I18N[l].jurisdiction = JURISDICTION_UI[l];
       }
     });
-
-    // Register FR, DE, IT, ZH, JA, AR merged cleanly over EN fallback
-    const enBase = window.VALMONT_I18N.en;
-    Object.entries(EXTRA_LANGS).forEach(([code, pack]) => {
-      window.VALMONT_I18N[code] = deepMerge(enBase, pack);
-    });
+    Object.entries(EURO_LANGS).forEach(([code, pack]) => window.VALMONT_MERGE_LANG(code, pack));
   }
 })();

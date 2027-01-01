@@ -253,19 +253,23 @@
   /* ==========================================================================
      MODULE 02: COUNTRY-ADAPTIVE CREDIT, USURY CAPS & SHARIA MURABAHA ENGINE
      ========================================================================== */
-  const syncCreditFormForCountry = (resetDefaultAmounts = false) => {
+  const syncCreditFormForCountry = (countryChanged = false) => {
     const regime = getRegime();
     if (!regime) return;
     const curr = regime.country.currency;
     const facilities = regime.credit.facilities || [];
 
     if (consigConvenio) {
+      const prevVal = consigConvenio.value;
       consigConvenio.innerHTML = facilities
         .map((f) => `<option value="${escapeHtml(f.key)}">${escapeHtml(f.name)}</option>`)
         .join('');
+      if (!countryChanged && facilities.some((f) => f.key === prevVal)) {
+        consigConvenio.value = prevVal;
+      }
     }
 
-    if (shariaToggle) {
+    if (shariaToggle && countryChanged) {
       shariaToggle.checked = Boolean(regime.credit.shariaDefault);
     }
     if (shariaBadge) {
@@ -281,10 +285,10 @@
       consigSubtitleDyn.textContent = `${regime.credit.effectiveRateLabel} · ${regime.centralBank} · DTI/Margin ≤ ${dtiPct}% · Legal Cap ≤ ${capPct}% p.a. · ${regime.taxes.creditTaxName}`;
     }
 
-    // Update currency symbols in form labels
+    // Update currency code in form labels (supports Latin (...) and CJK （...） parentheses)
     const setCurrencyInLabel = (forId) => {
       const lbl = document.querySelector(`label[for="${forId}"]`);
-      if (lbl) lbl.textContent = lbl.textContent.replace(/\([A-Z$€£¥₹R$]+\)/g, `(${curr})`);
+      if (lbl) lbl.textContent = lbl.textContent.replace(/[（(][A-Z$€£¥₹R$]+[）)]/g, `(${curr})`);
     };
     setCurrencyInLabel('consig-income');
     setCurrencyInLabel('consig-committed');
@@ -296,8 +300,8 @@
     const taxLabel = document.querySelector('[data-i18n="modules.consignado.summary.iof"]');
     if (taxLabel) taxLabel.textContent = regime.taxes.creditTaxName;
 
-    // Rescale default demo simulator inputs into local currency for realistic figures
-    if (resetDefaultAmounts) {
+    // Rescale default demo simulator inputs into local currency only when country changes
+    if (countryChanged) {
       const incLocal = Math.round(convert(3200, 'USD', curr));
       const commLocal = Math.round(convert(250, 'USD', curr));
       const amtLocal = Math.round(convert(15000, 'USD', curr));

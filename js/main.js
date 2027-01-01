@@ -114,6 +114,10 @@
 
   const getCountryDisplayName = (country) => {
     if (!country) return '';
+    const engine = getEngine();
+    if (engine && typeof engine.getLocalizedCountryName === 'function') {
+      return engine.getLocalizedCountryName(country, currentLang);
+    }
     return currentLang === 'pt' ? country.namePt : country.nameEn || country.namePt;
   };
 
@@ -237,6 +241,10 @@
 
       renderSuccessState(t);
       renderActiveJurisdictionUI();
+
+      if (countryModal?.classList.contains('is-open')) {
+        renderCountryList();
+      }
 
       if (modal?.classList.contains('is-open') && activeModalContext) {
         if (activeModalContext.type === 'solution') {
@@ -411,7 +419,7 @@
     const j = getJ();
     const activeCode = engine.getActiveCountryCode();
     const query = countrySearchInput?.value || '';
-    const matches = engine.searchJurisdictions(query, activeCountryFilter);
+    const matches = engine.searchJurisdictions(query, activeCountryFilter, currentLang);
 
     if (!matches.length) {
       countryListEl.innerHTML = `<p class="modal__prose" style="grid-column:1/-1;text-align:center;padding:1.5rem 0;">—</p>`;

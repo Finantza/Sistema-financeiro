@@ -450,7 +450,7 @@
       const list = eng.getAllJurisdictions();
       chargeJurisdiction.innerHTML = list
         .map((j) => {
-          const name = lang === 'pt' ? j.namePt : j.nameEn;
+          const name = eng.getLocalizedCountryName ? eng.getLocalizedCountryName(j, lang) : (lang === 'pt' ? j.namePt : j.nameEn);
           return `<option value="${escapeHtml(j.code)}">${escapeHtml(name)} (${escapeHtml(j.code)} · ${escapeHtml(j.currency)})</option>`;
         })
         .join('');
